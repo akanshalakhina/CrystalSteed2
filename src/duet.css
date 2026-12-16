@@ -1,0 +1,78 @@
+
+/* Original back-to-back portrait • native touch scroll and a horizontal drag gesture. */
+.duet, .duet * { pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.duet { position:absolute; width:99.5%; left:.25%; top:1.5%; aspect-ratio:1032/932; isolation:isolate; }
+.duet-subject { position:absolute; height:100%; top:0; }
+.duet-subject > :is(img, canvas, svg) { position:absolute; inset:0; width:100%; height:100%; max-width:none; display:block; }
+.duet-subject canvas, .duet-subject svg { visibility:hidden; }
+.duet-live .duet-ready canvas, .duet-live .duet-subject svg { visibility:visible; }
+.duet-live .duet-ready img { visibility:hidden; }
+.duet-subject > svg { mix-blend-mode:screen; overflow:visible; }
+.duet-live .duet-subject { will-change:transform; }
+.duet-light, .duet-emblem { opacity:.06; }
+.duet-pass { stroke-dasharray:.3 1.05; opacity:0; }
+.duet-crystal { width:58.91473%; left:0; transform-origin:61% 30.5%; }
+.duet-steed { width:55.03876%; right:0; transform-origin:59.3% 19%; }
+.duet[data-front=steed] .duet-steed { z-index:1; }
+#illustration, #stage { touch-action:pan-y pinch-zoom; user-select:none; }
+#illustration .actor, #stage .duet-hit {
+  position:absolute; top:3%; height:77%; width:40%; clip-path:none;
+  cursor:pointer; pointer-events:auto; touch-action:pan-y pinch-zoom;
+  -webkit-tap-highlight-color:transparent;
+}
+#illustration .actor.crystal, #stage .duet-hit.crystal-layer { left:10%; top:16%; height:63%; }
+#illustration .actor.steed, #stage .duet-hit.steed-layer { left:50%; }
+#illustration .actor .portrait { position:absolute; inset:0; translate:none; visibility:hidden; }
+#illustration .reflected-light { pointer-events:none; }
+#illustration.duet-grab, #illustration.duet-grab *, #stage.duet-grab, #stage.duet-grab * { cursor:grabbing; }
+#illustration .person-tag { top:59%; }
+#illustration .tag-crystal { left:2%; }
+#illustration .tag-steed { top:54%; right:.8%; }
+#illustration .guide-note { text-align:center; }
+body .guide-lens.in-duet .lens-case canvas { opacity:0; }
+body .guide-lens.in-duet .lens-case {
+  background:transparent; box-shadow:0 0 0 1.4px #bcf4ffa3; transform:scale(.58);
+}
+#stage .duet {
+  width:96%; left:3%; top:3%;
+  clip-path:ellipse(52% 81% at 48% 17%);
+  mask-image:linear-gradient(175deg,#000 80%,transparent 99%);
+}
+#stage .tag-layer { pointer-events:auto; cursor:pointer; }
+#stage .crystal-tag { left:-1%; top:65%; }
+#stage .steed-tag { left:auto; right:-2%; top:51%; }
+#stage .tag { max-width:36cqw; }
+#stage .tag .say { white-space:normal; }
+#stage .tag .say > span { min-height:0; }
+#stage .duet-hit { z-index:1; transform:none; }
+#stage .layer.orb-layer { top:9.5%; }
+#stage .orb-layer .orb { background:linear-gradient(146deg,#9ef9ff 1%,#8bb7ff 46%,#b2a2ff 75%,#b2c9ff); }
+#stage .spark { pointer-events:none; }
+@media(max-width: 980px) {
+  #stage .tag { font-size:clamp(10px,2.25cqw,13px); border-radius:12px; max-width:42cqw; }
+  #stage .tag b { white-space:normal; }
+}
+@media(max-width: 650px) {
+  #illustration .tag-crystal { left:4%; top:62%; }
+  #illustration .tag-steed { right:4.1%; top:53%; }
+  #stage .steed-tag { right:1.4%; top:51%; }
+  #stage .crystal-tag { left:1.5%; top:63%; }
+  #stage .tag { font-size:clamp(10px,2.66cqw,12.8px); max-width:41.5cqw; padding:2cqw 2.2cqw; }
+  #stage .tag b { line-height:1.23; gap:5px; }
+}
+@media print {
+  .duet-subject { transform:none!important;opacity:1!important; }
+  .duet-subject img { visibility:visible!important; }
+  .duet-subject :is(canvas,svg) { visibility:hidden!important; }
+}
+
+.duet:not(.duet-live) .duet-crystal { transform:translateX(3.4%) scale(1.049); }
+.duet:not(.duet-live) .duet-steed { transform:translateX(-3.6%); }
+#stage .duet-hit.crystal-layer { aspect-ratio:auto; }
+#stage .duet-hit.steed-layer { aspect-ratio:auto; }
+#stage .tag { transition:none; }
+#stage .tag .say { transition:grid-template-rows .38s var(--ease), margin .32s var(--ease); }
+body:has(#stage:hover) .cursor.hover .cursor-ring { width:31px; height:31px; margin:-15.5px 0 0 -15.5px; background:none; }
+@media(min-width:981px) {
+  #stage .tag { font-size:clamp(12.5px,2cqw,15px); }
+}
