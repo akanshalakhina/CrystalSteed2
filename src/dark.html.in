@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>CrystalSteed — Marketing &amp; automation for small businesses</title>
   <meta name="description" content="Meet Crystal and Doctor Steed. We help small businesses attract the right customers and follow up with every enquiry.">
+  <!--CS_PLAYBACK-->
   <meta name="theme-color" content="#070d2b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="CrystalSteed — Get Noticed | Stay in Touch">
@@ -18,11 +19,6 @@
       const requestedTheme = new URLSearchParams(location.search).get('theme');
       const palette = requestedTheme || savedTheme;
       if (['current', 'pearl', 'lagoon', 'dusk'].includes(palette)) document.documentElement.dataset.theme = palette;
-      const preference = localStorage.getItem('cs.motion');
-      const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (preference === 'off' || (!preference && quiet && localStorage.getItem('cs.scroll.night') !== 'on')) {
-        document.documentElement.dataset.motion = 'off';
-      }
     } catch (_) { /* Browser storage can be unavailable in a local preview. */ }
   </script>
   <style>
@@ -553,10 +549,8 @@ html[data-motion='off'] *, html[data-motion='off'] *::after, html[data-motion='o
   animation-play-state: paused !important;
   scroll-behavior: auto !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::after, *::before { transition-duration: 0s !important; }
-}
+html:not([data-motion-mode=full]) { scroll-behavior: auto; }
+html:not([data-motion-mode=full]) * { transition-duration: 0s !important; }
 
 /* Editorial type and section spacing */
 .day { background: var(--paper); color: var(--ink); }
@@ -1443,10 +1437,7 @@ html[data-motion='off'] .guide-lens,html[data-motion='off'] .key-light { display
   .button { min-height:48px; }
   .intro-kicker { font-size:10.45px; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .current-glint { display:none; }
-  .key-light { display:none; }
-}
+html:not([data-motion-mode=full]) :is(.current-glint, .key-light) { display:none; }
 
 section,.profile { scroll-margin-top:calc(min(var(--head),75px) - 1px); }
 #top { scroll-margin-top:0; }
@@ -1457,10 +1448,8 @@ section,.profile { scroll-margin-top:calc(min(var(--head),75px) - 1px); }
   .hero-actions .primary, .action-play { font-size:13.8px; }
   .hero-text { max-width:17.5em; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .current-glint path { animation:none; }
-  .guide-lens .lens-case i { display:none; }
-}
+html:not([data-motion-mode=full]) .current-glint path { animation:none; }
+html:not([data-motion-mode=full]) .guide-lens .lens-case i { display:none; }
 
 /* Permanent hand clearance. The portrait does not shift when playing. */
 .profile-steed .profile-art { right:9%; width:42%; top:auto; bottom:-.5%; }
@@ -6629,12 +6618,10 @@ const hero = find('#hero');
 const stage = find('#illustration');
 const orbitCanvas = find('#orbit');
 const pointerTargets = all('.actor');
-const systemCalm = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = {
-  get matches() { return systemCalm.matches && root.dataset.scrollFx !== 'on'; },
-  addEventListener: systemCalm.addEventListener.bind(systemCalm)
+  get matches() { return !CSPlayback.full; }
 };
-let moving = root.dataset.motion !== 'off';
+let moving = CSPlayback.full;
 let motionListeners = [];
 const clamp = (value, min, max) => Math.min(max, Math.max(min,value));
 const replaceIcon = (button, name) => find('use',button).setAttribute('href', '#i-' + name);
@@ -6982,18 +6969,19 @@ function welcome() {
     animateGuide(selection);
     return;
   }
-  // Don't interrupt an intentional look or a conversation with an automatic greeting.
+  // A general pointer move anywhere on the page should not cancel the greeting.
+  const available = () => visible && moving && !stage.dataset.invited && !document.hidden;
   welcomeTimers.push(setTimeout(() => {
-    if (!interacting && !calm.matches) animateGuide('steed');
-  },1350));
+    if (available()) animateGuide('steed');
+  },580));
   welcomeTimers.push(setTimeout(() => {
-    if (visible && moving && !interacting && !calm.matches) {
+    if (available()) {
       hint.hidden = true;
       speech.textContent = '“Hi, I’m Crystal. Let’s get you noticed.”';
       animateGuide('crystal');
     }
-  },4390));
-  welcomeTimers.push(setTimeout(clearWelcome,9610));
+  },3360));
+  welcomeTimers.push(setTimeout(clearWelcome,7380));
 }
 function selectGuide(value, initial = false) {
   const who = Object.prototype.hasOwnProperty.call(guides,value) ? value : 'both';
@@ -7038,7 +7026,6 @@ observe(stage,onScreen => {
 
 function setMotion(value, userAction) {
   moving = value;
-  root.dataset.motion = moving ? 'on' : 'off';
   for (const control of all('[data-motion-toggle]')) {
     replaceIcon(control,moving ? 'pause' : 'play');
     find('span',control).textContent = moving ? 'Pause animation' : 'Play animation';
@@ -7052,17 +7039,15 @@ function setMotion(value, userAction) {
     glow = 0;
     refreshScene();
   }
-  if (userAction) {
-    remember('motion',root.dataset.motion);
-    if (moving) welcomed = false;
-  }
+  if (userAction && moving) welcomed = false;
   scheduleFrame();
   welcome();
   for (const update of motionListeners) update();
 }
 for (const button of all('[data-motion-toggle]')) {
-  button.addEventListener('click', () => setMotion(!moving,true));
+  button.addEventListener('click', CSPlayback.toggle);
 }
+document.addEventListener('cs-motion-change', () => setMotion(CSPlayback.full, true));
 document.addEventListener('visibilitychange',() => {
   if (document.hidden) {
     stopAllClips();
@@ -7095,12 +7080,19 @@ for (const profile of all('.profile')) {
   const quote = find('blockquote',profile);
   const moods = all('.moods button',profile);
   let greeted = false;
+  let introduction = 0;
   observe(profile, visible => {
-    if (visible && !greeted && moving && !calm.matches && who === 'crystal') {
+    clearTimeout(introduction);
+    if (!visible) {
+      stopClip(image);
+      return;
+    }
+    if (greeted || !moving) return;
+    introduction = setTimeout(() => {
+      if (!moving || document.hidden || !isOnScreen(image)) return;
       greeted = true;
       playClip(image);
-    }
-    if (!visible) stopClip(image);
+    }, who === 'steed' && innerWidth >= 781 ? 620 : 80);
   },.32);
   moods.forEach((mood,index) => {
     mood.addEventListener('click', () => {
@@ -7684,7 +7676,6 @@ const focusPoint = {x:0,y:0,inside:false};
 let facialFrame = 0;
 let facialTime = 0;
 let returnTimer = 0;
-let interacting = false;
 function gazeFrame(now) {
   facialFrame = 0;
   if (document.hidden) return;
@@ -7711,7 +7702,6 @@ function requestGaze() {
 }
 function restEyes() {
   focusPoint.inside = false;
-  interacting = false;
   requestGaze();
 }
 function lookAt(event) {
@@ -7721,7 +7711,6 @@ function lookAt(event) {
   focusPoint.x = event.clientX;
   focusPoint.y = event.clientY;
   focusPoint.inside = true;
-  interacting = true;
   requestGaze();
   const touch = event.pointerType === 'touch';
   returnTimer = setTimeout(restEyes,touch ? 1650 : 5100);
@@ -7984,7 +7973,7 @@ function syncCursor() {
   cursorToggle.setAttribute('aria-pressed',String(follower.enabled));
   cursorToggle.disabled = !moving;
   const ready = moving && follower.enabled;
-  enableCursor.hidden = ready;
+  enableCursor.hidden = !moving || ready;
   stage.classList.toggle('cursor-inactive',!ready);
   if (!moving || document.hidden) resetPointer();
   else if (!follower.enabled) hideLens();
@@ -7993,7 +7982,7 @@ function syncCursor() {
 function enablePointer() {
   follower.enabled = true;
   remember('lens','on');
-  if (!moving) setMotion(true,true);
+  if (!moving) CSPlayback.toggle();
   syncCursor();
 }
 cursorToggle.addEventListener('click',() => {
@@ -8065,7 +8054,6 @@ function clearCues() {
   }
 }
 motionListeners.push(clearCues);
-calm.addEventListener?.('change',clearCues);
 
 for (const surface of all('.primary,.profile,.result,.showcase,.brief')) {
   surface.addEventListener('pointermove',event => {
@@ -8115,7 +8103,7 @@ for (let i=0; i<16; i++) {
 }
 // The chapter shares the same four view states as the Play and Next controls.
 find('#how').addEventListener('studio-scroll-step',event => {
-  if(!moving || timer || autoPlayOnArrival || step===event.detail) return;
+  if(root.dataset.motionMode === 'off' || timer || autoPlayOnArrival || step===event.detail) return;
   setStep(event.detail);
   stopDemo();
 });

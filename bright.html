@@ -5,6 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CrystalSteed | Get noticed. Stay in touch.</title>
   <meta name="description" content="CrystalSteed helps small businesses attract customers and follow up with every enquiry. Meet Crystal, our marketing guide, and Doctor Steed, our automation guide.">
+  <script id="cs-playback">
+// One preference for the illustration, section choreography and native controls.
+// Read before paint. A preview URL takes precedence without changing saved settings.
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const dark = root.hasAttribute('data-theme');
+  const keys = dark ? ['cs.motion', 'cs.scroll.night'] : ['cs-motion', 'cs.scroll.blue'];
+  const system = matchMedia('(prefers-reduced-motion: reduce)');
+  const preview = new URLSearchParams(location.search).get('motion');
+  let override = ['full', 'off'].includes(preview) ? preview : null;
+  if (!override) {
+    try {
+      const saved = keys.map(key => localStorage.getItem(key));
+      if (saved.includes('off')) override = 'off';
+      else if (saved.includes('on')) override = 'full';
+    } catch (_) { /* Storage isn't required, even for an offline preview. */ }
+  }
+  function apply() {
+    const mode = override || (system.matches ? 'gentle' : 'full');
+    if (mode === root.dataset.motionMode) return;
+    const initialized = !!root.dataset.motionMode;
+    root.dataset.motionMode = mode;
+    root.dataset.motion = mode === 'off' ? 'off' : 'on';
+    if (!dark) root.classList.toggle('still', mode !== 'full');
+    if (initialized) document.dispatchEvent(new Event('cs-motion-change'));
+  }
+  function toggle() {
+    override = root.dataset.motionMode === 'full' ? 'off' : 'full';
+    // A deliberate pause wins even after a preview link is reloaded.
+    const url = new URL(location.href);
+    if (url.searchParams.has('motion')) {
+      url.searchParams.delete('motion');
+      try { history.replaceState(history.state, '', url); } catch (_) {}
+    }
+    apply();
+    try {
+      for (const key of keys) localStorage.setItem(key, root.dataset.motion);
+    } catch (_) {}
+  }
+  window.CSPlayback = {
+    get full() { return root.dataset.motionMode === 'full'; },
+    toggle
+  };
+  apply();
+  system.addEventListener?.('change', apply);
+})();
+</script>
   <meta name="theme-color" content="#0b1240">
   <meta property="og:type" content="website">
   <meta property="og:title" content="CrystalSteed | Get noticed. Stay in touch.">
@@ -886,9 +934,9 @@ html[data-scroll-fx=on] [data-enter-flow='metric'] { --flow-y:29px;--flow-scale:
 html[data-scroll-fx=on] [data-enter-flow]:focus-within {
   opacity:1;translate:none;rotate:none;scale:1;
 }
-html[data-scroll-fx=on] .opening .hero-copy { translate:0 calc(-59px * var(--flow-out,0)); }
+html[data-scroll-fx=on] .opening .hero-copy { translate:0 calc(-88px * var(--flow-out,0)); }
 html[data-scroll-fx=on] .opening .portrait-zone {
-  translate:0 calc(39px * var(--flow-out,0));
+  translate:0 calc(65px * var(--flow-out,0));
   scale:calc(1 - .075 * var(--flow-out,0));
 }
 html[data-scroll-fx=on] .hero-glow { translate:4% calc(92px * var(--flow-out,0)); }
@@ -934,22 +982,65 @@ html[data-scroll-fx=off] .statement .w {
 }
 .cs-pass-plane { position:absolute;inset:0;z-index:2;pointer-events:none;width:100%;height:100%;overflow:visible; }
 .cs-pass-plane g { filter:drop-shadow(0 5px 6px #0b124574); }
+html[data-scroll-fx=on] .scroll-rail { height:3px; }
 .cs-scroll-switch {
-  display:inline-flex;gap:9px;align-items:center;justify-content:center;
-  padding:10px 14px;min-height:44px;border-radius:28px;
-  font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;
-  background:#111b42;color:#f7fcff;border:1px solid #eef5ff61;
-  cursor:pointer;z-index:101;
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  gap:8px;
+  min-height:42px;
+  padding:9px 17px;
+  border:1px solid #c3eeff94;
+  border-radius:24px;
+  font:inherit;
+  font-size:14px;
+  line-height:1.3;
+  font-weight:600;
+  white-space:nowrap;
+  cursor:pointer;
+  background:linear-gradient(105deg,#bceeff,#cfbeff);
+  color:#091a3a;
+  box-shadow:0 3px 20px #698eff33;
 }
-.cs-scroll-switch svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round; }
-.cs-scroll-switch:focus-visible { outline:3px solid #77e0f8;outline-offset:3px; }
-.cs-scroll-switch[hidden] { display:none!important; }
-.cs-scroll-switch.cs-prompt {
-  position:fixed;left:18px;bottom:max(16px,env(safe-area-inset-bottom));
-  box-shadow:0 5px 20px #08103433;
+.cs-scroll-switch svg { width:17px; height:17px; fill:currentColor; }
+.cs-scroll-switch:focus-visible { outline:3px solid #77e0f8; outline-offset:3px; }
+.cs-scroll-switch:hover { background:#eeffff; }
+.hero-copy > .cs-prompt { margin-top:15px; font-size:13px; }
+.guide-note { gap:10px; }
+html[data-motion-mode=full] .cs-scroll-switch {
+  color:inherit;
+  border-color:currentColor;
+  background:transparent;
+  box-shadow:none;
+  opacity:.8;
 }
-.cs-scroll-switch.cs-pref { margin-top:0; border-radius:10px; border:0; }
-.cs-scroll-switch.cs-footer { font:inherit; padding:8px 13px; }
+html[data-motion-mode=full] .guide-note .cs-scroll-switch {
+  height:32px;
+  min-height:32px;
+  width:32px;
+  padding:0;
+}
+html[data-motion-mode=full] .guide-note .cs-scroll-switch::before {
+  position:absolute; content:''; inset:-6px; border-radius:50%;
+}
+html[data-motion-mode=full] .guide-note .cs-scroll-switch span { display:none; }
+html[data-motion-mode=full] .cs-scroll-switch:hover { opacity:1; background:#a5dbff24; }
+html[data-motion-mode=full] .cs-scroll-switch svg { width:14px; height:14px; }
+html[data-motion-mode=full] .hero-copy .cs-scroll-switch { padding:6px 0; border:0; }
+html[data-scroll-fx=on] [data-enter-flow=title] {
+  --flow-scale:.052;
+  --flow-dim:.68;
+  --flow-y:58px;
+}
+html[data-scroll-fx=on] :is(.profile,.guide)[data-enter-flow] {
+  --flow-y:66px;
+  --flow-dim:.69;
+  --flow-scale:.086;
+}
+html[data-scroll-fx=on] :is(.profile,.guide)[data-enter-flow=from-left] { --flow-x:-98px; --flow-roll:-2.6deg; }
+html[data-scroll-fx=on] :is(.profile,.guide)[data-enter-flow=from-right] { --flow-x:98px; --flow-roll:2.6deg; }
 @media (max-width:980px) {
   html[data-scroll-fx=on] .story.dark .steps::before { left:16.5px; }
 }
@@ -959,10 +1050,16 @@ html[data-scroll-fx=off] .statement .w {
   html[data-scroll-fx=on] [data-enter-flow='from-right'] { --flow-x:23px;--flow-roll:1.4deg; }
   html[data-scroll-fx=on] [data-enter-flow='line'] { --flow-x:-15px; }
   html[data-scroll-fx=on] [data-enter-flow='product'] { --flow-x:0px;--flow-roll:4deg;--flow-scale:.105; }
-  html[data-scroll-fx=on] .opening .hero-copy { translate:0 calc(-21px * var(--flow-out,0)); }
-  html[data-scroll-fx=on] .opening .portrait-zone { translate:0 calc(13px * var(--flow-out,0)); }
+  html[data-scroll-fx=on] .opening .hero-copy { translate:0 calc(-40px * var(--flow-out,0)); }
+  html[data-scroll-fx=on] .opening .portrait-zone { translate:0 calc(27px * var(--flow-out,0)); }
   html[data-scroll-fx=on] .story-art .phone { rotate:calc(-1.6deg + var(--flow-chapter,.5) * 3.2deg); }
-  .cs-scroll-switch.cs-prompt { left:10px;bottom:8px;font-size:12px;min-height:40px; }
+  .cs-scroll-switch.cs-prompt { font-size:12px; min-height:40px; }
+  .guide-note { gap:7px; }
+  .guide-note #reset-guide { margin-left:0; flex:none; }
+  .guide-note #speech { max-width:51%; }
+  html[data-scroll-fx=on] :is(.profile,.guide)[data-enter-flow] { --flow-y:49px; }
+  html[data-scroll-fx=on] :is(.profile,.guide)[data-enter-flow=from-left] { --flow-x:-33px; }
+  html[data-scroll-fx=on] :is(.profile,.guide)[data-enter-flow=from-right] { --flow-x:33px; }
 }
 @media(max-width:540px) {
   html[data-scroll-fx=on] .story.dark .steps::before { left:15px; }
@@ -1095,6 +1192,41 @@ html[data-scroll-fx=off] .statement .w { opacity:1; }
   .companion.show:not(.quiet) .companion-close { opacity: 1; width: 32px; height: 32px; }
   body:has(.contact-form:focus-within) .companion { visibility: hidden; }
 }
+
+/* Scroll still advances chapters and fades in the sections in gentle mode.
+   Keep travel, orbit changes, and automatic camera moves for full playback. */
+html[data-motion-mode=gentle] { scroll-behavior:auto; }
+html[data-motion-mode=gentle] *,
+html[data-motion-mode=gentle] *::after,
+html[data-motion-mode=gentle] *::before {
+  transition-duration:0s !important;
+  animation-play-state:paused !important;
+}
+html[data-motion-mode=gentle][data-scroll-fx=on] [data-enter-flow] {
+  translate:none;
+  scale:1;
+  rotate:none;
+  opacity:calc(1 - .3 * var(--flow-left,0));
+}
+html[data-motion-mode=gentle][data-scroll-fx=on] [data-enter-flow]:focus-within { opacity:1; }
+html[data-motion-mode=gentle] :is(.hero-copy,.portrait-zone,.aura,.still-sky,.profile-art,
+  .guide-visual,.arch-sheen,.profile-sky,.profile-sky i,.design-rings i,.card .icon,.lab-mascot,
+  .story-orb,.story-art .line-art,.story-art .phone,.story-art .receipt,.post-card) {
+  translate:none !important;
+  rotate:none !important;
+  scale:1 !important;
+}
+html[data-motion-mode=gentle][data-scroll-fx] .story-track { height:auto; }
+html[data-motion-mode=gentle] .story-sticky {
+  position:relative;
+  height:auto;
+  min-height:0;
+  padding-block:clamp(76px, 10vh, 128px);
+}
+html[data-motion-mode=gentle] :is(.story-art .paper-plane,#storyPlane) { visibility:hidden; }
+html[data-motion-mode=gentle] .duet-crystal { transform:translateX(3.4%) scale(1.049); }
+html[data-motion-mode=gentle] .duet-steed { transform:translateX(-3.6%); }
+html[data-motion-mode=gentle] .duet-live .duet-subject { will-change:auto; }
 
 
 /* Original back-to-back portrait • native touch scroll and a horizontal drag gesture. */
@@ -2278,13 +2410,8 @@ window.CS.clips.crystalTalk.mp4 = "data:video/mp4;base64,AAAAHGZ0eXBpc281AAACAGl
   var wait = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
   var rand = function (min, max) { return min + Math.random() * (max - min); };
 
-  /* The system preference applies until the visitor chooses to enable motion. */
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  try {
-    var savedMotion = localStorage.getItem("cs-motion");
-    if (savedMotion) { still = savedMotion === "off"; }
-    else if (localStorage.getItem("cs.scroll.blue") === "on") { still = false; }
-  } catch (error) { /* private mode */ }
+  // Keep ambient effects quiet in gentle mode. The director still responds to scrolling.
+  var still = !CSPlayback.full;
   var motionButton = $(".motion-toggle");
   function applyMotion() {
     root.classList.toggle("still", still);
@@ -2295,13 +2422,11 @@ window.CS.clips.crystalTalk.mp4 = "data:video/mp4;base64,AAAAHGZ0eXBpc281AAACAGl
     if (window.CSLiving) { window.CSLiving.refresh(); }
   }
   applyMotion();
-  if (motionButton) {
-    motionButton.addEventListener("click", function () {
-      still = !still;
-      try { localStorage.setItem("cs-motion", still ? "off" : "on"); } catch (error) { /* ignore */ }
-      applyMotion();
-    });
-  }
+  if (motionButton) motionButton.addEventListener('click', CSPlayback.toggle);
+  document.addEventListener('cs-motion-change', function () {
+    still = !CSPlayback.full;
+    applyMotion();
+  });
 
   /* ---------------- Expression faces ---------------- */
   function showFace(el, expression, who) {
@@ -3478,10 +3603,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
   const service = query('#services');
   const lab = query('#lab');
   const contact = query('#contact');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const siteSwitch = query(dark ? '#palettes [data-motion-toggle]' : '.motion-toggle');
-  const storageName = 'cs.scroll.' + (dark ? 'night' : 'blue');
-  const motionPaused = () => root.dataset.motion === 'off' || root.classList.contains('still');
+  const full = () => CSPlayback.full;
   const limit = n => Math.min(1, Math.max(0, n));
   const morph = n => n * n * (3 - 2 * n);
   if (!window.StudioEngines) {
@@ -3491,7 +3613,6 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
   const { gsap, ScrollTrigger, MotionPathPlugin, animate, stagger, hover } = StudioEngines;
   const ease = [.2, .72, .23, 1];
   let active = false;
-  let requested = null;
   let context = null;
   let dirtyTimer = 0;
   let pinDistance = 0;
@@ -3505,7 +3626,6 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
   const disposers = [];
   const actions = new Map();
   const touched = new Map();
-  try { requested = localStorage.getItem(storageName); } catch (_) {}
   ScrollTrigger.config({ ignoreMobileResize: true });
 
   // Read layout, not transformed bounds. These functions run on refresh, not per frame.
@@ -3529,27 +3649,21 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     const rect = node.getBoundingClientRect();
     return rect.bottom > 0 && rect.top < innerHeight;
   }
-  function createSwitch(className) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'cs-scroll-switch ' + className;
-    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v5"/></svg><span></span>';
-    button.addEventListener('click', () => {
-      const paused = motionPaused();
-      requested = paused || !active ? 'on' : 'off';
-      try { localStorage.setItem(storageName, requested); } catch (_) {}
-      if (paused) siteSwitch?.click();
-      preference();
-    });
-    return button;
-  }
-  const action = createSwitch(dark ? 'cs-pref' : 'cs-footer');
-  query(dark ? '#palettes' : '.footer-base').append(action);
-  const optIn = createSwitch('cs-prompt');
-  query('span', optIn).textContent = 'Enable scroll effects';
-  document.body.append(optIn);
-  function showPrompt() {
-    optIn.hidden = active || scrollY > 105;
+  // An inline play affordance cannot cover the first proof point on a short screen.
+  const playback = document.createElement('button');
+  playback.type = 'button';
+  playback.className = 'cs-scroll-switch cs-prompt';
+  playback.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span>';
+  playback.addEventListener('click', CSPlayback.toggle);
+  query(dark ? '.guide-note' : '.hero-copy').append(playback);
+  function updatePlayback() {
+    const label = full() ? 'Pause animation' : 'Play full animation';
+    query('path', playback).setAttribute('d', full()
+      ? 'M6 4h4v16H6z M14 4h4v16h-4z'
+      : 'M6 3L21 12 6 21Z');
+    query('span', playback).textContent = label;
+    playback.title = label;
+    playback.setAttribute('aria-label', label);
   }
 
   // Motion Mini uses the browser animation engine. Restore existing inline styles on
@@ -3558,7 +3672,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     for (const cancel of [...actions.values()]) cancel();
   }
   function cue(node, frames, duration = .44, delay = 0) {
-    if (!active || document.hidden || !node?.animate) return;
+    if (!active || !full() || document.hidden || !node?.animate) return;
     actions.get(node)?.();
     const restore = Object.keys(frames).map(key => [key, node.style[key]]);
     const control = animate(node, frames, { duration, ease, delay });
@@ -3700,8 +3814,9 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
       pieces.push({ node, offset: stagger * index, direction });
     });
   }
-  add('.proof .metric, .proof-grid .stat', 'metric', .033);
-  add('.profiles .profile, .guide-grid .guide', 'pair', .054);
+  add('.proof .metric, .proof-grid .stat', 'metric', .052);
+  add('#guides .section-head, #services-title, .identity-intro, .services .section-head', 'title');
+  add('.profiles .profile, .guide-grid .guide', 'pair', .085);
   add('.offer, .services .card', dark ? 'line' : 'visual', .052);
   add('.showcase', 'product');
   add('.calculator, .lab .lab-copy', 'from-left');
@@ -3715,11 +3830,16 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     const metric = direction === 'metric';
     const from = () => {
       const staggerDistance = innerWidth < 781 ? 0 : innerHeight * offset;
-      const threshold = layoutTop(node) - innerHeight + 10 + staggerDistance;
-      // Figures already in the opening viewport must be fully visible at rest.
-      return metric && threshold < 0 ? Math.min(-190, threshold) : threshold;
+      const threshold = layoutTop(node) - innerHeight;
+      // Don't stagger only part of a row already visible in the opening viewport.
+      if (metric && threshold < 0) return Math.min(-190, threshold);
+      return threshold + 10 + staggerDistance;
     };
-    const span = () => metric ? 155 : Math.min(innerHeight * .47, Math.max(165, node.offsetHeight * .86));
+    const span = () => {
+      if (metric) return 180;
+      if (portrait) return Math.min(innerHeight * .56, node.offsetHeight * .95);
+      return Math.min(innerHeight * .49, Math.max(195, node.offsetHeight * .86));
+    };
     const state = { outside: 1, depth: 1 };
     const paint = () => {
       if (!active) return;
@@ -3753,11 +3873,12 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     const bottom = node => () => layoutTop(node) + node.offsetHeight;
     scrollValue('hero', hero, '--flow-out', 0, () => Math.max(1, hero.offsetHeight), .21, progress => {
       document.dispatchEvent(new CustomEvent('duet-scroll', { detail: progress }));
-      if (dark) fly(limit(progress * 1.66));
+      if (!full()) return;
+      if (dark) fly(limit(progress * 1.96));
       else scalar(hero, '--hp', progress);
     });
     pieces.forEach(revealPanel);
-    revealDetails();
+    if (full()) revealDetails();
     const guides = query(dark ? '.profiles' : '.guide-grid');
     scrollValue('guide-sky', guides, '--flow-sky', top(guides), bottom(guides), .32);
     scrollValue('services', service, '--flow-services', top(service), bottom(service), .32);
@@ -3799,6 +3920,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
       area.dispatchEvent(new CustomEvent('studio-scroll-story', { detail: p }));
       return;
     }
+    if (!full()) return;
     const t = p * 3;
     const index = Math.min(2, Math.floor(t));
     const portion = t - index;
@@ -3813,7 +3935,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     lastMilestone = -1;
     chapterTween?.kill();
     chapterTween = gsap.to(pose, {
-      progress: index / 3, ease: 'power2.inOut', duration: .64,
+      progress: index / 3, ease: 'power2.inOut', duration: full() ? .64 : 0,
       onUpdate: () => paintStory(pose.progress)
     });
   }
@@ -3873,7 +3995,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
         step.tabIndex = 0;
         const go = () => {
           const position = chapterStart + chapterLength * (.06 + index * .295);
-          scrollTo({ top: position, behavior: reduced.matches ? 'instant' : 'smooth' });
+          scrollTo({ top: position, behavior: full() ? 'smooth' : 'instant' });
         };
         listen(step, 'click', go);
         listen(step, 'keydown', event => {
@@ -3931,7 +4053,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     topInset = Math.min(75, query('header').offsetHeight);
     const room = height - topInset;
     const natural = Math.max(storyCopy.offsetHeight, storyVisual.offsetHeight);
-    const pin = dark && innerWidth > 900 && room >= 570 && room > natural + 54;
+    const pin = dark && full() && innerWidth > 900 && room >= 570 && room > natural + 54;
     pinDistance = pin ? Math.round(Math.min(1420, Math.max(810, height * 1.48))) : 0;
     if (pin) {
       area.style.setProperty('--pin-room', room + 'px');
@@ -3964,13 +4086,13 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
   }
   function mount() {
     measure();
-    if (planeSvg) planeSvg.style.display = '';
+    if (planeSvg) planeSvg.style.display = full() ? '' : 'none';
     ScrollTrigger.addEventListener('refreshInit', measure);
     context = gsap.context(() => {
       pageScenes();
       storyScene();
     }, document.body);
-    interactions();
+    if (full()) interactions();
     const observer = new ResizeObserver(refreshSoon);
     for (const node of [hero, query('#guides'), service, storyCopy, storyVisual, lab, query('#about'), contact]) {
       if (node) observer.observe(node);
@@ -4001,27 +4123,24 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     if (!dark) area.dispatchEvent(new CustomEvent('studio-scroll-story', { detail: 1 }));
   }
   function preference() {
-    const enabled = !motionPaused() && (requested ? requested === 'on' : !reduced.matches);
-    if (root.dataset.scrollFx && enabled === active) return;
     const below = area.getBoundingClientRect().bottom <= topInset;
     const before = layoutTop(lab) - scrollY;
-    active = enabled;
+    updatePlayback();
+    if (active) {
+      active = false;
+      unmount();
+    }
+    active = root.dataset.motionMode !== 'off';
     root.dataset.scrollFx = active ? 'on' : 'off';
-    action.setAttribute('aria-pressed', String(active));
-    query('span', action).textContent = active ? 'Pause scroll effects' : 'Play scroll effects';
     if (active) mount();
-    else unmount();
+    else if (planeSvg) planeSvg.style.display = 'none';
     // Removing the desktop reading distance above the user must not move their form.
     if (below) {
       const delta = layoutTop(lab) - scrollY - before;
       if (Math.abs(delta) > 1) scrollBy({ top: delta, behavior: 'instant' });
     }
-    showPrompt();
   }
-  const settings = new MutationObserver(preference);
-  settings.observe(root, { attributes: true, attributeFilter: [dark ? 'data-motion' : 'class'] });
-  reduced.addEventListener?.('change', preference);
-  addEventListener('scroll', () => { if (!active) showPrompt(); }, { passive: true });
+  document.addEventListener('cs-motion-change', preference);
   addEventListener('pageshow', refreshSoon);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) cancelCues();
@@ -4048,9 +4167,8 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
   const mix = (a, b, t) => a + (b - a) * t;
   const damp = (a, b, rate, dt) => mix(a, b, 1 - Math.exp(-rate * dt));
   const { gsap } = StudioEngines;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const enabled = () => !root.classList.contains('still') && root.dataset.motion !== 'off' &&
-    (!reduced.matches || root.dataset.scrollFx === 'on');
+  const enabled = () => root.dataset.motionMode !== 'off';
+  const full = () => CSPlayback.full;
   const current = () => dark ? hero.dataset.guide : hero.dataset.mode;
   const nameOf = el => el?.closest('[data-select], [data-who], button[data-mode]');
   const clampSide = n => clamp(n, -1, 1);
@@ -4068,7 +4186,8 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
   let lastFrame = 0;
   let inView = false;
   let running = false;
-  let primed = false;
+  let mode = '';
+  let idleSince = 0;
   let phase = 0;
   let touchReset = 0;
 
@@ -4153,6 +4272,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
         }
       }
     });
+    track.look = eyes;
     if (crystal) {
       // Pin the roots and jacket. Open strands receive a travelling lateral wave.
       const silk = field(276,157,302,600,(x,y) => {
@@ -4234,17 +4354,27 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
       if (track.ready) return;
       track.ready = true;
       createRig(track);
+      glance();
     };
     if (img.complete && img.naturalWidth) prepare();
     else img.addEventListener('load',prepare,{once:true});
   }
   function perform(who, duration = 2.1) {
-    if (!inView || !enabled() || document.hidden || phase > .8) return;
+    if (!inView || !full() || document.hidden || phase > .8) return;
     const track = tracks.find(item => item.who === who);
     if (!track || seconds - track.start < .34) return;
     track.start = seconds;
     track.length = clamp(duration,1.2,3.7);
     track.performance.restart();
+  }
+  // Steed leans in first. Crystal answers, then they settle back into the original pose.
+  // Only the camera and the expressions move; a greeting never changes the chosen guide.
+  function leadAt(t) {
+    if (t < 0) return 0;
+    const beat = t % 12.4;
+    const steed = gate(beat, .17, 1.16) - gate(beat, 2.18, 3.28);
+    const crystal = gate(beat, 3.22, 4.32) - gate(beat, 5.82, 7.22);
+    return (.55 * steed - .49 * crystal) * (1 - gate(phase, .08, .55));
   }
   function poseTrack(track) {
     const {node, side} = track;
@@ -4259,16 +4389,17 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     const breeze = Math.sin(seconds*1.43 + side*.97);
     const pair = 1 - Math.abs(focus.depth);
     const answering = reply*pair*(1-hover);
-    const depth = (crystal ? .37 : .275)*lead - .145*other + .092*hover +
-                  .078*answering + (crystal ? .049 : .004)*pair - .078*easingIn - .04*focus.scroll;
+    const depth = (crystal ? .37 : .275)*lead - .145*other + .07*hover +
+                  .085*answering + (crystal ? .049 : .004)*pair - .135*easingIn - .11*focus.scroll;
     // Whole-body perspective, anchored at eye level. Never pivot the head at the neck.
-    const lean = (crystal ? 1.46 : 1.14)*focus.x + .2*breeze - side*(lead*.7+hover*.55);
+    const lean = (crystal ? 1.46 : 1.14)*focus.x + .42*breeze - side*(lead*1.3 + hover*.55) +
+                 side * (3*easingIn + 3.6*focus.scroll);
     const overlap = (crystal ? 3.4 : 3.6)*pair;
-    const x = focus.x*(crystal ? 2.8 : 2.15) + side*(5.3*easingIn + 3*focus.scroll +
+    const x = focus.x*(crystal ? 2.8 : 2.15) + side*(11*easingIn + 8.5*focus.scroll +
               (crystal ? 10.6 : 4.9)*other - (crystal ? 10.8 : 11.6)*lead - 1.9*hover - answering - overlap);
-    const y = focus.y*1.12 + (crystal ? -2.7 : 4.9)*lead + 6.9*other + 1.8*easingIn + side*1.3*focus.scroll;
+    const y = focus.y*1.12 + (crystal ? -2.7 : 4.9)*lead + 6.9*other + 5.2*easingIn + side*5.7*focus.scroll;
 
-    const zoom = 1 + depth + breeze*.0045;
+    const zoom = 1 + depth + breeze*.009;
     node.style.transform = `translate3d(${cssPercent(x)}, ${cssPercent(y)}, 0) rotate(${lean.toFixed(3)}deg) scale(${zoom.toFixed(4)})`;
     node.style.opacity = (1-.32*other).toFixed(3);
     const exposure = .17+.08*Math.sin(seconds*2.5+side) + present*.39 + reply*.36;
@@ -4279,76 +4410,102 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
       const beam = (seconds*.35 + .1*side) % 1;
       track.trace.style.strokeDashoffset = (1-beam*1.4).toFixed(3);
     }
-    const eyeX = clampSide(focus.x*1.25 - side*.2);
-    const eyeY = clampSide(focus.y*1.36);
+    const listening = (1 - Math.min(1, Math.abs(focus.x))) * pair;
+    const eyeX = clampSide(focus.x*1.25 - side*.19 + listening*.47*Math.sin(seconds*1.9));
+    const eyeY = clampSide(focus.y*1.36 + listening*.28*Math.cos(seconds*1.45));
     if (track.rig && seconds-track.lastPose >= 1/32) {
       track.lastPose = seconds;
       track.rig(seconds,reply,present,eyeX,eyeY,focus.gust);
     }
   }
+  // Reduced motion: only gaze and light respond to deliberate inputs. No camera
+  // travel, looping poses or recurring animation frames while the page is idle.
+  function glance() {
+    if (!running || full()) return;
+    const side = input.hover || signs[current()] || 0;
+    for (const track of tracks) {
+      const lead = track.side === side;
+      const x = clampSide(input.x*1.24 - track.side*.18 + side*.36);
+      track.look?.(x, clampSide(input.y*1.28));
+      track.signal.style.opacity = lead ? '.87' : '.14';
+      if (track.emblem) track.emblem.style.opacity = lead ? '.75' : '.1';
+    }
+  }
   function draw(now) {
     timer = 0;
-    if (!running) return;
+    if (!running || !full()) return;
     const dt = clamp((now-lastFrame)/1000,0,.067);
     if (dt > .014) {
       lastFrame = now;
       seconds += dt;
       const selected = signs[current()] || 0;
-      focus.depth = damp(focus.depth, input.held ? input.drag : selected, input.held ? 17 : 5.8, dt);
+      if (selected || input.hover || input.held) idleSince = seconds + 2.5;
+      const desired = selected || input.hover*.42 || leadAt(seconds-idleSince);
+      focus.depth = damp(focus.depth, input.held ? input.drag : desired, input.held ? 17 : 5.8, dt);
       focus.hovered = damp(focus.hovered, input.hover, 8.4, dt);
       focus.x = damp(focus.x,input.x,8.9,dt);
       focus.y = damp(focus.y,input.y,8.9,dt);
       focus.gust = damp(focus.gust,input.wind,9,dt);
       input.wind *= Math.exp(-3.1*dt);
       focus.scroll = damp(focus.scroll,phase,9,dt);
-      focus.enter = damp(focus.enter,1,4.9,dt);
+      focus.enter = damp(focus.enter,1,3.65,dt);
       for (const track of tracks) poseTrack(track);
-      frame.dataset.front = focus.depth > .19 ? 'steed' : 'crystal';
+      const front = focus.depth > .19 ? 'steed' : 'crystal';
+      if (frame.dataset.front !== front) frame.dataset.front = front;
     }
     timer = requestAnimationFrame(draw);
   }
   function synchronize() {
-    const allow = enabled();
-    const play = allow && inView && !document.hidden;
-    frame.classList.toggle('duet-live',play);
-    if (play === running) return;
+    const play = enabled() && inView && !document.hidden;
+    const next = root.dataset.motionMode;
+    frame.classList.toggle('duet-live', play);
+    if (play === running && next === mode) return;
     running = play;
+    const changed = next !== mode;
+    mode = next;
     cancelAnimationFrame(timer);
     timer = 0;
-    if (play) {
-      if (!primed) {
-        primed = true;
-        focus.enter = 0;
-        focus.depth = signs[current()] || 0;
-      }
-      lastFrame = performance.now()-17;
-      timer = requestAnimationFrame(draw);
-    } else {
+    if (!play || !full()) {
       input.hover = 0;
+      frame.dataset.front = 'crystal';
       for (const item of tracks) {
         item.performance.pause(0);
         item.start = -20;
-        if (!allow) {
-          item.node.style.removeProperty('transform');
-          item.node.style.removeProperty('opacity');
+        item.node.style.removeProperty('transform');
+        item.node.style.removeProperty('opacity');
+        item.signal.style.removeProperty('opacity');
+        if (item.emblem) item.emblem.style.removeProperty('opacity');
+        if (item.dial) item.dial.removeAttribute('transform');
+        if (changed && item.rig) {
+          const canvas = item.node.querySelector('canvas');
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(item.node.querySelector('img'), 0, 0);
         }
       }
+      glance();
+      return;
     }
+    if (changed || !seconds) {
+      idleSince = seconds;
+      focus.enter = 0;
+      focus.depth = signs[current()] || 0;
+    }
+    lastFrame = performance.now()-17;
+    timer = requestAnimationFrame(draw);
   }
   tracks.forEach(lightRig);
   new IntersectionObserver(entries => {
     inView = entries[0].isIntersecting;
     synchronize();
   }, {rootMargin:'60px'}).observe(stage);
-  new MutationObserver(synchronize).observe(root, {
-    attributes:true, attributeFilter:['class','data-motion','data-scroll-fx']
-  });
-  reduced.addEventListener?.('change',synchronize);
+  document.addEventListener('cs-motion-change',synchronize);
   document.addEventListener('visibilitychange',synchronize);
   document.addEventListener('duet-greet', e => perform(e.detail.who,e.detail.duration));
   document.addEventListener('duet-scroll', e => { phase = e.detail; });
   new MutationObserver(() => {
     const name = current();
+    glance();
     if (name !== 'both') perform(name);
     else for (const track of tracks) track.start = -20;
   }).observe(hero,{attributes:true,attributeFilter:[dark ? 'data-guide' : 'data-mode']});
@@ -4368,6 +4525,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     if (input.hover === sign) return;
     clearTimeout(dwell);
     input.hover = sign;
+    glance();
     if (sign && !dark) dwell = setTimeout(() => perform(who,1.6),150);
   }
   hero.addEventListener('pointerover', e => {
@@ -4377,6 +4535,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     hoverSubject('both');
     input.x = 0;
     input.y = 0;
+    glance();
   }
   hero.addEventListener('pointerleave', () => { if (!input.held) centre(); });
   hero.addEventListener('focusin', e => {
@@ -4406,6 +4565,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     input.wind = clampSide(input.wind + (x-input.x)*1.95);
     input.x = x;
     input.y = y;
+    glance();
   }
   hero.addEventListener('pointermove',follow,{passive:true});
   window.addEventListener('blur',centre);

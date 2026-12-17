@@ -11,7 +11,7 @@ The HTML templates in `src/` contain the two previous designs and their original
 
 1. Keep this directory together. Change the source, not a generated page.
 2. From this directory run `node build.mjs` with Node 20 or later. The offline build regenerates `index.html` and `bright.html` in the repository root. No npm install required.
-3. Double-click either rebuilt page and test without a network connection. If reduced motion is enabled, use **Enable scroll effects** for an explicit preview. The dark design also has a motion control in the appearance menu. The bright design has controls in the footer.
+3. Double-click either rebuilt page and test without a network connection. Use **Play full animation** in the opening section to start the mascots and the full scroll scenes together. The pause button, appearance menu (dark) and footer use this same preference. On a hosted site, `?motion=full` previews full playback even after a previous pause. Pressing pause removes the preview flag and remembers the new setting.
 
 ## Runtime
 
@@ -24,7 +24,7 @@ The bundled engines in `vendor/engines.js` are included with notices. `vendor/en
 - Test offline at a wide desktop size, in a short laptop window and at phone width. Resize while scrolled down; menus, focus and anchors must still work.
 - Move over each mascot, select a mood, and use the Lab sliders. Keep the character silhouettes intact.
 - Slowly scroll the four flower-shop stages in each direction. Check the dark manual demo and the bright keyboard-activated list. No scroll lock on mobile.
-- Pause and resume twice near the form. No duplicated triggers, blocked form controls or invisible text. In reduced motion the still page should be usable before opting in.
+- Pause and resume twice near the form. No duplicated triggers, blocked form controls or invisible text. With reduced motion enabled, check the inline play button, restrained section fades and unpinned story before opting in.
 
 ## Living portrait update
 
@@ -33,4 +33,5 @@ Both opening scenes use separate masked layers from the supplied back-to-back po
 - Hover or tap either guide, drag right for Crystal or left for Doctor Steed. Return to the pair via Both guides or Escape. Left and right keys work when the guide controls have focus.
 - The original coordinate space is 1600 by 900. Crystal's crop starts at (256, -32) and Steed's at (720, -32); the top padding lets ear tips stay in frame. Keep canvas and SVG coordinates registered when replacing a layer.
 - Local deformation fields sample the supplied art, not a succession of deformed frames. Hair and eyes move independently; the camera transforms the intact figure. Keep both eyelids open. The original greeting clips still appear outside the opening scene. This is layered 2D animation, not a full 3D character or generated video.
-- A reduced-motion visit starts still. The activation control opts in, and pausing the site's animation returns to the original poses. Character updates stop outside the opening section.
+- Full playback opens with alternating greetings, then idles between turns. A direct hover, tap, keyboard selection or drag takes priority over the loop. Character updates stop outside the opening section.
+- A reduced-motion visit without a saved choice uses gentle mode: no automatic camera motion, only gaze and light responses, scroll-linked fades and discrete story steps. An explicit pause returns to the original poses and disables scroll effects. The initial preference is resolved in `src/playback.js` before paint.
