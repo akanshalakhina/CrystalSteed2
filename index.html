@@ -1066,13 +1066,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #6596f9; outline-offs
 .guide-lens.near-guide .lens-case { transform:scale(1.07); }
 .guide-lens.pressed .lens-case { transform: scale(.84); }
 @media (hover:none) and (pointer:coarse) {
-  .guide-lens,.footer-base #cursor-toggle { display: none; }
+  .guide-lens { display: none; }
 }
-.miniswitch { width: 29px; height: 17px; padding: 3px; border-radius: 10px; background: #9aa3bc61; margin-left: auto; }
-.miniswitch::before { content: ''; display: block; width: 11px; height: 11px; border-radius: 50%; background:white; transition:transform .2s var(--rate); }
-#cursor-toggle[aria-pressed=true] .miniswitch { background: var(--blue); }
-#cursor-toggle[aria-pressed=true] .miniswitch::before { transform: translateX(12px); }
-.footer-base #cursor-toggle { gap:9px; }
 body:has(#palettes:not([hidden])) .guide-lens { visibility:hidden; }
 .appearance-toggle { border-color: transparent; background: transparent; color: #e3e8fd; }
 .appearance-toggle:hover, .appearance-toggle[aria-expanded='true'] { background: #e2e8ff0e; border-color: rgba(215,225,255,.27); }
@@ -1561,7 +1556,6 @@ html:not([data-motion-mode=full]) .guide-lens .lens-case i { display:none; }
 /* Use actual pointer activity instead of the device's primary input category.
    A laptop with a touch screen can still have a mouse or pen attached. */
 html.has-pointer[data-motion='on'] .guide-lens.shown { display:block; }
-html.has-pointer #cursor-toggle { display:flex; }
 html.has-pointer #hint .click { display:inline; }
 html.has-pointer #hint .tap { display:none; }
 .guide-lens { pointer-events:none; }
@@ -3193,8 +3187,6 @@ body:has(.welcome-stage:hover) .guide-lens { visibility:hidden; }
     </div>
     <div class="shell footer-base">
       <span>© 2026 CrystalSteed. All rights reserved.</span>
-      <button type="button" id="cursor-toggle" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg><span>Guide cursor</span><i class="miniswitch" aria-hidden="true"></i></button>
-      <button type="button" data-motion-toggle><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause animation</span></button>
       <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
     </div>
   </footer>
@@ -8505,7 +8497,6 @@ motionListeners.push(() => {
 const lens = find('.guide-lens');
 const lensCanvas = find('canvas',lens);
 const lensPaint = lensCanvas.getContext('2d');
-const cursorToggle = find('#cursor-toggle');
 const guideCrops = {
   crystal:{left:212,top:78,size:211,back:'#504574'},
   steed:{left:100,top:1,size:233,back:'#243b72'}
@@ -8518,7 +8509,7 @@ const follower = {
   x:0,y:0,tx:0,ty:0,heading:0,show:false,frame:0,last:0,
   who:'crystal',drawn:'',enabled:true
 };
-try { follower.enabled = localStorage.getItem('cs.lens') !== 'off'; } catch (_) {}
+// The footer switch was removed, so the guide cursor is always available to pointer users.
 const upperLight = find('.key-light');
 const enableCursor = find('#enable-cursor');
 function drawLens(who) {
@@ -8730,8 +8721,6 @@ function resetPointer() {
   upperLight.classList.remove('lit');
 }
 function syncCursor() {
-  cursorToggle.setAttribute('aria-pressed',String(follower.enabled));
-  cursorToggle.disabled = !moving;
   const ready = moving && follower.enabled;
   enableCursor.hidden = !moving || ready;
   stage.classList.toggle('cursor-inactive',!ready);
@@ -8745,11 +8734,6 @@ function enablePointer() {
   if (!moving) CSPlayback.toggle();
   syncCursor();
 }
-cursorToggle.addEventListener('click',() => {
-  follower.enabled = !follower.enabled;
-  remember('lens',follower.enabled ? 'on' : 'off');
-  syncCursor();
-});
 enableCursor.addEventListener('click',event => {
   enablePointer();
   if (event.clientX && !event.sourceCapabilities?.firesTouchEvents) onPointer(event);
