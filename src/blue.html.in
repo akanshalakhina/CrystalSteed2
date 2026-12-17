@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CrystalSteed | Get noticed. Stay in touch.</title>
   <meta name="description" content="CrystalSteed helps small businesses attract customers and follow up with every enquiry. Meet Crystal, our marketing guide, and Doctor Steed, our automation guide.">
+  <!--CS_PLAYBACK-->
   <meta name="theme-color" content="#0b1240">
   <meta property="og:type" content="website">
   <meta property="og:title" content="CrystalSteed | Get noticed. Stay in touch.">
@@ -1915,13 +1916,8 @@ window.CS.clips.crystalTalk.mp4 = "data:video/mp4;base64,AAAAHGZ0eXBpc281AAACAGl
   var wait = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
   var rand = function (min, max) { return min + Math.random() * (max - min); };
 
-  /* The system preference applies until the visitor chooses to enable motion. */
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  try {
-    var savedMotion = localStorage.getItem("cs-motion");
-    if (savedMotion) { still = savedMotion === "off"; }
-    else if (localStorage.getItem("cs.scroll.blue") === "on") { still = false; }
-  } catch (error) { /* private mode */ }
+  // Keep ambient effects quiet in gentle mode. The director still responds to scrolling.
+  var still = !CSPlayback.full;
   var motionButton = $(".motion-toggle");
   function applyMotion() {
     root.classList.toggle("still", still);
@@ -1932,13 +1928,11 @@ window.CS.clips.crystalTalk.mp4 = "data:video/mp4;base64,AAAAHGZ0eXBpc281AAACAGl
     if (window.CSLiving) { window.CSLiving.refresh(); }
   }
   applyMotion();
-  if (motionButton) {
-    motionButton.addEventListener("click", function () {
-      still = !still;
-      try { localStorage.setItem("cs-motion", still ? "off" : "on"); } catch (error) { /* ignore */ }
-      applyMotion();
-    });
-  }
+  if (motionButton) motionButton.addEventListener('click', CSPlayback.toggle);
+  document.addEventListener('cs-motion-change', function () {
+    still = !CSPlayback.full;
+    applyMotion();
+  });
 
   /* ---------------- Expression faces ---------------- */
   function showFace(el, expression, who) {

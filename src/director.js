@@ -13,10 +13,7 @@
   const service = query('#services');
   const lab = query('#lab');
   const contact = query('#contact');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const siteSwitch = query(dark ? '#palettes [data-motion-toggle]' : '.motion-toggle');
-  const storageName = 'cs.scroll.' + (dark ? 'night' : 'blue');
-  const motionPaused = () => root.dataset.motion === 'off' || root.classList.contains('still');
+  const full = () => CSPlayback.full;
   const limit = n => Math.min(1, Math.max(0, n));
   const morph = n => n * n * (3 - 2 * n);
   if (!window.StudioEngines) {
@@ -26,7 +23,6 @@
   const { gsap, ScrollTrigger, MotionPathPlugin, animate, stagger, hover } = StudioEngines;
   const ease = [.2, .72, .23, 1];
   let active = false;
-  let requested = null;
   let context = null;
   let dirtyTimer = 0;
   let pinDistance = 0;
@@ -40,7 +36,6 @@
   const disposers = [];
   const actions = new Map();
   const touched = new Map();
-  try { requested = localStorage.getItem(storageName); } catch (_) {}
   ScrollTrigger.config({ ignoreMobileResize: true });
 
   // Read layout, not transformed bounds. These functions run on refresh, not per frame.
@@ -64,27 +59,21 @@
     const rect = node.getBoundingClientRect();
     return rect.bottom > 0 && rect.top < innerHeight;
   }
-  function createSwitch(className) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'cs-scroll-switch ' + className;
-    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v5"/></svg><span></span>';
-    button.addEventListener('click', () => {
-      const paused = motionPaused();
-      requested = paused || !active ? 'on' : 'off';
-      try { localStorage.setItem(storageName, requested); } catch (_) {}
-      if (paused) siteSwitch?.click();
-      preference();
-    });
-    return button;
-  }
-  const action = createSwitch(dark ? 'cs-pref' : 'cs-footer');
-  query(dark ? '#palettes' : '.footer-base').append(action);
-  const optIn = createSwitch('cs-prompt');
-  query('span', optIn).textContent = 'Enable scroll effects';
-  document.body.append(optIn);
-  function showPrompt() {
-    optIn.hidden = active || scrollY > 105;
+  // An inline play affordance cannot cover the first proof point on a short screen.
+  const playback = document.createElement('button');
+  playback.type = 'button';
+  playback.className = 'cs-scroll-switch cs-prompt';
+  playback.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span>';
+  playback.addEventListener('click', CSPlayback.toggle);
+  query(dark ? '.guide-note' : '.hero-copy').append(playback);
+  function updatePlayback() {
+    const label = full() ? 'Pause animation' : 'Play full animation';
+    query('path', playback).setAttribute('d', full()
+      ? 'M6 4h4v16H6z M14 4h4v16h-4z'
+      : 'M6 3L21 12 6 21Z');
+    query('span', playback).textContent = label;
+    playback.title = label;
+    playback.setAttribute('aria-label', label);
   }
 
   // Motion Mini uses the browser animation engine. Restore existing inline styles on
@@ -93,7 +82,7 @@
     for (const cancel of [...actions.values()]) cancel();
   }
   function cue(node, frames, duration = .44, delay = 0) {
-    if (!active || document.hidden || !node?.animate) return;
+    if (!active || !full() || document.hidden || !node?.animate) return;
     actions.get(node)?.();
     const restore = Object.keys(frames).map(key => [key, node.style[key]]);
     const control = animate(node, frames, { duration, ease, delay });
@@ -235,8 +224,9 @@
       pieces.push({ node, offset: stagger * index, direction });
     });
   }
-  add('.proof .metric, .proof-grid .stat', 'metric', .033);
-  add('.profiles .profile, .guide-grid .guide', 'pair', .054);
+  add('.proof .metric, .proof-grid .stat', 'metric', .052);
+  add('#guides .section-head, #services-title, .identity-intro, .services .section-head', 'title');
+  add('.profiles .profile, .guide-grid .guide', 'pair', .085);
   add('.offer, .services .card', dark ? 'line' : 'visual', .052);
   add('.showcase', 'product');
   add('.calculator, .lab .lab-copy', 'from-left');
@@ -250,11 +240,16 @@
     const metric = direction === 'metric';
     const from = () => {
       const staggerDistance = innerWidth < 781 ? 0 : innerHeight * offset;
-      const threshold = layoutTop(node) - innerHeight + 10 + staggerDistance;
-      // Figures already in the opening viewport must be fully visible at rest.
-      return metric && threshold < 0 ? Math.min(-190, threshold) : threshold;
+      const threshold = layoutTop(node) - innerHeight;
+      // Don't stagger only part of a row already visible in the opening viewport.
+      if (metric && threshold < 0) return Math.min(-190, threshold);
+      return threshold + 10 + staggerDistance;
     };
-    const span = () => metric ? 155 : Math.min(innerHeight * .47, Math.max(165, node.offsetHeight * .86));
+    const span = () => {
+      if (metric) return 180;
+      if (portrait) return Math.min(innerHeight * .56, node.offsetHeight * .95);
+      return Math.min(innerHeight * .49, Math.max(195, node.offsetHeight * .86));
+    };
     const state = { outside: 1, depth: 1 };
     const paint = () => {
       if (!active) return;
@@ -288,11 +283,12 @@
     const bottom = node => () => layoutTop(node) + node.offsetHeight;
     scrollValue('hero', hero, '--flow-out', 0, () => Math.max(1, hero.offsetHeight), .21, progress => {
       document.dispatchEvent(new CustomEvent('duet-scroll', { detail: progress }));
-      if (dark) fly(limit(progress * 1.66));
+      if (!full()) return;
+      if (dark) fly(limit(progress * 1.96));
       else scalar(hero, '--hp', progress);
     });
     pieces.forEach(revealPanel);
-    revealDetails();
+    if (full()) revealDetails();
     const guides = query(dark ? '.profiles' : '.guide-grid');
     scrollValue('guide-sky', guides, '--flow-sky', top(guides), bottom(guides), .32);
     scrollValue('services', service, '--flow-services', top(service), bottom(service), .32);
@@ -334,6 +330,7 @@
       area.dispatchEvent(new CustomEvent('studio-scroll-story', { detail: p }));
       return;
     }
+    if (!full()) return;
     const t = p * 3;
     const index = Math.min(2, Math.floor(t));
     const portion = t - index;
@@ -348,7 +345,7 @@
     lastMilestone = -1;
     chapterTween?.kill();
     chapterTween = gsap.to(pose, {
-      progress: index / 3, ease: 'power2.inOut', duration: .64,
+      progress: index / 3, ease: 'power2.inOut', duration: full() ? .64 : 0,
       onUpdate: () => paintStory(pose.progress)
     });
   }
@@ -408,7 +405,7 @@
         step.tabIndex = 0;
         const go = () => {
           const position = chapterStart + chapterLength * (.06 + index * .295);
-          scrollTo({ top: position, behavior: reduced.matches ? 'instant' : 'smooth' });
+          scrollTo({ top: position, behavior: full() ? 'smooth' : 'instant' });
         };
         listen(step, 'click', go);
         listen(step, 'keydown', event => {
@@ -466,7 +463,7 @@
     topInset = Math.min(75, query('header').offsetHeight);
     const room = height - topInset;
     const natural = Math.max(storyCopy.offsetHeight, storyVisual.offsetHeight);
-    const pin = dark && innerWidth > 900 && room >= 570 && room > natural + 54;
+    const pin = dark && full() && innerWidth > 900 && room >= 570 && room > natural + 54;
     pinDistance = pin ? Math.round(Math.min(1420, Math.max(810, height * 1.48))) : 0;
     if (pin) {
       area.style.setProperty('--pin-room', room + 'px');
@@ -499,13 +496,13 @@
   }
   function mount() {
     measure();
-    if (planeSvg) planeSvg.style.display = '';
+    if (planeSvg) planeSvg.style.display = full() ? '' : 'none';
     ScrollTrigger.addEventListener('refreshInit', measure);
     context = gsap.context(() => {
       pageScenes();
       storyScene();
     }, document.body);
-    interactions();
+    if (full()) interactions();
     const observer = new ResizeObserver(refreshSoon);
     for (const node of [hero, query('#guides'), service, storyCopy, storyVisual, lab, query('#about'), contact]) {
       if (node) observer.observe(node);
@@ -536,27 +533,24 @@
     if (!dark) area.dispatchEvent(new CustomEvent('studio-scroll-story', { detail: 1 }));
   }
   function preference() {
-    const enabled = !motionPaused() && (requested ? requested === 'on' : !reduced.matches);
-    if (root.dataset.scrollFx && enabled === active) return;
     const below = area.getBoundingClientRect().bottom <= topInset;
     const before = layoutTop(lab) - scrollY;
-    active = enabled;
+    updatePlayback();
+    if (active) {
+      active = false;
+      unmount();
+    }
+    active = root.dataset.motionMode !== 'off';
     root.dataset.scrollFx = active ? 'on' : 'off';
-    action.setAttribute('aria-pressed', String(active));
-    query('span', action).textContent = active ? 'Pause scroll effects' : 'Play scroll effects';
     if (active) mount();
-    else unmount();
+    else if (planeSvg) planeSvg.style.display = 'none';
     // Removing the desktop reading distance above the user must not move their form.
     if (below) {
       const delta = layoutTop(lab) - scrollY - before;
       if (Math.abs(delta) > 1) scrollBy({ top: delta, behavior: 'instant' });
     }
-    showPrompt();
   }
-  const settings = new MutationObserver(preference);
-  settings.observe(root, { attributes: true, attributeFilter: [dark ? 'data-motion' : 'class'] });
-  reduced.addEventListener?.('change', preference);
-  addEventListener('scroll', () => { if (!active) showPrompt(); }, { passive: true });
+  document.addEventListener('cs-motion-change', preference);
   addEventListener('pageshow', refreshSoon);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) cancelCues();

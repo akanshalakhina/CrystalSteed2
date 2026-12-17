@@ -15,9 +15,8 @@
   const mix = (a, b, t) => a + (b - a) * t;
   const damp = (a, b, rate, dt) => mix(a, b, 1 - Math.exp(-rate * dt));
   const { gsap } = StudioEngines;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const enabled = () => !root.classList.contains('still') && root.dataset.motion !== 'off' &&
-    (!reduced.matches || root.dataset.scrollFx === 'on');
+  const enabled = () => root.dataset.motionMode !== 'off';
+  const full = () => CSPlayback.full;
   const current = () => dark ? hero.dataset.guide : hero.dataset.mode;
   const nameOf = el => el?.closest('[data-select], [data-who], button[data-mode]');
   const clampSide = n => clamp(n, -1, 1);
@@ -35,7 +34,8 @@
   let lastFrame = 0;
   let inView = false;
   let running = false;
-  let primed = false;
+  let mode = '';
+  let idleSince = 0;
   let phase = 0;
   let touchReset = 0;
 
@@ -120,6 +120,7 @@
         }
       }
     });
+    track.look = eyes;
     if (crystal) {
       // Pin the roots and jacket. Open strands receive a travelling lateral wave.
       const silk = field(276,157,302,600,(x,y) => {
@@ -201,17 +202,27 @@
       if (track.ready) return;
       track.ready = true;
       createRig(track);
+      glance();
     };
     if (img.complete && img.naturalWidth) prepare();
     else img.addEventListener('load',prepare,{once:true});
   }
   function perform(who, duration = 2.1) {
-    if (!inView || !enabled() || document.hidden || phase > .8) return;
+    if (!inView || !full() || document.hidden || phase > .8) return;
     const track = tracks.find(item => item.who === who);
     if (!track || seconds - track.start < .34) return;
     track.start = seconds;
     track.length = clamp(duration,1.2,3.7);
     track.performance.restart();
+  }
+  // Steed leans in first. Crystal answers, then they settle back into the original pose.
+  // Only the camera and the expressions move; a greeting never changes the chosen guide.
+  function leadAt(t) {
+    if (t < 0) return 0;
+    const beat = t % 12.4;
+    const steed = gate(beat, .17, 1.16) - gate(beat, 2.18, 3.28);
+    const crystal = gate(beat, 3.22, 4.32) - gate(beat, 5.82, 7.22);
+    return (.55 * steed - .49 * crystal) * (1 - gate(phase, .08, .55));
   }
   function poseTrack(track) {
     const {node, side} = track;
@@ -226,16 +237,17 @@
     const breeze = Math.sin(seconds*1.43 + side*.97);
     const pair = 1 - Math.abs(focus.depth);
     const answering = reply*pair*(1-hover);
-    const depth = (crystal ? .37 : .275)*lead - .145*other + .092*hover +
-                  .078*answering + (crystal ? .049 : .004)*pair - .078*easingIn - .04*focus.scroll;
+    const depth = (crystal ? .37 : .275)*lead - .145*other + .07*hover +
+                  .085*answering + (crystal ? .049 : .004)*pair - .135*easingIn - .11*focus.scroll;
     // Whole-body perspective, anchored at eye level. Never pivot the head at the neck.
-    const lean = (crystal ? 1.46 : 1.14)*focus.x + .2*breeze - side*(lead*.7+hover*.55);
+    const lean = (crystal ? 1.46 : 1.14)*focus.x + .42*breeze - side*(lead*1.3 + hover*.55) +
+                 side * (3*easingIn + 3.6*focus.scroll);
     const overlap = (crystal ? 3.4 : 3.6)*pair;
-    const x = focus.x*(crystal ? 2.8 : 2.15) + side*(5.3*easingIn + 3*focus.scroll +
+    const x = focus.x*(crystal ? 2.8 : 2.15) + side*(11*easingIn + 8.5*focus.scroll +
               (crystal ? 10.6 : 4.9)*other - (crystal ? 10.8 : 11.6)*lead - 1.9*hover - answering - overlap);
-    const y = focus.y*1.12 + (crystal ? -2.7 : 4.9)*lead + 6.9*other + 1.8*easingIn + side*1.3*focus.scroll;
+    const y = focus.y*1.12 + (crystal ? -2.7 : 4.9)*lead + 6.9*other + 5.2*easingIn + side*5.7*focus.scroll;
 
-    const zoom = 1 + depth + breeze*.0045;
+    const zoom = 1 + depth + breeze*.009;
     node.style.transform = `translate3d(${cssPercent(x)}, ${cssPercent(y)}, 0) rotate(${lean.toFixed(3)}deg) scale(${zoom.toFixed(4)})`;
     node.style.opacity = (1-.32*other).toFixed(3);
     const exposure = .17+.08*Math.sin(seconds*2.5+side) + present*.39 + reply*.36;
@@ -246,76 +258,102 @@
       const beam = (seconds*.35 + .1*side) % 1;
       track.trace.style.strokeDashoffset = (1-beam*1.4).toFixed(3);
     }
-    const eyeX = clampSide(focus.x*1.25 - side*.2);
-    const eyeY = clampSide(focus.y*1.36);
+    const listening = (1 - Math.min(1, Math.abs(focus.x))) * pair;
+    const eyeX = clampSide(focus.x*1.25 - side*.19 + listening*.47*Math.sin(seconds*1.9));
+    const eyeY = clampSide(focus.y*1.36 + listening*.28*Math.cos(seconds*1.45));
     if (track.rig && seconds-track.lastPose >= 1/32) {
       track.lastPose = seconds;
       track.rig(seconds,reply,present,eyeX,eyeY,focus.gust);
     }
   }
+  // Reduced motion: only gaze and light respond to deliberate inputs. No camera
+  // travel, looping poses or recurring animation frames while the page is idle.
+  function glance() {
+    if (!running || full()) return;
+    const side = input.hover || signs[current()] || 0;
+    for (const track of tracks) {
+      const lead = track.side === side;
+      const x = clampSide(input.x*1.24 - track.side*.18 + side*.36);
+      track.look?.(x, clampSide(input.y*1.28));
+      track.signal.style.opacity = lead ? '.87' : '.14';
+      if (track.emblem) track.emblem.style.opacity = lead ? '.75' : '.1';
+    }
+  }
   function draw(now) {
     timer = 0;
-    if (!running) return;
+    if (!running || !full()) return;
     const dt = clamp((now-lastFrame)/1000,0,.067);
     if (dt > .014) {
       lastFrame = now;
       seconds += dt;
       const selected = signs[current()] || 0;
-      focus.depth = damp(focus.depth, input.held ? input.drag : selected, input.held ? 17 : 5.8, dt);
+      if (selected || input.hover || input.held) idleSince = seconds + 2.5;
+      const desired = selected || input.hover*.42 || leadAt(seconds-idleSince);
+      focus.depth = damp(focus.depth, input.held ? input.drag : desired, input.held ? 17 : 5.8, dt);
       focus.hovered = damp(focus.hovered, input.hover, 8.4, dt);
       focus.x = damp(focus.x,input.x,8.9,dt);
       focus.y = damp(focus.y,input.y,8.9,dt);
       focus.gust = damp(focus.gust,input.wind,9,dt);
       input.wind *= Math.exp(-3.1*dt);
       focus.scroll = damp(focus.scroll,phase,9,dt);
-      focus.enter = damp(focus.enter,1,4.9,dt);
+      focus.enter = damp(focus.enter,1,3.65,dt);
       for (const track of tracks) poseTrack(track);
-      frame.dataset.front = focus.depth > .19 ? 'steed' : 'crystal';
+      const front = focus.depth > .19 ? 'steed' : 'crystal';
+      if (frame.dataset.front !== front) frame.dataset.front = front;
     }
     timer = requestAnimationFrame(draw);
   }
   function synchronize() {
-    const allow = enabled();
-    const play = allow && inView && !document.hidden;
-    frame.classList.toggle('duet-live',play);
-    if (play === running) return;
+    const play = enabled() && inView && !document.hidden;
+    const next = root.dataset.motionMode;
+    frame.classList.toggle('duet-live', play);
+    if (play === running && next === mode) return;
     running = play;
+    const changed = next !== mode;
+    mode = next;
     cancelAnimationFrame(timer);
     timer = 0;
-    if (play) {
-      if (!primed) {
-        primed = true;
-        focus.enter = 0;
-        focus.depth = signs[current()] || 0;
-      }
-      lastFrame = performance.now()-17;
-      timer = requestAnimationFrame(draw);
-    } else {
+    if (!play || !full()) {
       input.hover = 0;
+      frame.dataset.front = 'crystal';
       for (const item of tracks) {
         item.performance.pause(0);
         item.start = -20;
-        if (!allow) {
-          item.node.style.removeProperty('transform');
-          item.node.style.removeProperty('opacity');
+        item.node.style.removeProperty('transform');
+        item.node.style.removeProperty('opacity');
+        item.signal.style.removeProperty('opacity');
+        if (item.emblem) item.emblem.style.removeProperty('opacity');
+        if (item.dial) item.dial.removeAttribute('transform');
+        if (changed && item.rig) {
+          const canvas = item.node.querySelector('canvas');
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(item.node.querySelector('img'), 0, 0);
         }
       }
+      glance();
+      return;
     }
+    if (changed || !seconds) {
+      idleSince = seconds;
+      focus.enter = 0;
+      focus.depth = signs[current()] || 0;
+    }
+    lastFrame = performance.now()-17;
+    timer = requestAnimationFrame(draw);
   }
   tracks.forEach(lightRig);
   new IntersectionObserver(entries => {
     inView = entries[0].isIntersecting;
     synchronize();
   }, {rootMargin:'60px'}).observe(stage);
-  new MutationObserver(synchronize).observe(root, {
-    attributes:true, attributeFilter:['class','data-motion','data-scroll-fx']
-  });
-  reduced.addEventListener?.('change',synchronize);
+  document.addEventListener('cs-motion-change',synchronize);
   document.addEventListener('visibilitychange',synchronize);
   document.addEventListener('duet-greet', e => perform(e.detail.who,e.detail.duration));
   document.addEventListener('duet-scroll', e => { phase = e.detail; });
   new MutationObserver(() => {
     const name = current();
+    glance();
     if (name !== 'both') perform(name);
     else for (const track of tracks) track.start = -20;
   }).observe(hero,{attributes:true,attributeFilter:[dark ? 'data-guide' : 'data-mode']});
@@ -335,6 +373,7 @@
     if (input.hover === sign) return;
     clearTimeout(dwell);
     input.hover = sign;
+    glance();
     if (sign && !dark) dwell = setTimeout(() => perform(who,1.6),150);
   }
   hero.addEventListener('pointerover', e => {
@@ -344,6 +383,7 @@
     hoverSubject('both');
     input.x = 0;
     input.y = 0;
+    glance();
   }
   hero.addEventListener('pointerleave', () => { if (!input.held) centre(); });
   hero.addEventListener('focusin', e => {
@@ -373,6 +413,7 @@
     input.wind = clampSide(input.wind + (x-input.x)*1.95);
     input.x = x;
     input.y = y;
+    glance();
   }
   hero.addEventListener('pointermove',follow,{passive:true});
   window.addEventListener('blur',centre);
