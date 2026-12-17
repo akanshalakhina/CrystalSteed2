@@ -143,7 +143,7 @@
         cue(query('img', button), { transform: ['scale(.78)', 'scale(1)'], opacity: [.58, 1] }, .35);
       });
     }
-    const links = many('.text-link, .primary, .action-play, .link, .btn, .nav-cta, .phone-action');
+    const links = many('.text-link, .primary, .action-play, .service-cta, .link, .btn, .nav-cta, .phone-action');
     const nudge = link => {
       const icon = query('svg', link);
       if (icon) cue(icon, { translate: ['-5px 0px', '0px 0px'], opacity: [.55, 1] }, .38);
@@ -158,11 +158,6 @@
     const react = () => cue(readout, { translate: ['0px 6px', '0px 0px'], opacity: [.7, 1] }, .28);
     for (const slider of many('input[type=range]', lab)) listen(slider, 'change', react);
     for (const period of many('.periods button', lab)) listen(period, 'click', react);
-    if (dark) {
-      listen(query('.showcase'), 'exhibit-change', () => {
-        cue(query('.design-rings i:last-child'), { opacity: [.2, 1], scale: ['.87', '1'] }, .6);
-      });
-    }
     if (dark || document.body.classList.contains('ready')) greet();
     else listen(document, 'cs-hero-ready', greet);
   }
@@ -196,7 +191,7 @@
 
 
   // One reversible playhead per section. The proxy keeps GSAP off the native
-  // transform property used by the interactive portrait and the product renderer.
+  // transform property used by the interactive portraits and service scenes.
   function linkTimeline(id, trigger, tl, start, end, scrub = .24, options = {}) {
     return ScrollTrigger.create({
       id: 'cs:' + id,
@@ -227,8 +222,9 @@
   add('.proof .metric, .proof-grid .stat', 'metric', .052);
   add('#guides .section-head, #services-title, .identity-intro, .services .section-head', 'title');
   add('.profiles .profile, .guide-grid .guide', 'pair', .085);
-  add('.offer, .services .card', dark ? 'line' : 'visual', .052);
-  add('.showcase', 'product');
+  add('.services .card', 'visual', .052);
+  add('.service-tabs', 'line');
+  add('.service-panel', 'visual');
   add('.calculator, .lab .lab-copy', 'from-left');
   add('.result, .lab .lab-card', 'from-right', .048);
   add('.principles .principle, .founders .founder', 'line', .028);

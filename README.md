@@ -11,7 +11,7 @@ The HTML templates in `src/` contain the two previous designs and their original
 
 1. Keep this directory together. Change the source, not a generated page.
 2. From this directory run `node build.mjs` with Node 20 or later. The offline build regenerates `index.html` and `bright.html` in the repository root. No npm install required.
-3. Double-click either rebuilt page and test without a network connection. Use **Play full animation** in the opening section to start the mascots and the full scroll scenes together. The pause button, appearance menu (dark) and footer use this same preference. On a hosted site, `?motion=full` previews full playback even after a previous pause. Pressing pause removes the preview flag and remembers the new setting.
+3. Double-click either rebuilt page and test without a network connection. Use **Play full animation** in the opening section to start the mascots and the full scroll scenes together. The opening playback button and footer use the same preference. In the main design, the colour menu offers Blue Current and Pearl Light. The guide cursor switch is in the footer. On a hosted site, `?motion=full` previews full playback even after a previous pause. Pressing pause removes the preview flag and remembers the new setting.
 
 ## Runtime
 
@@ -25,6 +25,12 @@ The bundled engines in `vendor/engines.js` are included with notices. `vendor/en
 - Move over each mascot, select a mood, and use the Lab sliders. Keep the character silhouettes intact.
 - Slowly scroll the four flower-shop stages in each direction. Check the dark manual demo and the bright keyboard-activated list. No scroll lock on mobile.
 - Pause and resume twice near the form. No duplicated triggers, blocked form controls or invisible text. With reduced motion enabled, check the inline play button, restrained section fades and unpinned story before opting in.
+
+## Service scenes on the main page
+
+- The Marketing, Automation and Together tabs share one stage. Each triggers the original portrait media and a short example for the Petal & Stem demo. The botanical illustration is inline SVG. No external scripts or art are fetched.
+- Open `?theme=pearl&motion=full&guide=both#services` to see the two-guide sequence. Clicking or tapping the illustration replays it. The tabs also support Left, Right, Home and End.
+- Check the selected guide, contact form service and relevant next step after a tab change. Switching tabs should stop the old gesture, and playback must stop when the scene goes out of view.
 
 ## Living portrait update
 
