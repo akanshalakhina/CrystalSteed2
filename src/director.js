@@ -1,3 +1,44 @@
+// In-page links scroll to their section without writing #top, #services and so on into the address.
+// Incoming links that include a section (shared or bookmarked) still open there; the hash is then removed.
+(() => {
+  'use strict';
+  const cleanAddress = () => {
+    if (!location.hash) return;
+    try {
+      history.replaceState(history.state, '', location.pathname + location.search);
+    } catch (_) { /* Some locked-down file viewers disallow history changes. */ }
+  };
+  const focusTarget = target => {
+    if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) {
+      target.setAttribute('tabindex', '-1');
+      target.setAttribute('data-anchor-focus', '');
+    }
+    target.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+    if (!link) return;
+    const id = decodeURIComponent(link.getAttribute('href').slice(1));
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    event.preventDefault();
+    if (id === 'top') window.scrollTo({ top: 0 });
+    else target.scrollIntoView({ block: 'start' });
+    focusTarget(target);
+    cleanAddress();
+  });
+  // A hash typed or pasted into the address of the open page: the browser has already scrolled there.
+  window.addEventListener('hashchange', () => setTimeout(cleanAddress, 400));
+  // Let the browser jump to an incoming section first, then tidy the address.
+  if (location.hash) {
+    const tidy = () => setTimeout(cleanAddress, 700);
+    if (document.readyState === 'complete') tidy();
+    else window.addEventListener('load', tidy, { once: true });
+  }
+})();
+
 // CrystalSteed • GSAP orchestrates the page. Motion owns short local responses.
 // Native scroll, keyboard links and the original interactive mascots remain independent.
 (() => {

@@ -315,3 +315,6 @@ html[data-motion-mode=gentle] :is(.story-art .paper-plane,#storyPlane) { visibil
 html[data-motion-mode=gentle] .duet-crystal { transform:translateX(3.4%) scale(1.049); }
 html[data-motion-mode=gentle] .duet-steed { transform:translateX(-3.6%); }
 html[data-motion-mode=gentle] .duet-live .duet-subject { will-change:auto; }
+
+/* Sections focused by in-page links: keep focus for keyboard users without drawing a frame round the section. */
+[data-anchor-focus]:focus { outline: none; }
