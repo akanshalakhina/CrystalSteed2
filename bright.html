@@ -927,7 +927,6 @@ html[data-scroll-fx=on] [data-enter-flow] {
 }
 html[data-scroll-fx=on] [data-enter-flow='from-left'] { --flow-x:-70px;--flow-y:34px;--flow-roll:-1.65deg; }
 html[data-scroll-fx=on] [data-enter-flow='from-right'] { --flow-x:70px;--flow-y:34px;--flow-roll:1.65deg; }
-html[data-scroll-fx=on] [data-enter-flow='product'] { --flow-x:40px;--flow-y:20px;--flow-scale:.155;--flow-roll:7deg; }
 html[data-scroll-fx=on] [data-enter-flow='line'] { --flow-x:-40px;--flow-y:0px;--flow-dim:.29;--flow-scale:0; }
 html[data-scroll-fx=on] [data-enter-flow='visual'] { --flow-y:62px;--flow-scale:.073; }
 html[data-scroll-fx=on] [data-enter-flow='metric'] { --flow-y:29px;--flow-scale:.08;--flow-dim:.43; }
@@ -942,7 +941,6 @@ html[data-scroll-fx=on] .opening .portrait-zone {
 html[data-scroll-fx=on] .hero-glow { translate:4% calc(92px * var(--flow-out,0)); }
 html[data-scroll-fx=on] .orb-layer .orb-ring.two { scale:calc(1 + var(--flow-out,0) * .13); }
 html[data-scroll-fx=on] .hero-dots { translate:0 calc(86px * var(--flow-out,0)); }
-html[data-scroll-fx=on] .showcase .design-rings i:nth-child(3) { rotate:calc((var(--flow-services,.5) - .5) * 67deg); }
 html[data-scroll-fx=on] .services .card .icon { rotate:calc((var(--flow-services,.5) - .5) * 23deg); }
 html[data-scroll-fx=on] .result .profile-sky { rotate:calc((var(--flow-lab,.5) - .5) * 36deg); scale:1.13; }
 html[data-scroll-fx=on] .lab-result .lab-mascot { translate:calc((1 - var(--flow-lab,.5)) * 26px) 0; }
@@ -1049,7 +1047,6 @@ html[data-scroll-fx=on] :is(.profile,.guide)[data-enter-flow=from-right] { --flo
   html[data-scroll-fx=on] [data-enter-flow='from-left'] { --flow-x:-23px;--flow-roll:-1.4deg; }
   html[data-scroll-fx=on] [data-enter-flow='from-right'] { --flow-x:23px;--flow-roll:1.4deg; }
   html[data-scroll-fx=on] [data-enter-flow='line'] { --flow-x:-15px; }
-  html[data-scroll-fx=on] [data-enter-flow='product'] { --flow-x:0px;--flow-roll:4deg;--flow-scale:.105; }
   html[data-scroll-fx=on] .opening .hero-copy { translate:0 calc(-40px * var(--flow-out,0)); }
   html[data-scroll-fx=on] .opening .portrait-zone { translate:0 calc(27px * var(--flow-out,0)); }
   html[data-scroll-fx=on] .story-art .phone { rotate:calc(-1.6deg + var(--flow-chapter,.5) * 3.2deg); }
@@ -1210,7 +1207,7 @@ html[data-motion-mode=gentle][data-scroll-fx=on] [data-enter-flow] {
 }
 html[data-motion-mode=gentle][data-scroll-fx=on] [data-enter-flow]:focus-within { opacity:1; }
 html[data-motion-mode=gentle] :is(.hero-copy,.portrait-zone,.aura,.still-sky,.profile-art,
-  .guide-visual,.arch-sheen,.profile-sky,.profile-sky i,.design-rings i,.card .icon,.lab-mascot,
+  .guide-visual,.arch-sheen,.profile-sky,.profile-sky i,.card .icon,.lab-mascot,
   .story-orb,.story-art .line-art,.story-art .phone,.story-art .receipt,.post-card) {
   translate:none !important;
   rotate:none !important;
@@ -3733,7 +3730,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
         cue(query('img', button), { transform: ['scale(.78)', 'scale(1)'], opacity: [.58, 1] }, .35);
       });
     }
-    const links = many('.text-link, .primary, .action-play, .link, .btn, .nav-cta, .phone-action');
+    const links = many('.text-link, .primary, .action-play, .service-cta, .link, .btn, .nav-cta, .phone-action');
     const nudge = link => {
       const icon = query('svg', link);
       if (icon) cue(icon, { translate: ['-5px 0px', '0px 0px'], opacity: [.55, 1] }, .38);
@@ -3748,11 +3745,6 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
     const react = () => cue(readout, { translate: ['0px 6px', '0px 0px'], opacity: [.7, 1] }, .28);
     for (const slider of many('input[type=range]', lab)) listen(slider, 'change', react);
     for (const period of many('.periods button', lab)) listen(period, 'click', react);
-    if (dark) {
-      listen(query('.showcase'), 'exhibit-change', () => {
-        cue(query('.design-rings i:last-child'), { opacity: [.2, 1], scale: ['.87', '1'] }, .6);
-      });
-    }
     if (dark || document.body.classList.contains('ready')) greet();
     else listen(document, 'cs-hero-ready', greet);
   }
@@ -3786,7 +3778,7 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
 
 
   // One reversible playhead per section. The proxy keeps GSAP off the native
-  // transform property used by the interactive portrait and the product renderer.
+  // transform property used by the interactive portraits and service scenes.
   function linkTimeline(id, trigger, tl, start, end, scrub = .24, options = {}) {
     return ScrollTrigger.create({
       id: 'cs:' + id,
@@ -3817,8 +3809,9 @@ var StudioEngines=(()=>{var jo=Object.defineProperty;var Cu=Object.getOwnPropert
   add('.proof .metric, .proof-grid .stat', 'metric', .052);
   add('#guides .section-head, #services-title, .identity-intro, .services .section-head', 'title');
   add('.profiles .profile, .guide-grid .guide', 'pair', .085);
-  add('.offer, .services .card', dark ? 'line' : 'visual', .052);
-  add('.showcase', 'product');
+  add('.services .card', 'visual', .052);
+  add('.service-tabs', 'line');
+  add('.service-panel', 'visual');
   add('.calculator, .lab .lab-copy', 'from-left');
   add('.result, .lab .lab-card', 'from-right', .048);
   add('.principles .principle, .founders .founder', 'line', .028);
