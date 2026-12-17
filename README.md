@@ -26,11 +26,13 @@ The bundled engines in `vendor/engines.js` are included with notices. `vendor/en
 - Slowly scroll the four flower-shop stages in each direction. Check the dark manual demo and the bright keyboard-activated list. No scroll lock on mobile.
 - Pause and resume twice near the form. No duplicated triggers, blocked form controls or invisible text. With reduced motion enabled, check the inline play button, restrained section fades and unpinned story before opting in.
 
-## Service scenes on the main page
+## Service and contact interactions on the main page
 
-- The Marketing, Automation and Together tabs share one stage. Each triggers the original portrait media and a short example for the Petal & Stem demo. The botanical illustration is inline SVG. No external scripts or art are fetched.
-- Open `?theme=pearl&motion=full&guide=both#services` to see the two-guide sequence. Clicking or tapping the illustration replays it. The tabs also support Left, Right, Home and End.
-- Check the selected guide, contact form service and relevant next step after a tab change. Switching tabs should stop the old gesture, and playback must stop when the scene goes out of view.
+- Together is shown by default. Drag the paper plane to Doctor Steed’s raised hand, or use the button or Enter to send it. A missed throw returns to the start. Tap the confirmation to reset. The enquiry and reply are an illustration only.
+- Marketing and Automation keep their individual examples. A guide link selects its matching service; switching tabs updates the contact selection without erasing typed fields. The tabs support Left, Right, Home and End.
+- Scroll into Contact to reveal the two guides above Let’s talk. Scroll up to reverse it. The button focuses the first empty contact field. It does not submit the form or open an email client.
+- Both new interactions draw the original portrait parts on demand. The arm follows the target with fixed-length shoulder and elbow links. When the scene rests or leaves the viewport, it stops requesting animation frames. Reduced motion shows a static greeting and immediate handoff results.
+- To check the two interactions with motion explicitly enabled, open `?motion=full&guide=both#services` and `?motion=full#contact`. No remote images, fonts or scripts are required.
 
 ## Living portrait update
 
