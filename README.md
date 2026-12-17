@@ -11,7 +11,7 @@ The HTML templates in `src/` contain the two previous designs and their original
 
 1. Keep this directory together. Change the source, not a generated page.
 2. From this directory run `node build.mjs` with Node 20 or later. The offline build regenerates `index.html` and `bright.html` in the repository root. No npm install required.
-3. Double-click either rebuilt page and test without a network connection. Use **Play full animation** in the opening section to start the mascots and the full scroll scenes together. The opening playback button and footer use the same preference. In the main design, the colour menu offers Blue Current and Pearl Light. The guide cursor switch is in the footer. On a hosted site, `?motion=full` previews full playback even after a previous pause. Pressing pause removes the preview flag and remembers the new setting.
+3. Double-click either rebuilt page and test without a network connection. Use **Play full animation** in the opening section to start the mascots and the full scroll scenes together. The opening playback button is the only pause control. In the main design, the colour menu offers Blue Current and Pearl Light. The guide cursor is always on for mouse and pen users and hidden on touch screens. On a hosted site, `?motion=full` previews full playback even after a previous pause. Pressing pause removes the preview flag and remembers the new setting.
 
 ## Runtime
 
