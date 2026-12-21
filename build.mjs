@@ -12,7 +12,7 @@ const mark = original.match(/<img src="(data:image\/webp;base64,[^"]+)" alt="" w
 const favicon = original.match(/<link rel="icon" href="(data:image\/png;base64,[^"]+)"/)?.[1];
 if (!font || !mark || !favicon) throw new Error('Missing original CrystalSteed assets.');
 const css = `${font}\n${load('src/studio.css')}\n${load('src/motion.css')}`.replace('{{CS_MARK}}', () => mark);
-const js = ['src/workbench.js', 'src/motion.js', 'src/studio.js'].map(load).join('\n');
+const js = ['src/motion.js', 'src/studio.js'].map(load).join('\n');
 const data = JSON.stringify(JSON.parse(load('src/studio.json'))).replaceAll('<', '\\u003c');
 if (/<\/script/i.test(js) || /<\/style/i.test(css)) throw new Error('Unsafe inline closing tag.');
 const placeholders = {
@@ -26,6 +26,11 @@ for (const [marker, value] of Object.entries(placeholders)) {
   if (!studio.includes(marker)) throw new Error(`Missing ${marker} in studio template.`);
   studio = studio.replace(marker, () => value);
 }
+// Embed the public portfolio thumbnails so a downloaded copy works offline too.
+studio = studio.replace(/src="art\/work\/([a-z-]+)\.webp"/g, (_, slug) => {
+  const bytes = readFileSync(join(root, 'art', 'work', `${slug}.webp`));
+  return `src="data:image/webp;base64,${bytes.toString('base64')}"`;
+});
 writeFileSync(join(root, 'index.html'), studio);
 console.log(join(root, 'index.html'));
 

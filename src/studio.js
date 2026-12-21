@@ -1,9 +1,8 @@
 // Only the bundled editorial copy is interpolated as markup. Visitor and API
-// text is assigned to value or textContent, including all extracted records.
+// text is assigned to value or textContent.
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const content = JSON.parse($('#studio-data').textContent);
-const linkedin = 'https://www.linkedin.com/company/crystalsteed/';
 const email = 'anshrudra@crystalsteed.in';
 const icon = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 const chips = items => `<ul class="tags">${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
@@ -43,39 +42,29 @@ async function copy(text) {
   }
 }
 
-// Service tracks share the tools, so a switch never destroys the current model or query.
-const primaryTarget = { machine: 'workbench', mind: 'strategy-board', hybrid: 'capabilities' };
-const shortcuts = {
-  machine: ['workbench', 'roi-arbitrage'],
-  mind: ['strategy-board', 'authority-model'],
-  hybrid: ['services', 'contact']
-};
-
-function news(items) {
-  return items.map(item => `
-    <a class="dispatch" href="${linkedin}" target="_blank" rel="noopener">
-      <div><span class="eyebrow">${item.label}</span><span class="micro">${item.date}</span></div>
-      <div><h3>${item.title}</h3><p>${item.description}</p></div>
-      <div><span class="eyebrow">${item.duration}</span>Read on LinkedIn ↗</div>
-    </a>`).join('');
+// Service lists, hero shortcuts and orbit logos come from the editable content file.
+function serviceGroups(groups) {
+  return groups.map(group => `
+    ${group.title ? `<h3 class="group-title">${group.title}</h3>` : ''}
+    <div class="service-list">${group.items.map((item, i) => `
+      <details ${i ? '' : 'open'}>
+        <summary><span class="eyebrow">${item.label}</span><span>${item.title}</span></summary>
+        <div class="answer">
+          <p>${item.description}</p>
+          ${chips(item.points)}
+        </div>
+      </details>`).join('')}
+    </div>`).join('');
 }
 
-function standards(mode) {
-  const names = {
-    machine: 'Systems Engineering & Fault Tolerance (The Machine)',
-    mind: 'Positioning Standards & Commercial Protocols (The Mind)'
-  };
-  const groups = mode === 'hybrid' ? ['machine', 'mind'] : [mode];
-  return groups.map(group => {
-    const cards = content.standards[group].map(item => `
-      <article>
-        <span class="eyebrow">${item.label}</span><h4>${item.title}</h4>
-        <p>${item.description}</p>
-        ${chips(item.items)}<span class="micro">${item.result}</span>
-      </article>`).join('');
-    const title = mode === 'hybrid' ? `<h3>${names[group]}</h3>` : '';
-    return `${title}<div class="thirds">${cards}</div>`;
-  }).join('');
+function syncThemeColor() {
+  const warm = document.documentElement.dataset.track === 'mind';
+  $('#themes [data-palette="current"]').textContent = warm ? 'Plum & Coral' : 'Blue Current';
+  $('#themes [data-palette="pearl"]').textContent = warm ? 'Rose Pearl' : 'Pearl Light';
+  const tone = getComputedStyle(document.documentElement).getPropertyValue(
+    document.documentElement.dataset.theme === 'pearl' ? '--paper' : '--night'
+  ).trim();
+  if (tone) $('meta[name="theme-color"]').content = tone;
 }
 
 function renderTrack(mode) {
@@ -84,6 +73,9 @@ function renderTrack(mode) {
   const previous = content.tracks[track];
   track = mode;
   document.documentElement.dataset.track = mode;
+  const names = data.orbit.map(key => content.logos[key].name);
+  const kind = mode === 'mind' ? 'social channels' : mode === 'hybrid' ? 'tools and channels' : 'automation tools';
+  $('.orbit').setAttribute('aria-label', `Examples of ${kind}: ${names.join(', ')}`);
   all('.choose-track button').forEach(button => setPressed(button, button.dataset.mode === mode));
   all('[data-tracks]').forEach(section => {
     section.hidden = !section.dataset.tracks.split(' ').includes(mode);
@@ -92,42 +84,31 @@ function renderTrack(mode) {
   $('#hero-label').textContent = data.label;
   $('#hero-title').innerHTML = `<strong>${data.title[0]}</strong> <span>${data.title[1]}</span>`;
   $('#hero-description').textContent = data.description;
-  $('#primary').href = '#' + primaryTarget[mode];
+  $('#primary').href = '#' + data.primaryTarget;
   $('#primary').innerHTML = `${data.primary} ${icon('arrow')}`;
   $('#secondary').innerHTML = `${data.secondary} ${icon('diagonal')}`;
   $('#overview').textContent = data.overview;
   $('#core-title').textContent = data.core;
   $('#core-summary').textContent = data.summary;
   all('.ghost-card').forEach((card, index) => { card.dataset.title = data.specs[index][0]; });
-  $('#shortcuts').innerHTML = data.shortcuts.map((label, i) =>
-    `<a href="#${shortcuts[mode][i]}">${label} ${icon('diagonal')}</a>`).join('');
+  $('#shortcuts').innerHTML = data.shortcuts.map(([label, target]) =>
+    `<a href="#${target}">${label} ${icon('diagonal')}</a>`).join('');
   $('#metrics').innerHTML = data.metrics.map((item, i) => `
     <button class="metric" data-metric="${i}" aria-label="${item.value} ${item.label}" aria-haspopup="dialog">
       <strong>${item.value}</strong>${item.label}
     </button>`).join('');
-  $('#services .section-heading').innerHTML = heading(data.services);
-  $('#services .service-list').innerHTML = data.capabilities.map((item, i) => `
-    <details ${i ? '' : 'open'}>
-      <summary><span class="eyebrow">${item.label}</span><span>${item.title}</span></summary>
-      <div class="answer">
-        <p><strong>Bottleneck:</strong> ${item.problem}</p>
-        <p><strong>Architecture:</strong> ${item.approach}</p>
-        <p class="micro">${item.result}</p>
-        <span class="eyebrow">Core Deliverables</span>${chips(item.deliverables)}
-      </div>
-    </details>`).join('');
-  $('#capabilities .section-heading').innerHTML = heading(data.guarantees);
-  $('#standards').innerHTML = standards(mode);
-  $('#updates .news').innerHTML = news(content.updates[mode === 'mind' ? 'mind' : 'machine']);
+  $('#services .section-heading').innerHTML = heading(data.services.heading);
+  $('#service-groups').innerHTML = serviceGroups(data.services.groups);
   $('#contact h2').textContent = data.contact[0];
   $('#contact .section-heading p').textContent = data.contact[1];
   const scope = $('#scope');
   const selection = scope.value;
   scope.replaceChildren(...data.scopes.map(item => new Option(item, item)));
   if (data.scopes.includes(selection)) scope.value = selection;
-  else if (mode === 'hybrid') scope.selectedIndex = data.scopes.length - 1;
+  else scope.selectedIndex = 0;
   if (!previous || $('#brief').value === previous.prompt) $('#brief').value = data.prompt;
   $('#intake-feedback').replaceChildren();
+  syncThemeColor();
 }
 
 function showDetails(label, title, html) {
@@ -141,14 +122,14 @@ $('#open-core').addEventListener('click', () => {
   const data = content.tracks[track];
   showDetails(data.status, data.core,
     `<p>${data.summary}</p><dl class="measurements">${pairs(data.specs)}</dl>
-     <div class="actions">${data.shortcuts.map((text, i) =>
-       `<a class="text-link" href="#${shortcuts[track][i]}">${text} ↗</a>`).join('')}</div>`);
+     <div class="actions">${data.shortcuts.map(([text, target]) =>
+       `<a class="text-link" href="#${target}">${text} ↗</a>`).join('')}</div>`);
 });
 $('#metrics').addEventListener('click', event => {
   const button = event.target.closest('[data-metric]');
   if (!button) return;
   const metric = content.tracks[track].metrics[button.dataset.metric];
-  showDetails('Verified Benchmark', `${metric.value} ${metric.label}`, `<p>${metric.detail}</p>`);
+  showDetails('At a glance', `${metric.value} ${metric.label}`, `<p>${metric.detail}</p>`);
 });
 
 function renderPillar(index) {
@@ -172,36 +153,14 @@ content.strategy.forEach((item, i) => {
 });
 renderPillar(0);
 
-// The public registry has no published long-form briefs. Surface the real studio
-// dispatches instead of sending readers to the two unavailable article URLs.
-function showPublications(filter) {
-  all('#publication-types button').forEach(button => setPressed(button, button.dataset.filter === filter));
-  const { machine, mind } = content.updates;
-  const articles = filter === 'all' ? machine.flatMap((item, i) => [item, mind[i]]) : content.updates[filter];
-  $('#publications').innerHTML = news(articles);
-}
-const topics = {
-  'autonomous-data-pipelines-at-scale': 'machine',
-  'loss-aversion-and-b2b-procurement-psychology': 'mind'
-};
-all('#publication-types button').forEach(button => {
-  button.addEventListener('click', () => {
-    const filter = button.dataset.filter;
-    showPublications(filter);
-    const topic = Object.keys(topics).find(key => topics[key] === filter);
-    remember(topic || 'blog', false);
-  });
-});
-
 // Use native History entries for pages. A local single-file copy uses a query
-// parameter, and can still open incoming links such as #workbench or #about.
+// parameter, and can still open incoming links such as #how-it-works or #about.
 const titles = {
   home: document.title,
   about: 'About CrystalSteed | Business Growth Practice Built for Clarity & Endurance',
-  terms: 'Terms of Service & Governance | CrystalSteed Systems',
-  blog: 'CrystalSteed | Autonomous Architecture & Engineering Insights'
+  terms: 'Terms of Engagement | CrystalSteed'
 };
-const cleanRoutes = location.protocol !== 'file:' && /^\/(?:index\.html|about|terms|blog(?:\/[^/]+)?)?\/?$/.test(location.pathname);
+const cleanRoutes = location.protocol !== 'file:' && /^\/(?:index\.html|about|terms)?\/?$/.test(location.pathname);
 const header = $('.site-header');
 const toggle = $('#menu-toggle');
 function menu(open) {
@@ -215,14 +174,13 @@ window.addEventListener('scroll', scrollHeader, { passive: true });
 window.addEventListener('resize', () => menu(false));
 
 function remember(destination, push) {
-  const topic = Object.hasOwn(topics, destination);
-  const path = topic ? `blog/${destination}` : activePage === 'home' ? '' : activePage;
+  const path = activePage === 'home' ? '' : activePage;
   const url = new URL(location.href);
   url.hash = '';
   url.searchParams.delete('mode');
   url.searchParams.delete('page');
   if (cleanRoutes) url.pathname = '/' + path;
-  else if (path) url.searchParams.set('page', topic ? destination : activePage);
+  else if (path) url.searchParams.set('page', activePage);
   const method = push && url.href !== location.href ? 'pushState' : 'replaceState';
   history[method]({ destination, track }, '', url);
 }
@@ -230,8 +188,7 @@ function remember(destination, push) {
 function navigate(destination, mode = track, { restore = false, initial = false } = {}) {
   menu(false);
   document.querySelector('dialog[open]')?.close();
-  const topic = Object.hasOwn(topics, destination);
-  const page = topic ? 'blog' : Object.hasOwn(titles, destination) ? destination : 'home';
+  const page = Object.hasOwn(titles, destination) ? destination : 'home';
   let target = document.getElementById(destination);
   if (page === 'home' && !target?.matches('#home > section')) target = $('#hero');
   if (destination === 'roi-arbitrage' && mode === 'mind') target = $('#authority-model');
@@ -246,7 +203,6 @@ function navigate(destination, mode = track, { restore = false, initial = false 
     if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (page === 'blog') showPublications(topic ? topics[destination] : 'all');
   document.title = titles[page];
   if (!restore || location.hash) remember(destination, !restore && !initial && changePage);
   const top = page !== 'home' || target === $('#hero');
@@ -323,38 +279,37 @@ function laborModel() {
   const roi = cost ? `${count(net / cost * 100)}%` : 'N/A';
   const weeklyNet = saved - support * 12 / 52;
   let payback = 'Immediate';
-  if (weeklyNet <= 0) payback = 'N/A (Costs exceed savings)';
+  if (weeklyNet <= 0) payback = 'Costs exceed savings';
   else if (build > 0) {
     const weeks = build / weeklyNet;
     if (weeks <= 1) payback = '1 week';
     else if (weeks < 8) payback = `${weeks.toFixed(1)} weeks`;
     else payback = `${(weeks / 4.33).toFixed(1)} months`;
   }
-  out('operators', `${operators} operator${operators === 1 ? '' : 's'}`);
-  out('hours', `${hours} hour${hours === 1 ? '' : 's'} / wk`);
+  out('operators', `${operators} ${operators === 1 ? 'person' : 'people'}`);
+  out('hours', `${hours} hour${hours === 1 ? '' : 's'} / week`);
   out('rate', `${usd(rate)} / hr`);
   out('share', `${share}%`);
-  $('#portions').textContent = share === 100 ? 'Full replacement: 100% of task time is eliminated.'
-    : `Assisted automation: Saves ${share}% of time, remaining ${100-share}% requires human touch.`;
+  $('#portions').textContent = share === 100 ? 'Fully automated: the whole task is handled for you.'
+    : `Partly automated: saves ${share}% of the time; ${100 - share}% still needs a person.`;
   $('#costs').innerHTML = pairs([
-    ['Weekly Labor Cost', usd(weekly)],
-    ['Monthly Labor Cost (52 wks / 12 mo)', `~${fixed(weekly * 52 / 12)}`],
-    ['Annual Labor Cost', `${usd(weekly * 52)} / yr`]
+    ['Cost of this task each week', usd(weekly)],
+    ['Each month', `~${fixed(weekly * 52 / 12)}`],
+    ['Each year', `${usd(weekly * 52)} / yr`]
   ]);
   $('#savings').innerHTML = pairs([
-    ['Weekly Labor Saved', fixed(saved)],
-    ['Monthly Avoided Labor', `~${fixed(gross / 12)}`],
-    ['Gross Annual Savings', usd(gross)],
-    ['First-Year Total Cost', usd(cost)],
-    ['First-Year Net Savings', `${net > 0 ? '+' : ''}${usd(net)}`]
+    ['Saved each week', fixed(saved)],
+    ['Saved each month', `~${fixed(gross / 12)}`],
+    ['Saved each year', usd(gross)],
+    ['First-year cost of automation', usd(cost)],
+    ['First-year net savings', `${net > 0 ? '+' : ''}${usd(net)}`]
   ]);
-  $('#payback').innerHTML = pairs([['First-Year ROI', roi], ['Payback Period', payback]]);
-  return `[ENTERPRISE SCOPE BRIEF]
-• Quantified Bottleneck: ${operators} operator(s) spending ${hours} hrs/wk each at ${usd(rate)}/hr
-• Portion automated: ${share}% — ${usd(gross)} gross annual savings
-• One-time system deploy: ${fixed(build)}; recurring support: ${fixed(support)} / month
-• First-year net savings: ${usd(net)}; payback: ${payback}
-• Objective: Engineering assessment & deployment architecture for autonomous pipeline.`;
+  $('#payback').innerHTML = pairs([['First-year return', roi], ['Pays for itself in', payback]]);
+  return `Savings estimate:
+• ${operators} ${operators === 1 ? 'person spends' : 'people spend'} ${hours} hrs/week each at ${usd(rate)}/hr (${usd(weekly * 52)} a year)
+• Automating ${share}% could save ${usd(gross)} a year
+• Setup: ${fixed(build)}; support: ${fixed(support)} / month
+• First-year net savings: ${usd(net)}; pays for itself in: ${payback}`;
 }
 function applyBenchmark(values) {
   for (const [key, value] of Object.entries(values)) labor.elements[key].value = value;
@@ -369,7 +324,7 @@ $('#enterprise').addEventListener('click', () => {
 const cadence = {
   '2x/week': { posts: 8, factor: .28, intent: .0014 },
   '4x/week': { posts: 17, factor: .36, intent: .0018 },
-  'Daily Authority': { posts: 26, factor: .44, intent: .0022 }
+  Daily: { posts: 26, factor: .44, intent: .0022 }
 };
 function authorityModel() {
   const { reach, pace, deal } = Object.fromEntries(new FormData(authority));
@@ -382,17 +337,17 @@ function authorityModel() {
   out('reach', `${count(reach)} connections`);
   out('deal', usd(deal));
   $('#yield').innerHTML = pairs([
-    ['Projected Monthly High-Intent Profile Impressions', `${count(impressions)}<small>Across ${posts} monthly authority assets</small>`],
-    ['Estimated Qualified Inbound Conversations per Quarter', `${count(conversations)}<small>~${count(opportunities)} qualified sales opportunities</small>`],
-    ['Projected Attributable Pipeline Value', `${usd(pipeline)}<small>per quarter · Based on ${count(opportunities)} qualified enterprise opportunities per quarter at a ${usd(deal)} average contract value.</small>`]
+    ['Monthly views from the right people', `${count(impressions)}<small>Across ${posts} posts a month</small>`],
+    ['Qualified conversations per quarter', `${count(conversations)}<small>~${count(opportunities)} sales opportunities</small>`],
+    ['Pipeline value per quarter', `${usd(pipeline)}<small>Based on ${count(opportunities)} opportunities at a ${usd(deal)} average deal.</small>`]
   ]);
-  return `Executive Authority & Pipeline Projection:
-• Current Relevant Network Reach: ${count(reach)} connections
-• Target Executive Content Cadence: ${pace}
-• Average Customer ACV: ${usd(deal)}
-• Projected Monthly Impressions: ${count(impressions)}
-• Estimated Qualified Inbound Conversations / Quarter: ${count(conversations)}
-• Projected Attributable Pipeline Value: ${usd(pipeline)} / quarter`;
+  return `Marketing reach estimate:
+• Relevant network: ${count(reach)} connections
+• Posting: ${pace}
+• Average deal value: ${usd(deal)}
+• Monthly views from the right people: ${count(impressions)}
+• Qualified conversations per quarter: ${count(conversations)}
+• Pipeline value per quarter: ${usd(pipeline)}`;
 }
 
 const brief = $('#brief');
@@ -403,7 +358,7 @@ function attachBrief(summary, scope) {
   if (attached && note.endsWith(attached)) note = note.slice(0, -attached.length).trim();
   const result = [note, summary].filter(Boolean).join('\n\n');
   if (result.length > brief.maxLength) {
-    notify('Please shorten your project note before attaching model parameters.');
+    notify('Please shorten your note before adding this estimate.');
     return;
   }
   brief.value = result;
@@ -432,7 +387,7 @@ function offerDraft(data) {
   const link = document.createElement('a');
   link.textContent = 'Open email draft ↗';
   link.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-  feedback.replaceChildren('Not sent. Send this brief from your email app instead: ', link);
+  feedback.replaceChildren('Not sent. You can email your enquiry instead: ', link);
 }
 intake.addEventListener('input', event => {
   event.target.setCustomValidity('');
@@ -450,18 +405,18 @@ intake.addEventListener('submit', async event => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact) && !/^(https?:\/\/)?([a-z]+\.)?linkedin\.com\/(in|company)\/\S+$/i.test(data.contact)) {
     return invalid('contact', 'Please provide a valid email or LinkedIn profile URL.');
   }
-  if (data.projectBrief.length < 10) return invalid('projectBrief', 'Please provide a project brief with at least 10 characters.');
+  if (data.projectBrief.length < 10) return invalid('projectBrief', 'Please describe what you would like to improve in at least 10 characters.');
   if (location.protocol === 'file:') return offerDraft(data);
   const send = intake.querySelector('[type="submit"]');
   send.disabled = true;
-  feedback.textContent = 'Sending project brief…';
+  feedback.textContent = 'Sending enquiry…';
   try {
     const response = await fetch('/api/advisory', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...data, activeMode: track }), signal: AbortSignal.timeout(12000)
     });
     if (!response.ok || !(await response.json()).success) return offerDraft(data);
-    feedback.textContent = 'Project brief received. Thank you for contacting CrystalSteed.';
+    feedback.textContent = 'Enquiry received. Thank you for contacting CrystalSteed.';
   } catch {
     offerDraft(data);
   } finally {
@@ -476,7 +431,7 @@ function setAppearance(theme, persist = false) {
   const palette = theme === 'pearl' ? 'pearl' : 'current';
   document.documentElement.dataset.theme = palette;
   all('[data-palette]').forEach(button => setPressed(button, button.dataset.palette === palette));
-  $('meta[name="theme-color"]').content = palette === 'pearl' ? '#fcfcff' : '#04081c';
+  syncThemeColor();
   if (!persist) return;
   try { localStorage.setItem('cs.theme', palette); } catch { /* Local preview with blocked storage. */ }
   const url = new URL(location.href);
@@ -538,7 +493,7 @@ const aira = $('#aira');
 const conversation = $('#conversation');
 function greet() {
   conversation.innerHTML = `
-    <p>Welcome to CrystalSteed. Select a service track below to orient the interface.</p>
+    <p>Welcome to CrystalSteed. Choose a service to see how we can help.</p>
     <button data-guide="machine">Automation Services →</button>
     <button data-guide="mind">Marketing Services →</button>
     <button data-guide="hybrid">Hybrid →</button>`;
@@ -550,10 +505,10 @@ conversation.addEventListener('click', event => {
   else {
     const data = content.tracks[mode];
     conversation.innerHTML = `<p>${data.summary}</p>
-      <a href="#${primaryTarget[mode]}" data-mode="${mode}">${data.primary} →</a>
-      ${data.shortcuts.map((label, i) => `<a href="#${shortcuts[mode][i]}" data-mode="${mode}">${label} ↗</a>`).join('')}
-      <a href="#contact" data-mode="${mode}">Direct Project Intake →</a>
-      <button data-guide="back">← All service tracks</button>`;
+      <a href="#${data.primaryTarget}" data-mode="${mode}">${data.primary} →</a>
+      ${data.shortcuts.map(([label, target]) => `<a href="#${target}" data-mode="${mode}">${label} ↗</a>`).join('')}
+      <a href="#contact" data-mode="${mode}">Talk to us →</a>
+      <button data-guide="back">← All services</button>`;
   }
   conversation.querySelector('button, a').focus();
 });
@@ -592,10 +547,7 @@ function runCommand(index) {
   palette.close();
   if (Object.hasOwn(content.tracks, action)) navigate('hero', action);
   else if (action === 'sound' || action === 'concierge') $(`#${action}`).click();
-  else if (action === 'extract') {
-    $('#tools button').click();
-    navigate('workbench');
-  } else navigate(action);
+  else navigate(action);
 }
 function openCommands() {
   document.querySelector('dialog[open]')?.close();
@@ -660,7 +612,6 @@ document.addEventListener('keydown', event => {
   next.focus({ preventScroll: true });
 });
 
-setupWorkbench();
 loadLocation(true);
 scrollHeader();
 setupStudioMotion();
