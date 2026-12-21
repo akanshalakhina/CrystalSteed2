@@ -127,6 +127,40 @@ def appearance(page):
     expect(find("html")).to_have_attribute("data-theme", "current")
 
 
+def check_orbit_scroll(page):
+    # Sample on animation frames so the expected travel is based on elapsed time,
+    # not on how quickly a particular browser processes the scroll.
+    sample = """async top => {
+        const frame = () => new Promise(requestAnimationFrame);
+        const orbit = document.querySelector('.orbit');
+        const mark = orbit.querySelector('.orbit-node');
+        const pulse = orbit.querySelector('.pulse');
+        const read = () => ({
+            mark: mark.transform.baseVal.getItem(0).angle,
+            light: Math.atan2(728 - pulse.cy.baseVal.value, 772 - pulse.cx.baseVal.value) * 180 / Math.PI,
+            wrapper: getComputedStyle(orbit).transform
+        });
+        const start = await frame();
+        const before = read();
+        window.scrollTo({top, behavior: 'instant'});
+        await frame();
+        const end = await frame();
+        return {before, after: read(), seconds: (end - start) / 1000, y: scrollY};
+    }"""
+    for width, height in [(1440, 900), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        for top in [230, 0]:
+            result = page.evaluate(sample, top)
+            before, after = result["before"], result["after"]
+            assert result["y"] == top
+            assert before["wrapper"] == after["wrapper"], "Scrolling transformed the ribbon"
+            for item, rate, period in [("mark", -3.2, 120), ("light", 9.5, 104)]:
+                residual = after[item] - before[item] - rate * result["seconds"]
+                error = (residual + period / 2) % period - period / 2
+                assert abs(error) < 0.12, (width, top, item, error)
+    page.set_viewport_size({"width": 1440, "height": 900})
+
+
 def motion(page):
     page.set_viewport_size({"width": 1440, "height": 900})
     page.emulate_media(reduced_motion="no-preference")
@@ -138,6 +172,7 @@ def motion(page):
     first_mark = find(".orbit-node").first
     moved = "old => document.querySelector('.orbit-node').getAttribute('transform') !== old"
     page.wait_for_function(moved, arg=first_mark.get_attribute("transform"))
+    check_orbit_scroll(page)
     page.evaluate("scrollTo({top: 230, behavior: 'instant'})")
     page.wait_for_function("Number(document.querySelector('#hero').style.getPropertyValue('--hero-progress')) > 0.1")
     find("#contact").evaluate("el => el.scrollIntoView({behavior: 'instant'})")
@@ -161,7 +196,9 @@ def motion(page):
     find("#motion-toggle").click()
     expect(root).to_have_attribute("data-motion", "on")
     find('.choose-track [data-mode="mind"]').click()
-    find("#strategy-board").evaluate("el => el.scrollIntoView({behavior: 'instant'})")
+    # A track switch scrolls home. Wait for that navigation before following the shortcut.
+    page.wait_for_function("scrollY < 1")
+    find('#shortcuts a[href="#strategy-board"]').click()
     page.wait_for_function("document.querySelector('#strategy-board .section-heading').classList.contains('is-visible')")
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
 
