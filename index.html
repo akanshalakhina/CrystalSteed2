@@ -1216,10 +1216,6 @@ dialog h3 { margin-block: 12px; }
 .js-motion .deck {
   transform: translate3d(calc(var(--hero-progress, 0) * -22px), calc(var(--hero-progress, 0) * -34px), 0) rotate(calc(var(--hero-progress, 0) * -2deg));
 }
-.js-motion .orbit {
-  transform: translate3d(calc(var(--pointer-x, 0) * 15px), calc(var(--hero-progress, 0) * 58px + var(--pointer-y, 0) * 10px), 0) scale(calc(1 + var(--hero-progress, 0) * .055));
-  transform-origin: 85% 90%;
-}
 .js-motion .metrics {
   transform: translate3d(calc(var(--pointer-x, 0) * -8px), calc(var(--hero-progress, 0) * -42px), 0);
 }
@@ -1230,10 +1226,11 @@ dialog h3 { margin-block: 12px; }
   from { transform: translateY(0) rotate(0); }
   to { transform: translateY(-4px) rotate(-1.2deg); }
 }
-.js-motion[data-motion="on"] #hero[data-in-view] .ribbon {
+.js-motion[data-motion="on"] .ribbon {
   transform-origin: 100% 88%;
-  animation: ribbon-tide 7s ease-in-out infinite alternate;
+  animation: ribbon-tide 7s ease-in-out infinite alternate paused;
 }
+.js-motion[data-motion="on"] #hero[data-in-view] .ribbon { animation-play-state: running; }
 @keyframes arc-flow { to { stroke-dashoffset: 116; } }
 .js-motion[data-motion="on"] .belt-tracers path { animation: arc-flow 8s linear infinite; }
 .js-motion[data-motion="on"] .belt-tracers path + path { animation-direction: reverse; animation-delay: -3s; }
@@ -1412,7 +1409,7 @@ html:not(.js-motion) :is(.pulse, .belt-tracers), [data-motion="off"] .belt-trace
   .js-motion [data-reveal="left"], .js-motion [data-reveal="right"] { translate: 0 34px; }
   .js-motion .hero-copy { transform: translate3d(0, calc(var(--hero-progress, 0) * -26px), 0); }
   .js-motion .deck { transform: none; }
-  .js-motion .orbit, .js-motion .metrics { transform: translate3d(0, calc(var(--hero-progress, 0) * 24px), 0); }
+  .js-motion .metrics { transform: translate3d(0, calc(var(--hero-progress, 0) * 24px), 0); }
   .capability-marquee { padding-block: 13px; }
 }
 [data-motion="off"] :is(.hero-copy, .deck, .orbit, .metrics, .depth-glow, .depth-grid, .spark) { transform: none !important; opacity: 1; }
@@ -2366,7 +2363,6 @@ function setupStudioMotion() {
   const enabled = () => ['on', 'off'].includes(choice) ? choice === 'on' : !systemReduced;
 
   let heroVisible = false;
-  let progress = 0;
   let time = 0;
   let lastTick = 0;
   let frame = 0;
@@ -2387,12 +2383,13 @@ function setupStudioMotion() {
     node.element.style.setProperty('--disc-fill', key === 'instagram' ? 'url(#instagram-fill)' : brand.color);
   }
 
+  // Orbit position, logo selection and light pulses depend only on active animation time.
   function drawOrbit(live) {
     const seconds = time / 1000;
     const logos = content.tracks[track].orbit;
     nodes.forEach((node, index) => {
       const { element, angle: rest, glyph } = node;
-      const travel = rest - seconds * 3.2 - progress * 24;
+      const travel = rest - seconds * 3.2;
       const angle = live ? ((travel + 14) % 120 + 120) % 120 - 14 : rest;
       const lap = live ? Math.max(0, -Math.floor((travel + 14) / 120)) : 0;
       showLogo(node, logos[(index + nodes.length * lap) % logos.length]);
@@ -2404,7 +2401,7 @@ function setupStudioMotion() {
     });
     pulses.forEach((pulse, index) => {
       const [radius, speed, offset] = pulsePaths[index];
-      const angle = (offset + seconds * speed + progress * 18) % 104 - 6;
+      const angle = (offset + seconds * speed) % 104 - 6;
       const radians = angle * Math.PI / 180;
       pulse.setAttribute('cx', (772 - radius * Math.cos(radians)).toFixed(2));
       pulse.setAttribute('cy', (728 - radius * Math.sin(radians)).toFixed(2));
@@ -2418,9 +2415,9 @@ function setupStudioMotion() {
     const height = heroVisible ? Math.max(1, hero.offsetHeight * .82) : 1;
     const sections = [...visibleSections].map(section => [section, section.getBoundingClientRect()]);
     // Read geometry before writing styles; keep frequently changing variables scoped.
-    progress = heroVisible && enabled() ? clamp(y / height) : 0;
+    const heroProgress = heroVisible && enabled() ? clamp(y / height) : 0;
     rail.style.setProperty('--page-progress', clamp(y / total).toFixed(4));
-    hero.style.setProperty('--hero-progress', progress.toFixed(4));
+    hero.style.setProperty('--hero-progress', heroProgress.toFixed(4));
     for (const [section, rect] of sections) {
       // Without motion, CSS falls back to the finished, fully readable state.
       if (!enabled()) section.style.removeProperty('--section-progress');
@@ -2445,7 +2442,7 @@ function setupStudioMotion() {
       lastTick = 0;
       return;
     }
-    if (lastTick) time += Math.min(80, now - lastTick);
+    if (lastTick) time += now - lastTick;
     lastTick = now;
     if (Math.abs(targetX - pointerX) + Math.abs(targetY - pointerY) > .001) {
       pointerX += (targetX - pointerX) * .085;
@@ -2560,7 +2557,7 @@ function setupStudioMotion() {
   });
   document.addEventListener('studio:navigate', event => {
     entrances.forEach(animation => animation.cancel());
-    drawOrbit(enabled() && heroVisible);
+    drawOrbit(enabled());
     if (event.detail.trackChanged && activePage === 'home' && enabled()) {
       const spin = $('.orbital-motion').animate([
         { transform: 'rotate(14deg)', opacity: .2 }, { transform: 'rotate(0)', opacity: 1 }

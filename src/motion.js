@@ -33,7 +33,6 @@ function setupStudioMotion() {
   const enabled = () => ['on', 'off'].includes(choice) ? choice === 'on' : !systemReduced;
 
   let heroVisible = false;
-  let progress = 0;
   let time = 0;
   let lastTick = 0;
   let frame = 0;
@@ -54,12 +53,13 @@ function setupStudioMotion() {
     node.element.style.setProperty('--disc-fill', key === 'instagram' ? 'url(#instagram-fill)' : brand.color);
   }
 
+  // Orbit position, logo selection and light pulses depend only on active animation time.
   function drawOrbit(live) {
     const seconds = time / 1000;
     const logos = content.tracks[track].orbit;
     nodes.forEach((node, index) => {
       const { element, angle: rest, glyph } = node;
-      const travel = rest - seconds * 3.2 - progress * 24;
+      const travel = rest - seconds * 3.2;
       const angle = live ? ((travel + 14) % 120 + 120) % 120 - 14 : rest;
       const lap = live ? Math.max(0, -Math.floor((travel + 14) / 120)) : 0;
       showLogo(node, logos[(index + nodes.length * lap) % logos.length]);
@@ -71,7 +71,7 @@ function setupStudioMotion() {
     });
     pulses.forEach((pulse, index) => {
       const [radius, speed, offset] = pulsePaths[index];
-      const angle = (offset + seconds * speed + progress * 18) % 104 - 6;
+      const angle = (offset + seconds * speed) % 104 - 6;
       const radians = angle * Math.PI / 180;
       pulse.setAttribute('cx', (772 - radius * Math.cos(radians)).toFixed(2));
       pulse.setAttribute('cy', (728 - radius * Math.sin(radians)).toFixed(2));
@@ -85,9 +85,9 @@ function setupStudioMotion() {
     const height = heroVisible ? Math.max(1, hero.offsetHeight * .82) : 1;
     const sections = [...visibleSections].map(section => [section, section.getBoundingClientRect()]);
     // Read geometry before writing styles; keep frequently changing variables scoped.
-    progress = heroVisible && enabled() ? clamp(y / height) : 0;
+    const heroProgress = heroVisible && enabled() ? clamp(y / height) : 0;
     rail.style.setProperty('--page-progress', clamp(y / total).toFixed(4));
-    hero.style.setProperty('--hero-progress', progress.toFixed(4));
+    hero.style.setProperty('--hero-progress', heroProgress.toFixed(4));
     for (const [section, rect] of sections) {
       // Without motion, CSS falls back to the finished, fully readable state.
       if (!enabled()) section.style.removeProperty('--section-progress');
@@ -112,7 +112,7 @@ function setupStudioMotion() {
       lastTick = 0;
       return;
     }
-    if (lastTick) time += Math.min(80, now - lastTick);
+    if (lastTick) time += now - lastTick;
     lastTick = now;
     if (Math.abs(targetX - pointerX) + Math.abs(targetY - pointerY) > .001) {
       pointerX += (targetX - pointerX) * .085;
@@ -227,7 +227,7 @@ function setupStudioMotion() {
   });
   document.addEventListener('studio:navigate', event => {
     entrances.forEach(animation => animation.cancel());
-    drawOrbit(enabled() && heroVisible);
+    drawOrbit(enabled());
     if (event.detail.trackChanged && activePage === 'home' && enabled()) {
       const spin = $('.orbital-motion').animate([
         { transform: 'rotate(14deg)', opacity: .2 }, { transform: 'rotate(0)', opacity: 1 }

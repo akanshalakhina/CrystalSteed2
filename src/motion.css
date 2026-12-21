@@ -73,10 +73,6 @@
 .js-motion .deck {
   transform: translate3d(calc(var(--hero-progress, 0) * -22px), calc(var(--hero-progress, 0) * -34px), 0) rotate(calc(var(--hero-progress, 0) * -2deg));
 }
-.js-motion .orbit {
-  transform: translate3d(calc(var(--pointer-x, 0) * 15px), calc(var(--hero-progress, 0) * 58px + var(--pointer-y, 0) * 10px), 0) scale(calc(1 + var(--hero-progress, 0) * .055));
-  transform-origin: 85% 90%;
-}
 .js-motion .metrics {
   transform: translate3d(calc(var(--pointer-x, 0) * -8px), calc(var(--hero-progress, 0) * -42px), 0);
 }
@@ -87,10 +83,11 @@
   from { transform: translateY(0) rotate(0); }
   to { transform: translateY(-4px) rotate(-1.2deg); }
 }
-.js-motion[data-motion="on"] #hero[data-in-view] .ribbon {
+.js-motion[data-motion="on"] .ribbon {
   transform-origin: 100% 88%;
-  animation: ribbon-tide 7s ease-in-out infinite alternate;
+  animation: ribbon-tide 7s ease-in-out infinite alternate paused;
 }
+.js-motion[data-motion="on"] #hero[data-in-view] .ribbon { animation-play-state: running; }
 @keyframes arc-flow { to { stroke-dashoffset: 116; } }
 .js-motion[data-motion="on"] .belt-tracers path { animation: arc-flow 8s linear infinite; }
 .js-motion[data-motion="on"] .belt-tracers path + path { animation-direction: reverse; animation-delay: -3s; }
@@ -269,7 +266,7 @@ html:not(.js-motion) :is(.pulse, .belt-tracers), [data-motion="off"] .belt-trace
   .js-motion [data-reveal="left"], .js-motion [data-reveal="right"] { translate: 0 34px; }
   .js-motion .hero-copy { transform: translate3d(0, calc(var(--hero-progress, 0) * -26px), 0); }
   .js-motion .deck { transform: none; }
-  .js-motion .orbit, .js-motion .metrics { transform: translate3d(0, calc(var(--hero-progress, 0) * 24px), 0); }
+  .js-motion .metrics { transform: translate3d(0, calc(var(--hero-progress, 0) * 24px), 0); }
   .capability-marquee { padding-block: 13px; }
 }
 [data-motion="off"] :is(.hero-copy, .deck, .orbit, .metrics, .depth-glow, .depth-grid, .spark) { transform: none !important; opacity: 1; }
