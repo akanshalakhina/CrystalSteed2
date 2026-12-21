@@ -1,0 +1,656 @@
+{
+  "tracks": {
+    "machine": {
+      "label": "ENGINEERING & AUTONOMOUS PROCESS INFRASTRUCTURE",
+      "title": [
+        "Automate the boring.",
+        "Architect the autonomous."
+      ],
+      "description": "We engineer bespoke data extraction pipelines, intelligent worker swarms, and headless systems that replace fragile manual labor with zero-operator reliability.",
+      "primary": "Explore Architecture",
+      "secondary": "Initialize Advisory",
+      "overview": "SYSTEMS ARCHITECTURE OVERVIEW",
+      "status": "PRODUCTION READY",
+      "core": "Autonomous Execution Core",
+      "specs": [
+        [
+          "Runtime Core",
+          "Python AsyncIO & Distributed Queues"
+        ],
+        [
+          "Data Integrity",
+          "Strict Pydantic Schema Validation"
+        ],
+        [
+          "Security Posture",
+          "TLS 1.3 & Isolated Secret Vaults"
+        ]
+      ],
+      "summary": "Deterministic execution pipelines engineered for zero-operator intervention, sub-second dispatch, and verifiable schema output.",
+      "shortcuts": [
+        "Live Sandbox",
+        "Value Model"
+      ],
+      "metrics": [
+        {
+          "value": "65%",
+          "label": "Workload Elimination",
+          "detail": "Reported reduction in repetitive human touchpoints across core workflows."
+        },
+        {
+          "value": "8x",
+          "label": "Throughput Acceleration",
+          "detail": "Target extraction and document reconciliation cycles running autonomously."
+        },
+        {
+          "value": "99.4%",
+          "label": "Extraction Precision",
+          "detail": "Strict schema validation eliminating downstream data corruption."
+        }
+      ],
+      "services": [
+        "AUTONOMOUS INFRASTRUCTURE CAPABILITIES",
+        "Engineering Capabilities Grid",
+        "Precision software systems designed for mission-critical reliability and zero operator friction."
+      ],
+      "capabilities": [
+        {
+          "label": "INFRASTRUCTURE — EXTRACTION",
+          "result": "99.4% schema validation accuracy",
+          "title": "Headless Extraction Engines",
+          "problem": "Dynamic client-rendered web applications and anti-bot obstacles blocking structured data collection.",
+          "approach": "Resilient headless browser clusters with residential proxy rotation and strict Pydantic schema normalization.",
+          "deliverables": [
+            "Anti-Detection Browser Fleets",
+            "Residential Proxy Rotation",
+            "Strict Schema Validation",
+            "Automated Delta Sync"
+          ]
+        },
+        {
+          "label": "ORCHESTRATION — STATE",
+          "result": "Zero-drop state persistence",
+          "title": "Deterministic State Machines",
+          "problem": "Fragile linear automations failing silently when upstream APIs time out or return malformed payloads.",
+          "approach": "Stateful workflow graphs with checkpoint persistence, dead-letter recovery, and idempotent retry guarantees.",
+          "deliverables": [
+            "LangGraph State Machines",
+            "Idempotent Task Queues",
+            "Automatic Failover",
+            "Structured Execution Tracing"
+          ]
+        },
+        {
+          "label": "ENGINEERING — AGENTS",
+          "result": "Up to 85% reduction in manual triage",
+          "title": "AI Worker Swarms",
+          "problem": "Operators spending manual hours triaging tickets, synthesizing documents, and routing operational payloads.",
+          "approach": "Deterministic background worker agents executing authenticated API calls, document parsing, and validation loops.",
+          "deliverables": [
+            "Custom Agent Workflows",
+            "Multi-Worker Process Pools",
+            "Zero-Hallucination Guardrails",
+            "Human-in-the-Loop Safeguards"
+          ]
+        },
+        {
+          "label": "SYSTEMS — WEBHOOKS",
+          "result": "Sub-100ms event dispatch latency",
+          "title": "Webhook Infrastructure",
+          "problem": "Disjointed enterprise applications causing data desynchronization and manual cross-system re-entry.",
+          "approach": "High-throughput async event buses, cryptographic signature verification, and bi-directional state synchronization.",
+          "deliverables": [
+            "FastAPI Microservices",
+            "PostgreSQL & Redis Brokers",
+            "Automated Retry & Alerts",
+            "Bi-directional System Sync"
+          ]
+        }
+      ],
+      "guarantees": [
+        "PRODUCTION RELIABILITY & SECURITY STANDARDS",
+        "Architecture Guarantees & Fault Tolerance",
+        "CrystalSteed engineers production-grade autonomous infrastructure designed for continuous operation, strict schema integrity, and defensive security."
+      ],
+      "contact": [
+        "Eliminate operational bottlenecks.",
+        "Partner with CrystalSteed to engineer fault-tolerant autonomous pipelines, worker swarms, and custom systems architecture."
+      ],
+      "scopes": [
+        "Automation Services",
+        "Autonomous Data Pipelines",
+        "Autonomous Pipeline Architecture",
+        "Deterministic State Machines & Worker Swarms",
+        "Headless Extraction & Webhook Infrastructure"
+      ],
+      "prompt": "Seeking custom autonomous pipelines to eliminate manual workflow bottlenecks and scale throughput."
+    },
+    "mind": {
+      "label": "BEHAVIORAL STRATEGY & EXECUTIVE POSITIONING",
+      "title": [
+        "Market the brilliant.",
+        "Command the authority."
+      ],
+      "description": "Transforming technical complexity into category-defining market authority. We architect founder positioning, high-intent narrative funnels, and enterprise demand engines.",
+      "primary": "View Strategy Frameworks",
+      "secondary": "Retain Advisory",
+      "overview": "COMMERCIAL AUTHORITY MATRIX",
+      "status": "ADVISORY ACTIVE",
+      "core": "Executive Positioning Engine",
+      "specs": [
+        [
+          "Cognitive Model",
+          "Loss-Aversion & Value Framing"
+        ],
+        [
+          "Market Posture",
+          "High-Contrast Category Leadership"
+        ],
+        [
+          "Demand Channel",
+          "Executive Syndication & Funnels"
+        ]
+      ],
+      "summary": "Structured narrative architecture that eliminates vendor commoditization and converts executive attention into qualified enterprise pipeline.",
+      "shortcuts": [
+        "Strategy Board",
+        "Authority Model"
+      ],
+      "metrics": [
+        {
+          "value": "100%",
+          "label": "Category Differentiation",
+          "detail": "Zero-fluff positioning engineered to dismantle commoditized price wars."
+        },
+        {
+          "value": "4.2x",
+          "label": "Executive Reach",
+          "detail": "Average qualified organic pipeline lift generated for key decision-makers."
+        },
+        {
+          "value": "82%",
+          "label": "Qualified Intent",
+          "detail": "Inbound prospect validation before initial discovery calls."
+        }
+      ],
+      "services": [
+        "EXECUTIVE POSITIONING CAPABILITIES",
+        "Strategic Positioning & Authority Capabilities",
+        "Clear commercial positioning and communication structured to win qualified enterprise trust."
+      ],
+      "capabilities": [
+        {
+          "label": "POSITIONING — STRATEGY",
+          "result": "Elevated deal qualification & pricing confidence",
+          "title": "Enterprise Brand Positioning & Category Framing",
+          "problem": "Sounding like an interchangeable vendor in an overcrowded market of generic competitors.",
+          "approach": "High-contrast category framing that establishes clear differentiation, exposes competitor blind spots, and commands premium pricing.",
+          "deliverables": [
+            "Category Design Blueprint",
+            "Value Proposition Matrix",
+            "Competitor Contrast Analysis",
+            "Executive Presentation Decks"
+          ]
+        },
+        {
+          "label": "MESSAGING — COPY",
+          "result": "Immediate clarity & reduced decision hesitation",
+          "title": "Loss-Aversion Copywriting & Narrative Architecture",
+          "problem": "Vague, jargon-heavy messaging that fails to trigger urgency or engage senior decision-makers.",
+          "approach": "Rigorously crafted copy structured around the cost of inaction, risk reduction, and quantified commercial value.",
+          "deliverables": [
+            "Website & Landing Page Copy",
+            "Sales Enablement Battlecards",
+            "Micro-Copy Calibration",
+            "Commercial Offer Framing"
+          ]
+        },
+        {
+          "label": "DISTRIBUTION — AUTHORITY",
+          "result": "Sustained organic authority & inbound credibility",
+          "title": "Executive Thought Leadership & Content Strategy",
+          "problem": "Leadership teams lacking a repeatable framework to translate proprietary expertise into market visibility.",
+          "approach": "Structured editorial programs that turn deep industry insights into recurring executive conversations.",
+          "deliverables": [
+            "Executive Editorial Strategy",
+            "Case Narrative Architecture",
+            "Industry Position Papers",
+            "Organic Narrative Funnels"
+          ]
+        },
+        {
+          "label": "COMMUNICATION — RESEARCH",
+          "result": "Aligned buyer intent & higher close velocity",
+          "title": "Audience Research & Demand Qualification Design",
+          "problem": "Growth campaigns built on internal assumptions rather than verified executive purchase criteria.",
+          "approach": "Qualitative buyer interviews, pain-point mapping, and tailored communication cadences across the client lifecycle.",
+          "deliverables": [
+            "Customer Buying Journey Maps",
+            "Tailored Nurture Cadences",
+            "Qualification Frameworks",
+            "Message Testing Protocols"
+          ]
+        }
+      ],
+      "guarantees": [
+        "AUTHORITY STANDARDS & COMMERCIAL PROTOCOLS",
+        "Positioning Standards & Authority Frameworks",
+        "Every CrystalSteed advisory engagement adheres to strict commercial clarity benchmarks designed to command executive attention and accelerate deal qualification."
+      ],
+      "contact": [
+        "Command your category authority.",
+        "Partner with CrystalSteed to architect high-contrast positioning, loss-aversion messaging, and executive demand systems."
+      ],
+      "scopes": [
+        "Marketing Services",
+        "Executive Brand Architecture",
+        "Category Positioning & Differentiation Matrix",
+        "Loss-Aversion Narrative & Demand Funnels",
+        "Executive Thought Leadership & Syndication"
+      ],
+      "prompt": "Seeking executive positioning and category architecture to elevate inbound commercial pipeline."
+    },
+    "hybrid": {
+      "label": "INTEGRATED SYSTEMS & COMMERCIAL AUTHORITY",
+      "title": [
+        "Automate the boring.",
+        "Market the brilliant."
+      ],
+      "description": "CrystalSteed integrates autonomous engineering with executive positioning. We build the technical infrastructure that scales your operations and the strategic authority that captures enterprise demand.",
+      "primary": "Explore Integrated Systems",
+      "secondary": "Retain Advisory",
+      "overview": "UNIFIED PRACTICE ARCHITECTURE",
+      "status": "HYBRID ACTIVE",
+      "core": "Engineering + Authority Synthesis",
+      "specs": [
+        [
+          "Execution Layer",
+          "Autonomous Workflows & Agents"
+        ],
+        [
+          "Commercial Layer",
+          "High-Contrast Category Framing"
+        ],
+        [
+          "Conversion Layer",
+          "Interactive Value Calculators"
+        ]
+      ],
+      "summary": "Uniting backend operational automation with frontend commercial positioning so technical excellence translates directly into revenue growth.",
+      "shortcuts": [
+        "Unified Stack",
+        "Retain Advisory"
+      ],
+      "metrics": [
+        {
+          "value": "65%",
+          "label": "Workload Elimination",
+          "detail": "Reported reduction in repetitive human touchpoints across core workflows."
+        },
+        {
+          "value": "4.2x",
+          "label": "Executive Reach",
+          "detail": "Average qualified organic pipeline lift generated for key decision-makers."
+        },
+        {
+          "value": "99.4%",
+          "label": "Extraction Precision",
+          "detail": "Strict schema validation eliminating downstream data corruption."
+        }
+      ],
+      "services": [
+        "INTEGRATED PRACTICE CAPABILITIES",
+        "Integrated Strategy & Execution Solutions",
+        "How engineering capabilities directly unlock commercial authority and enterprise growth."
+      ],
+      "capabilities": [
+        {
+          "label": "HYBRID — OPERATIONS",
+          "result": "Drastic reduction in production friction",
+          "title": "AI-Powered Content & Distribution Operations",
+          "problem": "Teams spending hours manually formatting, distributing, and organizing campaign assets.",
+          "approach": "Automated pipelines that ingest source research, coordinate structured drafting under human review, and dispatch approved assets.",
+          "deliverables": [
+            "Research Ingestion Pipelines",
+            "Calibrated LLM Workflows",
+            "Publishing Integrations",
+            "Operational Feedback Loops"
+          ]
+        },
+        {
+          "label": "HYBRID — PIPELINES",
+          "result": "Qualified prospect data delivered automatically",
+          "title": "Intelligent Account Research & Enrichment Engines",
+          "problem": "Commercial teams losing valuable hours manually researching company profiles and qualifying prospects.",
+          "approach": "Automated monitors that track target accounts, extract verified public disclosures, and enrich CRM profiles.",
+          "deliverables": [
+            "Account Research Monitors",
+            "Data Verification Loops",
+            "CRM Bi-directional Sync",
+            "Dynamic Account Tiering"
+          ]
+        },
+        {
+          "label": "HYBRID — INTERACTION",
+          "result": "Immediate proof of value during evaluations",
+          "title": "Interactive Web Systems & Value Calculators",
+          "problem": "Static websites failing to demonstrate real product capability or financial value to prospective buyers.",
+          "approach": "Interactive web applications, real-time value calculators, and live sandboxes that prove capability within the first session.",
+          "deliverables": [
+            "Interactive Value Calculators",
+            "Live Product Sandboxes",
+            "Sub-second Load Times",
+            "Conversion Event Tracking"
+          ]
+        },
+        {
+          "label": "HYBRID — RETENTION",
+          "result": "Immediate, friction-free client time-to-value",
+          "title": "Automated Client Onboarding & Retention Workflows",
+          "problem": "Manual handoffs between deal closure and client delivery causing communication delays and friction.",
+          "approach": "Zero-delay onboarding workflows that auto-provision workspaces, trigger tailored orientation communications, and sync records.",
+          "deliverables": [
+            "Provisioning Workflows",
+            "Automated Client Portals",
+            "Contract Record Sync",
+            "Proactive Health Monitoring"
+          ]
+        }
+      ],
+      "guarantees": [
+        "THE DUAL PRACTICE: SYSTEMS RIGOR & MARKET AUTHORITY",
+        "Two Complementary Standards: Engineering Rigor & Commercial Clarity",
+        "CrystalSteed bridges two critical operational pillars: fault-tolerant backend software infrastructure and category-defining commercial authority frameworks."
+      ],
+      "contact": [
+        "Eliminate operational bottlenecks.",
+        "Partner with CrystalSteed to engineer fault-tolerant autonomous pipelines, worker swarms, and custom systems architecture."
+      ],
+      "scopes": [
+        "Automation Services",
+        "Marketing Services",
+        "Autonomous Data Pipelines",
+        "Executive Brand Architecture",
+        "Integrated Systems & Commercial Authority"
+      ],
+      "prompt": "Seeking custom autonomous pipelines to eliminate manual workflow bottlenecks and scale throughput."
+    }
+  },
+  "standards": {
+    "machine": [
+      {
+        "result": "ZERO DUPLICATE SIDE-EFFECTS",
+        "label": "STATE INTEGRITY",
+        "title": "Idempotent Execution",
+        "description": "Task consumers engineered with deterministic state keys, dead-letter persistence, and automated checkpoint recovery so interrupted runs resume cleanly without data duplication.",
+        "items": [
+          "Deterministic Task Keys",
+          "Dead-Letter Queue Replay",
+          "Atomic State Transitions"
+        ]
+      },
+      {
+        "result": "AES-256 & SECRET ISOLATION",
+        "label": "DEFENSIVE SECURITY",
+        "title": "TLS 1.3 Vaults",
+        "description": "Every autonomous pipeline enforces strict credential isolation, encrypted transport, zero hardcoded tokens, and scoped least-privilege service execution.",
+        "items": [
+          "Isolated Environment Vaults",
+          "End-to-End TLS 1.3 Transit",
+          "Scoped IAM Execution Roles"
+        ]
+      },
+      {
+        "result": "100% RUN AUDITABILITY",
+        "label": "OBSERVABILITY",
+        "title": "Structured Tracing",
+        "description": "Comprehensive execution logging across every worker step, schema validation gate, and external API call, providing instant root-cause visibility and SLA verification.",
+        "items": [
+          "Pydantic Schema Enforcement",
+          "Per-Step Latency Metrics",
+          "Automated Anomaly Alerts"
+        ]
+      }
+    ],
+    "mind": [
+      {
+        "result": "ZERO JARGON PENALTY",
+        "label": "COGNITIVE VELOCITY",
+        "title": "Hook Retention Benchmarks",
+        "description": "Calibrating opening thesis statements and executive headlines for immediate comprehension. Every claim is tested against cognitive velocity standards to eliminate vendor fatigue within the first three seconds of buyer attention.",
+        "items": [
+          "High-Contrast Problem Framing",
+          "Zero Empty Buzzword Tolerance",
+          "Immediate Economic Relevance"
+        ]
+      },
+      {
+        "result": "OMNICHANNEL AUTHORITY",
+        "label": "EXECUTIVE SYNDICATION",
+        "title": "Narrative Distribution Protocols",
+        "description": "Structuring founder and partner insights into repeatable omnichannel distribution. Proprietary observations are distilled into position papers, executive briefs, and high-intent social cadences.",
+        "items": [
+          "Multi-Tier Editorial Cadence",
+          "Subject-Matter Extraction",
+          "Consistent Market Presence"
+        ]
+      },
+      {
+        "result": "FRICTION-FREE QUALIFICATION",
+        "label": "CONVERSION ARCHITECTURE",
+        "title": "Demand Validation Architecture",
+        "description": "Connecting thought leadership directly to commercial pipeline. Every narrative asset routes senior decision-makers toward transparent value models and structured advisory intake.",
+        "items": [
+          "Pre-Discovery Intent Validation",
+          "Self-Qualifying Value Models",
+          "Direct Partner Intake Routing"
+        ]
+      }
+    ]
+  },
+  "updates": {
+    "machine": [
+      {
+        "label": "AUTONOMOUS INFRASTRUCTURE",
+        "date": "OCTOBER 2026",
+        "title": "Eliminating Fragile Cron Jobs with Deterministic LangGraph State Machines",
+        "description": "Why linear scripts fail under production load, and how checkpointed state graphs with dead-letter recovery achieve 99.4% extraction precision.",
+        "duration": "4 min technical note"
+      },
+      {
+        "label": "DATA EXTRACTION",
+        "date": "SEPTEMBER 2026",
+        "title": "Pydantic V2 Schema Enforcement at the Edge of Headless Browser Clusters",
+        "description": "Validating unstructured DOM payloads before database ingestion to prevent silent downstream data corruption across enterprise pipelines.",
+        "duration": "5 min architecture brief"
+      },
+      {
+        "label": "WORKER SWARMS",
+        "date": "AUGUST 2026",
+        "title": "Reducing Manual Document Reconciliation Cycles by 8x with AsyncIO Pools",
+        "description": "Architectural breakdown of high-concurrency worker queues replacing 40+ hours of weekly human triage.",
+        "duration": "3 min case note"
+      }
+    ],
+    "mind": [
+      {
+        "label": "CATEGORY DESIGN",
+        "date": "OCTOBER 2026",
+        "title": "Why Feature-Led Messaging Forces Enterprise Vendors into Price Wars",
+        "description": "How high-contrast category framing and quantified cost-of-inaction narratives establish immediate pricing power with C-suite buyers.",
+        "duration": "4 min advisory brief"
+      },
+      {
+        "label": "EXECUTIVE AUTHORITY",
+        "date": "SEPTEMBER 2026",
+        "title": "Engineering 4.2x Organic Executive Reach Without Generic Content Fluff",
+        "description": "Extracting proprietary founder observations and structuring them into repeatable omnichannel syndication that drives qualified inbound intent.",
+        "duration": "5 min strategy note"
+      },
+      {
+        "label": "DEMAND VALIDATION",
+        "date": "AUGUST 2026",
+        "title": "Designing Self-Qualifying Value Models for High-Ticket B2B Retainers",
+        "description": "How interactive pipeline estimators pre-validate 82% of buyer intent before the initial partner discovery conversation.",
+        "duration": "3 min conversion brief"
+      }
+    ]
+  },
+  "strategy": [
+    {
+      "tab": "Category Positioning",
+      "title": "Category Framing & Positioning Matrix",
+      "label": "DIFFERENTIATION ARCHITECTURE",
+      "description": "How CrystalSteed structures high-contrast positioning to elevate enterprise organizations out of commoditized price wars.",
+      "pillars": [
+        {
+          "title": "Current State (The Commoditized Trap)",
+          "description": "Competing on incremental features, responding to RFP price wars, and sounding indistinguishable from legacy vendors.",
+          "outcome": "Vulnerable to fee compression"
+        },
+        {
+          "title": "Category Diagnosis",
+          "description": "Exposing the fundamental flaw in the standard industry consensus and revealing why conventional approaches create hidden costs.",
+          "outcome": "Intellectual authority"
+        },
+        {
+          "title": "High-Contrast Position",
+          "description": "Framing your organization around a singular high-leverage outcome that makes legacy alternatives appear obsolete.",
+          "outcome": "Premium pricing power"
+        }
+      ]
+    },
+    {
+      "tab": "Loss-Aversion Narrative",
+      "title": "Loss-Aversion Messaging & Narrative Architecture",
+      "label": "EXECUTIVE COMMUNICATION",
+      "description": "Transforming complex capabilities into urgent commercial imperatives structured around the quantified cost of inaction.",
+      "pillars": [
+        {
+          "title": "Quantified Cost of Inaction",
+          "description": "Decision-makers rarely act on minor potential gains; they act decisively to eliminate compounded commercial leakage.",
+          "outcome": "Measurable urgency"
+        },
+        {
+          "title": "Zero-Jargon Transparency",
+          "description": "Purging generic buzzwords in favor of plainspoken, high-precision commercial language tailored for C-suite buyers.",
+          "outcome": "Earned credibility"
+        },
+        {
+          "title": "Executive Proof Architecture",
+          "description": "Structuring claims with transparent commercial models, verified market benchmarks, and documented return horizons.",
+          "outcome": "Reduced decision risk"
+        }
+      ]
+    },
+    {
+      "tab": "Editorial Authority Program",
+      "title": "Structured Editorial & Thought Leadership Program",
+      "label": "DISTRIBUTION METHODOLOGY",
+      "description": "Turning deep subject-matter expertise into a predictable engine of inbound executive conversations.",
+      "pillars": [
+        {
+          "title": "Proprietary Insight Extraction",
+          "description": "Interviewing leadership teams to extract counter-intuitive market observations and authoritative industry perspectives.",
+          "outcome": "Uncopyable substance"
+        },
+        {
+          "title": "Multi-Tier Distribution Cadence",
+          "description": "Translating core thesis statements into executive briefs, industry position papers, and high-intent social syndication.",
+          "outcome": "Consistent visibility"
+        },
+        {
+          "title": "Inbound Conversion Calibration",
+          "description": "Ensuring every published piece connects seamlessly to structured advisory intake briefs and qualification paths.",
+          "outcome": "Commercial pipeline velocity"
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "action": "workbench",
+      "title": "Open Execution Sandbox",
+      "description": "Run live pipelines and extraction workflows",
+      "keyword": "SANDBOX"
+    },
+    {
+      "action": "extract",
+      "title": "Launch Extraction Engine",
+      "description": "Extract live web elements into capped 3-record format",
+      "keyword": "EXTRACT"
+    },
+    {
+      "action": "roi-arbitrage",
+      "title": "Open Economic & Pipeline Calculator",
+      "description": "Quantify workflow savings or executive pipeline value",
+      "keyword": "CALC"
+    },
+    {
+      "action": "machine",
+      "title": "Switch to Automation Services",
+      "description": "Autonomous engineering & process infrastructure view",
+      "keyword": "AUTOMATION"
+    },
+    {
+      "action": "mind",
+      "title": "Switch to Marketing Services",
+      "description": "Executive positioning & demand architecture view",
+      "keyword": "MARKETING"
+    },
+    {
+      "action": "hybrid",
+      "title": "Switch to Hybrid Mode",
+      "description": "Unified engineering & executive authority view",
+      "keyword": "HYBRID"
+    },
+    {
+      "action": "updates",
+      "title": "View Studio Updates & Insights",
+      "description": "Recent LinkedIn dispatches and architectural notes",
+      "keyword": "UPDATES"
+    },
+    {
+      "action": "concierge",
+      "title": "Open Aira Studio Concierge",
+      "description": "Launch interactive studio navigation assistant",
+      "keyword": "CONCIERGE"
+    },
+    {
+      "action": "sound",
+      "title": "Toggle Tactile UI Sounds",
+      "description": "Mute or unmute Web Audio mechanical interaction feedback",
+      "keyword": "MUTE"
+    },
+    {
+      "action": "capabilities",
+      "title": "Inspect Studio Capabilities & Standards",
+      "description": "CrystalSteed — Engineering, Automation & Strategy Practice",
+      "keyword": "STANDARDS"
+    },
+    {
+      "action": "blog",
+      "title": "Browse Publications & Insights",
+      "description": "Technical post-mortems, whitepapers & system architecture briefs",
+      "keyword": "BLOG"
+    },
+    {
+      "action": "about",
+      "title": "About CrystalSteed & Partners",
+      "description": "Meet Ansh Rudra & Swetaa Dhuliya: systems engineering & brand strategy",
+      "keyword": "ABOUT"
+    },
+    {
+      "action": "terms",
+      "title": "Terms of Engagement & Standards",
+      "description": "Client IP sovereignty, deterministic SLAs & architecture protocols",
+      "keyword": "TERMS"
+    },
+    {
+      "action": "contact",
+      "title": "Retain Advisory & Direct Project Intake",
+      "description": "Submit project scope brief for 24-hour partner review",
+      "keyword": "INTAKE"
+    }
+  ]
+}
