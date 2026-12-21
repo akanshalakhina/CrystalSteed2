@@ -57,13 +57,9 @@ function serviceGroups(groups) {
     </div>`).join('');
 }
 
+// Mobile browser chrome follows the service, not a saved light/dark theme.
 function syncThemeColor() {
-  const warm = document.documentElement.dataset.track === 'mind';
-  $('#themes [data-palette="current"]').textContent = warm ? 'Plum & Coral' : 'Blue Current';
-  $('#themes [data-palette="pearl"]').textContent = warm ? 'Rose Pearl' : 'Pearl Light';
-  const tone = getComputedStyle(document.documentElement).getPropertyValue(
-    document.documentElement.dataset.theme === 'pearl' ? '--paper' : '--night'
-  ).trim();
+  const tone = getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
   if (tone) $('meta[name="theme-color"]').content = tone;
 }
 
@@ -178,6 +174,7 @@ function remember(destination, push) {
   const url = new URL(location.href);
   url.hash = '';
   url.searchParams.delete('mode');
+  url.searchParams.delete('theme'); // Ignore obsolete appearance links.
   url.searchParams.delete('page');
   if (cleanRoutes) url.pathname = '/' + path;
   else if (path) url.searchParams.set('page', activePage);
@@ -424,70 +421,6 @@ intake.addEventListener('submit', async event => {
   }
 });
 
-// The GitHub site's appearance setting is independent from the active service.
-const appearance = $('#appearance');
-const themes = $('#themes');
-function setAppearance(theme, persist = false) {
-  const palette = theme === 'pearl' ? 'pearl' : 'current';
-  document.documentElement.dataset.theme = palette;
-  all('[data-palette]').forEach(button => setPressed(button, button.dataset.palette === palette));
-  syncThemeColor();
-  if (!persist) return;
-  try { localStorage.setItem('cs.theme', palette); } catch { /* Local preview with blocked storage. */ }
-  const url = new URL(location.href);
-  if (url.searchParams.has('theme')) {
-    url.searchParams.delete('theme');
-    history.replaceState(history.state, '', url);
-  }
-}
-function toggleThemes(open) {
-  themes.hidden = !open;
-  appearance.setAttribute('aria-expanded', String(open));
-}
-appearance.addEventListener('click', () => {
-  menu(false);
-  toggleThemes(themes.hidden);
-});
-themes.addEventListener('click', event => {
-  const option = event.target.closest('[data-palette]');
-  if (!option) return;
-  setAppearance(option.dataset.palette, true);
-  toggleThemes(false);
-  appearance.focus({ preventScroll: true });
-});
-for (const name of ['click', 'focusin']) {
-  document.addEventListener(name, event => {
-    if (!themes.hidden && !event.target.closest('.appearance')) toggleThemes(false);
-  });
-}
-setAppearance(document.documentElement.dataset.theme);
-
-// Optional tactile sound, enabled only after an explicit preference.
-let sounds = false;
-let audio;
-function setSounds(enabled) {
-  sounds = enabled;
-  const button = $('#sound');
-  setPressed(button, sounds);
-  button.setAttribute('aria-label', `${sounds ? 'Mute' : 'Enable'} tactile UI sounds`);
-  button.querySelector('use').setAttribute('href', sounds ? '#volume' : '#muted');
-  try { localStorage.setItem('cs.sounds', String(sounds)); } catch { /* Optional local preference. */ }
-}
-try { setSounds(localStorage.getItem('cs.sounds') === 'true'); } catch { /* Storage disabled. */ }
-$('#sound').addEventListener('click', () => setSounds(!sounds));
-document.addEventListener('click', event => {
-  if (!sounds || !window.AudioContext || !event.target.closest('a,button,summary')) return;
-  audio ||= new AudioContext();
-  const oscillator = audio.createOscillator();
-  const gain = audio.createGain();
-  gain.gain.setValueAtTime(.025, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .055);
-  oscillator.frequency.value = 680;
-  oscillator.connect(gain).connect(audio.destination);
-  oscillator.start();
-  oscillator.stop(audio.currentTime + .06);
-});
-
 // Concierge and command search share the same destinations as the masthead.
 const aira = $('#aira');
 const conversation = $('#conversation');
@@ -546,7 +479,7 @@ function runCommand(index) {
   const { action } = matches[index];
   palette.close();
   if (Object.hasOwn(content.tracks, action)) navigate('hero', action);
-  else if (action === 'sound' || action === 'concierge') $(`#${action}`).click();
+  else if (action === 'concierge') $('#concierge').click();
   else navigate(action);
 }
 function openCommands() {
@@ -577,31 +510,12 @@ document.addEventListener('keydown', event => {
     else openCommands();
     return;
   }
-  if (event.key === 'Escape' && !themes.hidden) {
-    toggleThemes(false);
-    appearance.focus({ preventScroll: true });
-    return;
-  }
   if (event.key === 'Escape' && header.classList.contains('expanded')) {
     menu(false);
     toggle.focus();
   }
   const group = event.target.closest('[role="group"]');
   if (!group || !event.target.matches('button')) return;
-  // In the appearance menu, arrows move focus; only Enter/Space apply a setting.
-  if (group === themes) {
-    const items = [...themes.querySelectorAll('button')];
-    const position = items.indexOf(event.target);
-    const moves = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
-    let next;
-    if (Object.hasOwn(moves, event.key)) next = (position + moves[event.key] + items.length) % items.length;
-    else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = items.length - 1;
-    else return;
-    event.preventDefault();
-    items[next].focus();
-    return;
-  }
   const buttons = [...group.querySelectorAll('button')];
   const i = buttons.indexOf(event.target);
   const keys = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: buttons.length - 1 };

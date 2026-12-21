@@ -13,10 +13,33 @@ const favicon = original.match(/<link rel="icon" href="(data:image\/png;base64,[
 if (!font || !mark || !favicon) throw new Error('Missing original CrystalSteed assets.');
 const css = `${font}\n${load('src/studio.css')}\n${load('src/motion.css')}`.replace('{{CS_MARK}}', () => mark);
 const js = ['src/motion.js', 'src/studio.js'].map(load).join('\n');
-const data = JSON.stringify(JSON.parse(load('src/studio.json'))).replaceAll('<', '\\u003c');
+const content = JSON.parse(load('src/studio.json'));
+const data = JSON.stringify(content).replaceAll('<', '\\u003c');
+// Six fixed slots share one browser animation. They enter the same 120-degree
+// window that previously needed four mutable SVG carriers and per-lap swaps.
+const degreesPerSecond = 3.2;
+const span = 180;
+const entry = 106;
+const ids = content.tracks.machine.orbit;
+const text = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const orbit = ids.map((key, i) => {
+  const brand = content.logos[key];
+  const distance = (entry - (5 + i * span / ids.length) + span) % span;
+  const rest = entry - distance;
+  const style = `--rest:${rest}deg; --lead:${-distance / degreesPerSecond}s; --period:${span / degreesPerSecond}s; --brand:${brand.color}`;
+  return `<div class="orbit-node" data-logo="${key}" style="${style}"${rest < -14 ? ' data-rest-hidden' : ''}>
+              <div class="orbit-face">
+                <svg viewBox="-58 -58 116 116" fill="white" aria-hidden="true">
+                  <use class="node-logo" href="#logo-${key}" x="-25" y="-34" width="50" height="50"/>
+                  <text class="node-name" x="0" y="35" text-anchor="middle">${text(brand.name)}</text>
+                </svg>
+              </div>
+            </div>`;
+}).join('\n            ');
 if (/<\/script/i.test(js) || /<\/style/i.test(css)) throw new Error('Unsafe inline closing tag.');
 const placeholders = {
   '{{CS_ICON}}': favicon,
+  '<!--CS_ORBIT-->': orbit,
   '/* CS_STYLES */': css,
   '<!--CS_DATA-->': data,
   '/* CS_RUNTIME */': `(() => {\n'use strict';\n${js}\n})();`

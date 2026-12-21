@@ -731,12 +731,6 @@
       "title": "Open Aira concierge",
       "description": "A quick guide to our services",
       "keyword": "AIRA"
-    },
-    {
-      "action": "sound",
-      "title": "Toggle interface sounds",
-      "description": "Turn the soft click sounds on or off",
-      "keyword": "SOUND"
     }
   ]
 }

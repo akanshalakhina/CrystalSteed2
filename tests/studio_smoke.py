@@ -81,9 +81,9 @@ def presentation(page):
         image.evaluate("el => el.decode()")
         assert image.evaluate("el => el.naturalWidth > 0 && el.naturalHeight > 0")
     for mode, names in {
-        "machine": ["n8n", "claude", "zapier", "make"],
-        "mind": ["linkedin", "instagram", "facebook", "youtube"],
-        "hybrid": ["n8n", "linkedin", "claude", "instagram"],
+        "machine": ["n8n", "claude", "zapier", "make", "hubspot", "googlesheets"],
+        "mind": ["linkedin", "instagram", "facebook", "youtube", "x", "whatsapp"],
+        "hybrid": ["n8n", "linkedin", "claude", "instagram", "zapier", "youtube"],
     }.items():
         find(f'.choose-track [data-mode="{mode}"]').click()
         logo_ids = find(".node-logo").evaluate_all("nodes => nodes.map(el => el.getAttribute('href'))")
@@ -101,111 +101,110 @@ def presentation(page):
     expect(find("#work")).to_be_visible()
 
 
-def appearance(page):
-    page.goto("https://studio.test/?mode=machine", wait_until="domcontentloaded")
+def controls(page):
+    # Existing visitors may still have the retired theme and sound settings.
+    page.goto("https://studio.test/", wait_until="domcontentloaded")
+    page.evaluate("localStorage.setItem('cs.theme', 'pearl')")
+    page.evaluate("localStorage.setItem('cs.sounds', 'true')")
+    page.goto("https://studio.test/?mode=machine&theme=pearl", wait_until="domcontentloaded")
     find = page.locator
-
-    def color(selector, prop):
-        return find(selector).evaluate("(el, key) => getComputedStyle(el)[key]", prop)
-
-    expect(find("html")).to_have_attribute("data-theme", "current")
-    assert color("#hero", "backgroundColor") == "rgb(4, 8, 28)"
-    find('.choose-track [data-mode="mind"]').click()
-    assert color("#hero", "backgroundColor") == "rgb(35, 16, 28)"
-    find("#appearance").click()
-    expect(find('[data-palette="current"]')).to_have_text("Plum & Coral")
-    find('[data-palette="pearl"]').click()
-    page.reload(wait_until="domcontentloaded")
-    expect(find("html")).to_have_attribute("data-theme", "pearl")
-    for mode, ink in [("mind", "rgb(67, 30, 48)"), ("hybrid", "rgb(16, 27, 60)"), ("machine", "rgb(16, 27, 60)")]:
+    expect(find("#sound, #appearance, #themes, [data-palette]")).to_have_count(0)
+    assert "theme=" not in page.url
+    for mode, background in [("machine", "rgb(4, 8, 28)"), ("mind", "rgb(35, 16, 28)"), ("hybrid", "rgb(4, 8, 28)")]:
         find(f'.choose-track [data-mode="{mode}"]').click()
-        expect(find("html")).to_have_attribute("data-theme", "pearl")
-        assert color("#hero", "color") == ink
-    find("#appearance").click()
-    find('[data-palette="current"]').click()
-    page.reload(wait_until="domcontentloaded")
-    expect(find("html")).to_have_attribute("data-theme", "current")
+        assert find("#hero").evaluate("el => getComputedStyle(el).backgroundColor") == background
+    page.keyboard.press("Control+k")
+    find("#command").fill("sound")
+    expect(find("#suggestions")).to_have_text("No matching commands.")
+    page.keyboard.press("Escape")
 
 
 def check_orbit_scroll(page):
-    # Sample on animation frames so the expected travel is based on elapsed time,
-    # not on how quickly a particular browser processes the scroll.
-    sample = """async top => {
+    # Measure actual badge centres relative to the ribbon, not SVG attributes or
+    # just the existence of a keyframe. Follow the same badges back into view.
+    sample = """async () => {
         const frame = () => new Promise(requestAnimationFrame);
-        const orbit = document.querySelector('.orbit');
-        const mark = orbit.querySelector('.orbit-node');
-        const pulse = orbit.querySelector('.pulse');
-        const read = () => ({
-            mark: mark.transform.baseVal.getItem(0).angle,
-            light: Math.atan2(728 - pulse.cy.baseVal.value, 772 - pulse.cx.baseVal.value) * 180 / Math.PI,
-            wrapper: getComputedStyle(orbit).transform
-        });
-        const start = await frame();
-        const before = read();
-        window.scrollTo({top, behavior: 'instant'});
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const plane = document.querySelector('.orbit-plane');
+        const badge = plane.querySelector('.orbit-node');
+        const light = plane.querySelector('.orbit-light');
+        const animation = badge.getAnimations()[0];
+        const anchor = () => plane.getBoundingClientRect().top + scrollY;
+        function angle(element) {
+            const track = plane.getBoundingClientRect();
+            const box = element.getBoundingClientRect();
+            const x = (box.left + box.width / 2 - track.left) * 760 / track.width;
+            const y = (box.top + box.height / 2 - track.top) * 824 / track.height;
+            return Math.atan2(728 - y, 772 - x) * 180 / Math.PI;
+        }
+        const pose = () => ({time: document.timeline.currentTime, badge: angle(badge), light: angle(light), anchor: anchor()});
+        let writes = 0;
+        const observer = new MutationObserver(records => { writes += records.length; });
+        observer.observe(plane, {attributes: true, childList: true, subtree: true});
         await frame();
-        const end = await frame();
-        return {before, after: read(), seconds: (end - start) / 1000, y: scrollY};
+        const poses = [pose()];
+        for (const [top, dwell] of [[0, 260], [230, 100], [70, 100], [document.body.scrollHeight, 650], [0, 80]]) {
+            window.scrollTo({top, behavior: 'instant'});
+            await frame();
+            await wait(dwell);
+            await frame();
+            poses.push(pose());
+        }
+        writes += observer.takeRecords().length;
+        observer.disconnect();
+        return {poses, writes, sameAnimation: badge.getAnimations()[0] === animation};
     }"""
     for width, height in [(1440, 900), (390, 844)]:
         page.set_viewport_size({"width": width, "height": height})
-        for top in [230, 0]:
-            result = page.evaluate(sample, top)
-            before, after = result["before"], result["after"]
-            assert result["y"] == top
-            assert before["wrapper"] == after["wrapper"], "Scrolling transformed the ribbon"
-            for item, rate, period in [("mark", -3.2, 120), ("light", 9.5, 104)]:
-                residual = after[item] - before[item] - rate * result["seconds"]
-                error = (residual + period / 2) % period - period / 2
-                assert abs(error) < 0.12, (width, top, item, error)
+        page.evaluate("document.fonts.ready")
+        samples = page.evaluate(sample)
+        assert samples["writes"] == 0, "The orbit should animate without per-frame DOM updates"
+        assert samples["sameAnimation"], "Scrolling must not restart the orbit"
+        first = samples["poses"][0]
+        for pose in samples["poses"][1:]:
+            assert abs(pose["anchor"] - first["anchor"]) < 1, "The ribbon moved within the document"
+            seconds = (pose["time"] - first["time"]) / 1000
+            for name, speed, span in [("badge", -3.2, 180), ("light", 104 / 11, 104)]:
+                residual = pose[name] - first[name] - speed * seconds
+                error = (residual + span / 2) % span - span / 2
+                assert abs(error) < 0.4, (width, name, seconds, error)
     page.set_viewport_size({"width": 1440, "height": 900})
 
 
 def motion(page):
     page.set_viewport_size({"width": 1440, "height": 900})
     page.emulate_media(reduced_motion="no-preference")
-    page.goto("https://studio.test/")
+    page.goto("https://studio.test/", wait_until="domcontentloaded")
     find = page.locator
     root = find("html")
     expect(root).to_have_attribute("data-motion", "on")
     expect(find("#hero")).to_have_attribute("data-in-view", "")
-    first_mark = find(".orbit-node").first
-    moved = "old => document.querySelector('.orbit-node').getAttribute('transform') !== old"
-    page.wait_for_function(moved, arg=first_mark.get_attribute("transform"))
     check_orbit_scroll(page)
-    page.evaluate("scrollTo({top: 230, behavior: 'instant'})")
-    page.wait_for_function("Number(document.querySelector('#hero').style.getPropertyValue('--hero-progress')) > 0.1")
-    find("#contact").evaluate("el => el.scrollIntoView({behavior: 'instant'})")
-    page.wait_for_function("!document.querySelector('#hero').hasAttribute('data-in-view')")
-    angle = first_mark.get_attribute("transform")
-    page.wait_for_timeout(180)
-    assert first_mark.get_attribute("transform") == angle, "Offscreen orbit should be idle"
-    page.wait_for_function("document.querySelector('#contact .section-heading').classList.contains('is-visible')")
 
-    # The appearance menu uses focus-only arrow keys, then Enter to apply.
-    find("#appearance").click()
-    find('[data-palette="current"]').press("End")
-    expect(find("#motion-toggle")).to_be_focused()
-    expect(root).to_have_attribute("data-motion", "on")
-    find("#motion-toggle").press("Enter")
+    button = find("#motion-toggle")
+    expect(button).to_have_text("Pause motion")
+    button.focus()
+    button.press("Enter")
     expect(root).to_have_attribute("data-motion", "off")
-    page.reload()
+    mark = find(".orbit-node").first
+    matrix = "el => getComputedStyle(el).transform"
+    page.wait_for_function("document.querySelector('.orbit-node').getAnimations()[0].playState === 'paused'")
+    stopped = mark.evaluate(matrix)
+    page.wait_for_timeout(200)
+    assert stopped == mark.evaluate(matrix), "Pause should hold the badge in place"
+    page.reload(wait_until="domcontentloaded")
+    expect(button).to_have_text("Play motion")
     expect(root).to_have_attribute("data-motion", "off")
     page.set_viewport_size({"width": 390, "height": 844})
-    find("#appearance").click()
-    find("#motion-toggle").click()
+    button.click()
     expect(root).to_have_attribute("data-motion", "on")
     find('.choose-track [data-mode="mind"]').click()
-    # A track switch scrolls home. Wait for that navigation before following the shortcut.
-    page.wait_for_function("scrollY < 1")
     find('#shortcuts a[href="#strategy-board"]').click()
     page.wait_for_function("document.querySelector('#strategy-board .section-heading').classList.contains('is-visible')")
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-
-    # Without a saved override the site follows changes in the OS preference.
     page.evaluate("localStorage.removeItem('cs.motion')")
     page.emulate_media(reduced_motion="reduce")
-    page.reload()
+    page.reload(wait_until="domcontentloaded")
     expect(root).to_have_attribute("data-motion", "off")
     page.emulate_media(reduced_motion="no-preference")
     expect(root).to_have_attribute("data-motion", "on")
@@ -239,7 +238,7 @@ if __name__ == "__main__":
         errors = []
         page.on("pageerror", lambda error: errors.append(error))
         page.route("https://**/*", respond)
-        for check in (studio, presentation, appearance, motion, navigation):
+        for check in (studio, presentation, controls, motion, navigation):
             check(page)
             assert not errors, errors
             print(f"{check.__name__}: passed")

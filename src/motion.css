@@ -1,5 +1,4 @@
-/* Motion layer: the content stays legible without JavaScript, while JS adds
-   progress-linked depth and orbit movement. Reduced motion is a complete static mode. */
+/* Scrolling decorates the page; the logo orbit runs independently in CSS. */
 .scroll-progress {
   position: absolute;
   top: 0;
@@ -18,13 +17,6 @@
   background: linear-gradient(90deg, var(--ice), var(--light), var(--iris), var(--pink));
   box-shadow: 0 0 14px rgba(var(--halo-a), .8);
 }
-#themes #motion-toggle {
-  border-top: 1px solid var(--line);
-  border-radius: 0 0 7px 7px;
-  color: var(--body);
-}
-#themes #motion-toggle .icon { width: 18px; height: 18px; }
-
 .hero-depth {
   position: absolute;
   inset: 0;
@@ -34,7 +26,7 @@
 }
 .depth-glow, .depth-grid { position: absolute; inset: -12%; }
 .depth-glow {
-  background: radial-gradient(ellipse 30% 34% at var(--glow-x, 68%) var(--glow-y, 45%), rgba(var(--halo-b), .2), transparent 72%),
+  background: radial-gradient(ellipse 30% 34% at 68% 45%, rgba(var(--halo-b), .2), transparent 72%),
     radial-gradient(ellipse 20% 22% at 26% 72%, rgba(var(--halo-a), .12), transparent 74%);
   transform: translate3d(calc(var(--pointer-x, 0) * -18px), calc(var(--hero-progress, 0) * 90px + var(--pointer-y, 0) * -14px), 0);
 }
@@ -47,7 +39,6 @@
   transform: perspective(900px) rotateX(64deg) translate3d(0, calc(var(--hero-progress, 0) * 130px), 0);
   transform-origin: 70% 75%;
 }
-[data-theme="pearl"] .depth-grid { opacity: .26; filter: invert(.75) hue-rotate(185deg); }
 .spark {
   position: absolute;
   width: 5px;
@@ -64,7 +55,6 @@
 .spark-d { --depth: 34px; --lift: -210px; left: 93%; top: 68%; width: 4px; height: 4px; }
 .spark-e { --depth: -38px; --lift: -120px; left: 7%; top: 63%; width: 3px; height: 3px; }
 .spark-f { --depth: 22px; --lift: -90px; left: 35%; top: 15%; width: 2px; height: 2px; }
-[data-theme="pearl"] .spark { background: var(--blue); box-shadow: 0 0 12px 3px rgba(var(--halo-a), .2); }
 
 .js-motion .hero-copy {
   transform: translate3d(0, calc(var(--hero-progress, 0) * -72px), 0);
@@ -73,28 +63,85 @@
 .js-motion .deck {
   transform: translate3d(calc(var(--hero-progress, 0) * -22px), calc(var(--hero-progress, 0) * -34px), 0) rotate(calc(var(--hero-progress, 0) * -2deg));
 }
-.js-motion .metrics {
-  transform: translate3d(calc(var(--pointer-x, 0) * -8px), calc(var(--hero-progress, 0) * -42px), 0);
+/* The SVG is stationary. Small HTML layers move on the document timeline,
+   not a scroll timeline. All positions use the ribbon's 760 x 824 coordinate
+   system, with a common centre at (772, 728). */
+.orbit-plane {
+  position: absolute;
+  inset: 0;
+  contain: layout paint;
+  overflow: hidden;
+  --orbit-state: running;
 }
-.belt-tracers { fill: none; stroke: var(--ice); stroke-width: 1.5; opacity: .64; }
-.belt-tracers path { stroke-dasharray: 13 103; stroke-linecap: round; }
-.belt-tracers path + path { stroke: var(--pink); stroke-dasharray: 8 108; }
-@keyframes ribbon-tide {
-  from { transform: translateY(0) rotate(0); }
-  to { transform: translateY(-4px) rotate(-1.2deg); }
+.orbit-node, .orbit-light {
+  --radius: 620;
+  --diameter: 116;
+  position: absolute;
+  width: calc(100% * var(--diameter) / 760);
+  aspect-ratio: 1;
+  left: calc(100% * (772 - var(--radius) - var(--diameter) / 2) / 760);
+  top: calc(100% * (728 - var(--diameter) / 2) / 824);
+  transform-origin: calc(50% + 100% * var(--radius) / var(--diameter)) 50%;
 }
-.js-motion[data-motion="on"] .ribbon {
-  transform-origin: 100% 88%;
-  animation: ribbon-tide 7s ease-in-out infinite alternate paused;
+.orbit-node { transform: rotate(var(--rest)); }
+.orbit-node[data-rest-hidden] { opacity: 0; }
+.orbit-node::before {
+  content: '';
+  position: absolute;
+  width: 135%;
+  height: 218%;
+  bottom: 26%;
+  left: -8%;
+  transform: rotate(9deg);
+  transform-origin: 50% 100%;
+  background: radial-gradient(ellipse 45% 83% at 50% 97%, currentColor 0%, transparent 95%);
+  opacity: .72;
 }
-.js-motion[data-motion="on"] #hero[data-in-view] .ribbon { animation-play-state: running; }
-@keyframes arc-flow { to { stroke-dashoffset: 116; } }
-.js-motion[data-motion="on"] .belt-tracers path { animation: arc-flow 8s linear infinite; }
-.js-motion[data-motion="on"] .belt-tracers path + path { animation-direction: reverse; animation-delay: -3s; }
-html:not(.js-motion) :is(.pulse, .belt-tracers), [data-motion="off"] .belt-tracers { display: none; }
-.pulse { fill: url(#pulse-glow); opacity: .8; }
-.pulse-b { opacity: .52; }
-.pulse-c { opacity: .36; }
+.orbit-face {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  transform: rotate(calc(-1 * var(--rest)));
+  background-color: var(--brand);
+  background-image: radial-gradient(ellipse at 28% 15%, #ffffff57, transparent 65%),
+    linear-gradient(150deg, transparent 36%, #090d2522 100%);
+  box-shadow: inset 0 0 0 1px #ffffff36, 0 4px 9px #06081b2b;
+}
+.orbit-node[data-logo="instagram"] .orbit-face { background: linear-gradient(35deg, #ffc107, #f5054f 48%, #8a3ac8); }
+.orbit-face svg { display: block; width: 100%; height: 100%; }
+.orbit-light {
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(closest-side, white, var(--ice) 28%, transparent);
+}
+@keyframes orbit-carrier {
+  from { transform: rotate(106deg); opacity: 0; }
+  5.556%, 61.111% { opacity: 1; }
+  66.667% { opacity: 0; }
+  to { transform: rotate(-74deg); opacity: 0; }
+}
+@keyframes orbit-upright { from { transform: rotate(-106deg); } to { transform: rotate(74deg); } }
+@keyframes orbit-light-pass {
+  from { transform: rotate(-6deg); opacity: 0; }
+  12%, 88% { opacity: 1; }
+  to { transform: rotate(98deg); opacity: 0; }
+}
+.js-motion .orbit-node { animation-name: orbit-carrier; }
+.js-motion .orbit-face { animation-name: orbit-upright; }
+.js-motion .orbit-light { animation-name: orbit-light-pass; }
+.js-motion :is(.orbit-node, .orbit-face, .orbit-light) {
+  animation-duration: var(--period);
+  animation-delay: var(--lead);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-play-state: var(--orbit-state);
+  will-change: transform;
+}
+[data-motion="off"] .orbit-plane, [data-tab-hidden] .orbit-plane { --orbit-state: paused; }
+[data-motion="off"] .orbit-light { visibility: hidden; }
 
 .scroll-cue {
   position: absolute;
@@ -139,7 +186,6 @@ html:not(.js-motion) :is(.pulse, .belt-tracers), [data-motion="off"] .belt-trace
   white-space: nowrap;
   padding-block: 17px;
 }
-[data-theme="pearl"] .capability-marquee { background: var(--ink); }
 .marquee-track { display: flex; width: max-content; }
 .marquee-lap { flex: none; min-width: 100vw; display: flex; align-items: center; justify-content: space-around; }
 .marquee-track span {
@@ -165,8 +211,7 @@ html:not(.js-motion) :is(.pulse, .belt-tracers), [data-motion="off"] .belt-trace
   opacity: 0;
   translate: 0 46px;
   scale: .985;
-  filter: blur(7px);
-  transition: opacity .78s var(--ease), translate .9s var(--ease), scale .9s var(--ease), filter .7s var(--ease);
+  transition: opacity .78s var(--ease), translate .9s var(--ease), scale .9s var(--ease);
   transition-delay: calc(var(--reveal-order, 0) * 70ms);
 }
 .js-motion [data-reveal="left"] { translate: -52px 0; }
@@ -248,7 +293,7 @@ html:not(.js-motion) :is(.pulse, .belt-tracers), [data-motion="off"] .belt-trace
   80%, 100% { opacity: 0; transform: translateY(12px); }
 }
 @keyframes spark-breathe { 50% { opacity: .18; scale: .6; } }
-@keyframes glow-breathe { 50% { opacity: .72; filter: saturate(1.25); } }
+@keyframes glow-breathe { 50% { opacity: .72; } }
 .js-motion[data-motion="on"] .marquee-track { animation: marquee-run 34s linear infinite; }
 .js-motion[data-motion="on"] .scroll-cue span::after { animation: cue-run 1.8s var(--ease) infinite; }
 .js-motion[data-motion="on"] .spark { animation: spark-breathe 3.2s ease-in-out infinite; }
@@ -256,7 +301,7 @@ html:not(.js-motion) :is(.pulse, .belt-tracers), [data-motion="off"] .belt-trace
 .js-motion[data-motion="on"] .depth-glow { animation: glow-breathe 6s ease-in-out infinite; }
 
 .js-motion[data-motion="on"] .capability-marquee:not([data-in-view]) .marquee-track,
-.js-motion[data-motion="on"] #hero:not([data-in-view]) :is(.spark, .depth-glow, .belt-tracers path),
+.js-motion[data-motion="on"] #hero:not([data-in-view]) :is(.spark, .depth-glow),
 .js-motion[data-motion="on"] #hero:not([data-in-view]) .scroll-cue span::after { animation-play-state: paused; }
 .metric strong { font-variant-numeric: tabular-nums; }
 @media (max-width: 780px) {
@@ -266,13 +311,12 @@ html:not(.js-motion) :is(.pulse, .belt-tracers), [data-motion="off"] .belt-trace
   .js-motion [data-reveal="left"], .js-motion [data-reveal="right"] { translate: 0 34px; }
   .js-motion .hero-copy { transform: translate3d(0, calc(var(--hero-progress, 0) * -26px), 0); }
   .js-motion .deck { transform: none; }
-  .js-motion .metrics { transform: translate3d(0, calc(var(--hero-progress, 0) * 24px), 0); }
   .capability-marquee { padding-block: 13px; }
 }
 [data-motion="off"] :is(.hero-copy, .deck, .orbit, .metrics, .depth-glow, .depth-grid, .spark) { transform: none !important; opacity: 1; }
 [data-motion="off"] [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important; }
 [data-motion="off"] .chapter::after { transform: none; }
-[data-motion="off"] .pulse, [data-motion="off"] .scroll-cue span::after { opacity: 0; }
+[data-motion="off"] .scroll-cue span::after { opacity: 0; }
 @media print {
   [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important; }
   .hero-depth, .capability-marquee, .scroll-cue, .scroll-progress { display: none; }

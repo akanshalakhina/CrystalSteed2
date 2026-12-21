@@ -1,17 +1,9 @@
-// The only continuous JS work is the visible homepage orbit. Layout measurements
-// are invalidated by scrolling, navigation, resize and expanding page content.
+// Logo motion is a CSS timeline. JavaScript sets the brands when the service
+// changes; scroll and pointer updates only touch separate decorative elements.
 function setupStudioMotion() {
   const root = document.documentElement;
   const hero = $('#hero');
-  const nodes = all('.orbit-node').map(element => ({
-    element,
-    angle: Number(element.dataset.baseAngle),
-    glyph: element.querySelector('.node-glyph'),
-    logo: element.querySelector('.node-logo'),
-    name: element.querySelector('.node-name')
-  }));
-  const pulses = all('.pulse');
-  const pulsePaths = [[560, 9.5, 8], [690, 6.4, 52], [610, 12.5, 76]];
+  const nodes = all('.orbit-node');
   const rail = $('.scroll-progress');
   const marquee = $('.capability-marquee');
   const button = $('#motion-toggle');
@@ -32,98 +24,58 @@ function setupStudioMotion() {
   }
   const enabled = () => ['on', 'off'].includes(choice) ? choice === 'on' : !systemReduced;
 
+  const heroDepth = $('.hero-depth');
+  const heroLayers = [heroDepth, $('.hero-copy'), $('.deck'), $('.scroll-cue')];
   let heroVisible = false;
-  let time = 0;
-  let lastTick = 0;
-  let frame = 0;
-  let dirty = true;
+  let scrollFrame = 0;
+  let pointerFrame = 0;
   let pointerX = 0;
   let pointerY = 0;
-  let targetX = 0;
-  let targetY = 0;
+  let lastHeroProgress;
 
-  // Travel along one radius with fixed spacing. Each time a disc leaves the arc
-  // it re-enters with the next logo, so the visible sequence never repeats a mark.
-  function showLogo(node, key) {
-    if (node.element.dataset.logo === key) return;
-    const brand = content.logos[key];
-    node.element.dataset.logo = key;
-    node.logo.setAttribute('href', `#logo-${key}`);
-    node.name.textContent = brand.name;
-    node.element.style.setProperty('--disc-fill', key === 'instagram' ? 'url(#instagram-fill)' : brand.color);
-  }
-
-  // Orbit position, logo selection and light pulses depend only on active animation time.
-  function drawOrbit(live) {
-    const seconds = time / 1000;
-    const logos = content.tracks[track].orbit;
+  function setBrands() {
+    const keys = content.tracks[track].orbit;
     nodes.forEach((node, index) => {
-      const { element, angle: rest, glyph } = node;
-      const travel = rest - seconds * 3.2;
-      const angle = live ? ((travel + 14) % 120 + 120) % 120 - 14 : rest;
-      const lap = live ? Math.max(0, -Math.floor((travel + 14) / 120)) : 0;
-      showLogo(node, logos[(index + nodes.length * lap) % logos.length]);
-      const alpha = live ? clamp(Math.min((angle + 14) / 10, (106 - angle) / 10)) : 1;
-      const bob = live ? Math.sin(seconds * 1.8 + index * 2) * 2.4 : 0;
-      element.setAttribute('transform', `rotate(${angle.toFixed(3)} 772 728)`);
-      element.style.opacity = alpha.toFixed(3);
-      glyph.setAttribute('transform', `translate(152 ${(728 + bob).toFixed(2)}) rotate(${(-angle).toFixed(3)})`);
-    });
-    pulses.forEach((pulse, index) => {
-      const [radius, speed, offset] = pulsePaths[index];
-      const angle = (offset + seconds * speed) % 104 - 6;
-      const radians = angle * Math.PI / 180;
-      pulse.setAttribute('cx', (772 - radius * Math.cos(radians)).toFixed(2));
-      pulse.setAttribute('cy', (728 - radius * Math.sin(radians)).toFixed(2));
-      pulse.style.opacity = live ? clamp(Math.min((angle + 6) / 12, (98 - angle) / 12)).toFixed(3) : '0';
+      const key = keys[index];
+      if (node.dataset.logo === key) return;
+      const brand = content.logos[key];
+      node.dataset.logo = key;
+      node.style.setProperty('--brand', brand.color);
+      node.querySelector('.node-logo').setAttribute('href', `#logo-${key}`);
+      node.querySelector('.node-name').textContent = brand.name;
     });
   }
 
   function updateScroll() {
+    scrollFrame = 0;
     const y = Math.max(0, scrollY);
     const total = Math.max(1, root.scrollHeight - innerHeight);
     const height = heroVisible ? Math.max(1, hero.offsetHeight * .82) : 1;
     const sections = [...visibleSections].map(section => [section, section.getBoundingClientRect()]);
-    // Read geometry before writing styles; keep frequently changing variables scoped.
-    const heroProgress = heroVisible && enabled() ? clamp(y / height) : 0;
+    const progress = heroVisible && enabled() ? clamp(y / height).toFixed(4) : '0';
     rail.style.setProperty('--page-progress', clamp(y / total).toFixed(4));
-    hero.style.setProperty('--hero-progress', heroProgress.toFixed(4));
+    if (lastHeroProgress !== progress) {
+      heroLayers.forEach(element => element.style.setProperty('--hero-progress', progress));
+      lastHeroProgress = progress;
+    }
     for (const [section, rect] of sections) {
-      // Without motion, CSS falls back to the finished, fully readable state.
       if (!enabled()) section.style.removeProperty('--section-progress');
       else section.style.setProperty('--section-progress', clamp((innerHeight - rect.top) / (innerHeight + rect.height)).toFixed(4));
     }
   }
-
-  function queueFrame() {
-    if (!frame && !document.hidden) frame = requestAnimationFrame(paint);
-  }
   function invalidate() {
-    dirty = true;
-    queueFrame();
+    if (!scrollFrame && !document.hidden) scrollFrame = requestAnimationFrame(updateScroll);
   }
-  function paint(now) {
-    frame = 0;
-    if (dirty) {
-      dirty = false;
-      updateScroll();
-    }
-    if (!enabled() || !heroVisible || activePage !== 'home' || document.hidden) {
-      lastTick = 0;
-      return;
-    }
-    if (lastTick) time += now - lastTick;
-    lastTick = now;
-    if (Math.abs(targetX - pointerX) + Math.abs(targetY - pointerY) > .001) {
-      pointerX += (targetX - pointerX) * .085;
-      pointerY += (targetY - pointerY) * .085;
-      hero.style.setProperty('--pointer-x', pointerX.toFixed(4));
-      hero.style.setProperty('--pointer-y', pointerY.toFixed(4));
-      hero.style.setProperty('--glow-x', `${(68 + pointerX * 4).toFixed(2)}%`);
-      hero.style.setProperty('--glow-y', `${(45 + pointerY * 4).toFixed(2)}%`);
-    }
-    drawOrbit(true);
-    queueFrame();
+  function updatePointer() {
+    if (pointerFrame || !heroVisible || !enabled()) return;
+    pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = 0;
+      const rect = hero.getBoundingClientRect();
+      const x = pointerX === null ? 0 : clamp((pointerX - rect.left) / rect.width) * 2 - 1;
+      const y = pointerY === null ? 0 : clamp((pointerY - rect.top) / rect.height) * 2 - 1;
+      heroDepth.style.setProperty('--pointer-x', x.toFixed(3));
+      heroDepth.style.setProperty('--pointer-y', y.toFixed(3));
+    });
   }
 
   const revealObserver = new IntersectionObserver(entries => {
@@ -195,15 +147,13 @@ function setupStudioMotion() {
   function sync() {
     const live = enabled();
     root.dataset.motion = live ? 'on' : 'off';
-    const label = live ? 'Pause background motion' : 'Play background motion';
-    button.setAttribute('aria-label', label);
-    button.querySelector('use').setAttribute('href', live ? '#pause' : '#play');
-    button.querySelector('span').textContent = live ? 'Pause motion' : 'Play motion';
+    button.textContent = live ? 'Pause motion' : 'Play motion';
+    button.setAttribute('aria-label', live ? 'Pause background motion' : 'Play background motion');
+    button.hidden = false;
     if (!live) {
-      cancelAnimationFrame(frame);
-      frame = lastTick = 0;
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
       entrances.forEach(animation => animation.cancel());
-      drawOrbit(false);
     } else {
       all('[data-reveal]:not(.is-visible)').forEach(element => revealObserver.observe(element));
     }
@@ -218,8 +168,6 @@ function setupStudioMotion() {
       history.replaceState(history.state, '', url);
     }
     sync();
-    toggleThemes(false);
-    appearance.focus({ preventScroll: true });
   });
   media.addEventListener('change', event => {
     systemReduced = event.matches;
@@ -227,13 +175,8 @@ function setupStudioMotion() {
   });
   document.addEventListener('studio:navigate', event => {
     entrances.forEach(animation => animation.cancel());
-    drawOrbit(enabled());
+    if (event.detail.trackChanged) setBrands();
     if (event.detail.trackChanged && activePage === 'home' && enabled()) {
-      const spin = $('.orbital-motion').animate([
-        { transform: 'rotate(14deg)', opacity: .2 }, { transform: 'rotate(0)', opacity: 1 }
-      ], { duration: 820, easing: 'cubic-bezier(.2,.7,.25,1)' });
-      entrances.add(spin);
-      spin.onfinish = spin.oncancel = () => entrances.delete(spin);
       ['#hero-label', '#hero-title', '#hero-description', '.hero-copy .actions', '.deck'].forEach((selector, index) => {
         const animation = $(selector).animate([
           { opacity: .12, translate: '0 16px' }, { opacity: 1, translate: '0 0' }
@@ -254,20 +197,27 @@ function setupStudioMotion() {
   new ResizeObserver(invalidate).observe($('#main'));
   addEventListener('scroll', invalidate, { passive: true });
   addEventListener('resize', invalidate, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    lastTick = 0;
+  function tabVisibility() {
+    root.toggleAttribute('data-tab-hidden', document.hidden);
     if (document.hidden) {
-      cancelAnimationFrame(frame);
-      frame = 0;
+      cancelAnimationFrame(scrollFrame);
+      cancelAnimationFrame(pointerFrame);
+      scrollFrame = pointerFrame = 0;
     } else invalidate();
-  });
+  }
+  document.addEventListener('visibilitychange', tabVisibility);
   hero.addEventListener('pointermove', event => {
-    if (!enabled() || event.pointerType === 'touch') return;
-    const rect = hero.getBoundingClientRect();
-    targetX = clamp((event.clientX - rect.left) / rect.width, 0, 1) * 2 - 1;
-    targetY = clamp((event.clientY - rect.top) / rect.height, 0, 1) * 2 - 1;
+    if (event.pointerType === 'touch') return;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    updatePointer();
   });
-  hero.addEventListener('pointerleave', () => { targetX = targetY = 0; });
+  hero.addEventListener('pointerleave', () => {
+    pointerX = pointerY = null;
+    updatePointer();
+  });
+  tabVisibility();
+  setBrands();
   root.classList.add('js-motion');
   mark(document);
   sync();
