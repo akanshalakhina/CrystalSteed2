@@ -6,7 +6,9 @@ function setupStudioMotion() {
   const nodes = all('.orbit-node').map(element => ({
     element,
     angle: Number(element.dataset.baseAngle),
-    glyph: element.querySelector('.node-glyph')
+    glyph: element.querySelector('.node-glyph'),
+    logo: element.querySelector('.node-logo'),
+    name: element.querySelector('.node-name')
   }));
   const pulses = all('.pulse');
   const pulsePaths = [[560, 9.5, 8], [690, 6.4, 52], [610, 12.5, 76]];
@@ -14,20 +16,21 @@ function setupStudioMotion() {
   const marquee = $('.capability-marquee');
   const button = $('#motion-toggle');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
+  let systemReduced = media.matches;
   const visibleSections = new Set();
   const entrances = new Set();
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const revealSelectors = [
-    '.section-heading', '.switcher', '.work-panel .columns > *', '.code-panel',
-    '.calculator > *', '.service-list details', '.thirds article', '.dispatch', '.aside-row',
-    '#contact .columns > *', '.page-lead', '.highlights > div', '.profiles article',
-    '.clause', '.related a', '.footer-grid > div'
+    '.section-heading', '.switcher', '.formula', '.explain', '.big-quote', '.flow li', '.steps li',
+    '.approach li', '.calculator > *', '.service-list details', '.group-title', '.thirds article',
+    '.work-card', '.quote', '.industries li', '.familiar', '.aside-row', '#contact .columns > *',
+    '.page-lead', '.highlights > div', '.profiles article', '.clause', '.related a', '.footer-grid > div'
   ].join(',');
   let choice = new URLSearchParams(location.search).get('motion');
   if (!['on', 'off'].includes(choice)) {
     try { choice = localStorage.getItem('cs.motion'); } catch { choice = null; }
   }
-  const enabled = () => ['on', 'off'].includes(choice) ? choice === 'on' : !media.matches;
+  const enabled = () => ['on', 'off'].includes(choice) ? choice === 'on' : !systemReduced;
 
   let heroVisible = false;
   let progress = 0;
@@ -40,13 +43,26 @@ function setupStudioMotion() {
   let targetX = 0;
   let targetY = 0;
 
-  // Travel along one radius with fixed spacing. Wrap outside the visible arc
-  // and fade its ends, keeping the symbols upright even as the trail rotates.
+  // Travel along one radius with fixed spacing. Each time a disc leaves the arc
+  // it re-enters with the next logo, so the visible sequence never repeats a mark.
+  function showLogo(node, key) {
+    if (node.element.dataset.logo === key) return;
+    const brand = content.logos[key];
+    node.element.dataset.logo = key;
+    node.logo.setAttribute('href', `#logo-${key}`);
+    node.name.textContent = brand.name;
+    node.element.style.setProperty('--disc-fill', key === 'instagram' ? 'url(#instagram-fill)' : brand.color);
+  }
+
   function drawOrbit(live) {
     const seconds = time / 1000;
-    nodes.forEach(({ element, angle: rest, glyph }, index) => {
+    const logos = content.tracks[track].orbit;
+    nodes.forEach((node, index) => {
+      const { element, angle: rest, glyph } = node;
       const travel = rest - seconds * 3.2 - progress * 24;
       const angle = live ? ((travel + 14) % 120 + 120) % 120 - 14 : rest;
+      const lap = live ? Math.max(0, -Math.floor((travel + 14) / 120)) : 0;
+      showLogo(node, logos[(index + nodes.length * lap) % logos.length]);
       const alpha = live ? clamp(Math.min((angle + 14) / 10, (106 - angle) / 10)) : 1;
       const bob = live ? Math.sin(seconds * 1.8 + index * 2) * 2.4 : 0;
       element.setAttribute('transform', `rotate(${angle.toFixed(3)} 772 728)`);
@@ -73,8 +89,9 @@ function setupStudioMotion() {
     rail.style.setProperty('--page-progress', clamp(y / total).toFixed(4));
     hero.style.setProperty('--hero-progress', progress.toFixed(4));
     for (const [section, rect] of sections) {
-      const value = enabled() ? clamp((innerHeight - rect.top) / (innerHeight + rect.height)) : 0;
-      section.style.setProperty('--section-progress', value.toFixed(4));
+      // Without motion, CSS falls back to the finished, fully readable state.
+      if (!enabled()) section.style.removeProperty('--section-progress');
+      else section.style.setProperty('--section-progress', clamp((innerHeight - rect.top) / (innerHeight + rect.height)).toFixed(4));
     }
   }
 
@@ -204,10 +221,19 @@ function setupStudioMotion() {
     toggleThemes(false);
     appearance.focus({ preventScroll: true });
   });
-  media.addEventListener('change', sync);
+  media.addEventListener('change', event => {
+    systemReduced = event.matches;
+    sync();
+  });
   document.addEventListener('studio:navigate', event => {
     entrances.forEach(animation => animation.cancel());
+    drawOrbit(enabled() && heroVisible);
     if (event.detail.trackChanged && activePage === 'home' && enabled()) {
+      const spin = $('.orbital-motion').animate([
+        { transform: 'rotate(14deg)', opacity: .2 }, { transform: 'rotate(0)', opacity: 1 }
+      ], { duration: 820, easing: 'cubic-bezier(.2,.7,.25,1)' });
+      entrances.add(spin);
+      spin.onfinish = spin.oncancel = () => entrances.delete(spin);
       ['#hero-label', '#hero-title', '#hero-description', '.hero-copy .actions', '.deck'].forEach((selector, index) => {
         const animation = $(selector).animate([
           { opacity: .12, translate: '0 16px' }, { opacity: 1, translate: '0 0' }
@@ -222,7 +248,7 @@ function setupStudioMotion() {
     new Set(records.map(record => record.target)).forEach(mark);
     invalidate();
   });
-  ['#metrics', '#pillar', '#services .service-list', '#standards', '#updates .news', '#publications'].forEach(selector => {
+  ['#metrics', '#pillar', '#service-groups'].forEach(selector => {
     dynamicContent.observe($(selector), { childList: true });
   });
   new ResizeObserver(invalidate).observe($('#main'));

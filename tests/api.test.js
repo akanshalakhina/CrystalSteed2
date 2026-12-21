@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const advisory = require('../api/advisory');
-const scrape = require('../api/scrape');
 
 async function call(handler, method, data) {
   const res = {
@@ -56,20 +55,4 @@ test('a brief only succeeds with a positive acknowledgment from the configured r
   assert.equal((await call(advisory, 'POST', data)).result.success, true);
   success = false;
   assert.equal((await call(advisory, 'POST', data)).code, 502);
-});
-
-test('only preset pages are fetched; response size, type and redirects are bounded', async t => {
-  const request = t.mock.method(global, 'fetch', async (url, options) => {
-    assert.equal(url, 'https://news.ycombinator.com/');
-    assert.equal(options.redirect, 'error');
-    return new Response('x'.repeat(1_100_000), { headers: { 'Content-Type': 'text/html' } });
-  });
-  const preset = { query: { url: 'https://news.ycombinator.com/' } };
-  const other = { query: { url: 'https://unlisted.example/' } };
-  assert.equal((await call(scrape, 'POST', preset)).code, 405);
-  assert.equal((await call(scrape, 'GET', other)).code, 400);
-  assert.equal(request.mock.callCount(), 0);
-  assert.equal((await call(scrape, 'GET', preset)).result.html.length, 1_000_000);
-  request.mock.mockImplementation(async () => Response.json({}));
-  assert.equal((await call(scrape, 'GET', preset)).code, 502);
 });

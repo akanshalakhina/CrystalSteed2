@@ -222,15 +222,14 @@ html:not(.js-motion) :is(.pulse, .belt-tracers), [data-motion="off"] .belt-trace
   transform-origin: 0 50%;
   background: linear-gradient(90deg, var(--ice), var(--light), var(--iris), var(--pink));
 }
-.results, .code-panel, .total, .profiles article, .related a, #intake, .thirds article, .dispatch, .core-card {
+.work-card, .total, .profiles article, .related a, #intake, .thirds article, .core-card {
   transition: transform .45s var(--ease), border-color .25s, box-shadow .35s, background-color .25s;
 }
 @media (hover:hover) {
-  .thirds article:hover, .profiles article:hover, .related a:hover, .total:hover, .results:hover {
+  .thirds article:hover, .profiles article:hover, .related a:hover, .total:hover, .work-card:hover {
     transform: translateY(-6px);
     box-shadow: 0 22px 48px rgba(var(--halo-a), .12);
   }
-  .dispatch:hover { transform: translateX(10px); }
 }
 .btn { position: relative; overflow: hidden; isolation: isolate; }
 .btn::after {

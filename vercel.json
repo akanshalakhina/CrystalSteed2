@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/blog/:path*",
+      "destination": "/about",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/about",
@@ -6,14 +13,6 @@
     },
     {
       "source": "/terms",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/blog",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/blog/:slug",
       "destination": "/index.html"
     }
   ]

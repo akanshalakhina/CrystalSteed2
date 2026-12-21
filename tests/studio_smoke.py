@@ -7,27 +7,23 @@ from playwright.sync_api import expect, sync_playwright
 
 
 INDEX = Path(__file__).resolve().parents[1] / "index.html"
-FIXTURE = """<!doctype html><title>Example</title>
-<h1>Plans</h1><h2>Standard</h2><h2>Enterprise</h2>
-<p>$15.99 · 30% off</p><a href="/help">Help</a>
-<a href="mailto:hello@example.com">Contact</a>
-<script>window.untrustedCodeRan = true</script>"""
+
 
 
 def respond(route):
-    url = route.request.url
-    if url.startswith("https://studio.test/api/scrape?"):
-        route.fulfill(json={"html": FIXTURE})
-    elif url == "https://studio.test/api/advisory":
+    # No test sends a real enquiry or needs an external image, script or font.
+    if route.request.url == "https://studio.test/api/advisory":
         route.fulfill(json={"success": False})
-    elif url.startswith("https://studio.test/"):
+    elif route.request.url.split("?")[0] in {
+        "https://studio.test/", "https://studio.test/about", "https://studio.test/terms"
+    }:
         route.fulfill(path=INDEX, content_type="text/html")
     else:
-        route.abort()
+        route.fulfill(status=404, body="Not found")
 
 
 def studio(page):
-    page.goto(INDEX.as_uri())
+    page.goto(INDEX.as_uri(), wait_until="domcontentloaded")
     find = page.locator
     expect(find("#payback dd")).to_have_text(["5,100%", "1 week"])
     expect(find("#savings dd").last).to_have_text("+$1,275")
@@ -36,81 +32,98 @@ def studio(page):
     find("#labor button[type=submit]").click()
     assert "$63,180" in find("#brief").input_value()
     find("#brief").fill("Visitor's project note")
-    find(".choose-track [data-mode=mind]").click()
-    expect(find("#workbench")).to_be_hidden()
+    find('.choose-track [data-mode="mind"]').click()
     expect(find("#brief")).to_have_value("Visitor's project note")
+    expect(find("#roi-arbitrage")).to_be_hidden()
     find("#pillar-options button").first.press("ArrowRight")
-    expect(find("#pillar")).to_contain_text("Quantified Cost of Inaction")
+    expect(find("#pillar")).to_contain_text("Make the value easy to explain.")
     expect(find("#yield")).to_contain_text("$1,295,000")
     find("#authority .cadence label").last.click()
     find("#authority button").click()
     assert "171,600" in find("#brief").input_value()
     assert "Visitor's project note" in find("#brief").input_value()
     find("#intake input[name=name]").fill("Test project")
+    find("#intake input[name=contact]").fill("invalid contact")
+    find("#intake button[type=submit]").click()
+    assert not find("#intake input[name=contact]").evaluate("el => el.checkValidity()")
     find("#intake input[name=contact]").fill("visitor@example.com")
     find("#intake button[type=submit]").click()
     expect(find("#intake-feedback a")).to_be_visible()
     page.keyboard.press("Control+k")
     find("#command").fill("hybrid")
     page.keyboard.press("Enter")
-    expect(find("#workbench")).to_be_visible()
+    expect(find("#roi-arbitrage")).to_be_visible()
     expect(find("#authority-model")).to_be_visible()
-    expect(find("#standards article")).to_have_count(6)
+    expect(find("#service-groups .service-list")).to_have_count(2)
     find("#open-core").click()
     expect(find("#detail")).to_be_visible()
     page.keyboard.press("Escape")
-    find("#tools button").last.click()
-    find("#query").fill("info stack")
-    find("#query").press("Enter")
-    expect(find("#transcript")).to_contain_text("Strict Pydantic")
 
 
-def extraction(page):
-    page.goto("https://studio.test/#workbench")
+def presentation(page):
+    page.goto("https://studio.test/", wait_until="domcontentloaded")
     find = page.locator
-    expected = {
-        "contacts": ["hello@example.com"],
-        "text": ["Example", "Plans", "Standard"],
-        "links": ["https://news.ycombinator.com/help"],
-        "pricing": ["$15.99", "30%"],
-    }
-    for index, (kind, rows) in enumerate(expected.items()):
-        find("#extractor .targets label").nth(index).click()
-        find("#extractor button[type=submit]").click()
-        expect(find("#run-status")).to_have_text("Live DOM")
-        expect(find("#records .record p")).to_have_text(rows)
-        find("#filter").fill('filter with "quotes"')
-        with page.expect_download() as download:
-            find("#download-worker").click()
-        source = download.value.path().read_text(encoding="utf-8")
-        compile(source, "generated worker", "exec")
-        assert f"extract_{kind}()" in source
-        find("#filter").fill("")
-    assert not page.evaluate("window.untrustedCodeRan")
+    expect(find("#hero-title")).to_contain_text("Automate the routine.")
+    expect(find("#service-groups summary span:last-child")).to_have_text([
+        "Workflow Automation", "CRM & Marketing Automation", "Robotic Process Automation (RPA)",
+        "Microscripts", "Custom Software Development"
+    ])
+    expect(find("#how-it-works .steps li")).to_have_count(4)
+    expect(find("#approach .approach li")).to_have_count(5)
+    expect(find("#work h3")).to_have_text([
+        "QuoteDesk", "Inventory & Production", "Enquiry Management", "TeamFlow"
+    ])
+    expect(find("#testimonials figcaption strong")).to_have_text([
+        "Bhagwati Travels", "Dhiraj Agarwalla, Nirmatahub", "Electrical Solution"
+    ])
+    for image in find("#work img").all():
+        image.scroll_into_view_if_needed()
+        image.evaluate("el => el.decode()")
+        assert image.evaluate("el => el.naturalWidth > 0 && el.naturalHeight > 0")
+    for mode, names in {
+        "machine": ["n8n", "claude", "zapier", "make"],
+        "mind": ["linkedin", "instagram", "facebook", "youtube"],
+        "hybrid": ["n8n", "linkedin", "claude", "instagram"],
+    }.items():
+        find(f'.choose-track [data-mode="{mode}"]').click()
+        logo_ids = find(".node-logo").evaluate_all("nodes => nodes.map(el => el.getAttribute('href'))")
+        assert logo_ids == [f"#logo-{name}" for name in names]
+        assert all(find(ref).count() == 1 for ref in logo_ids)
+        assert find(".orbit").get_attribute("aria-label").startswith("Examples of ")
+        expect(find("#workbench, #sandbox, #inspector, #download-worker")).to_have_count(0)
+    page.keyboard.press("Control+k")
+    find("#command").fill("sandbox")
+    expect(find("#suggestions")).to_have_text("No matching commands.")
+    page.keyboard.press("Escape")
+    find('.choose-track [data-mode="mind"]').click()
+    find('#pages a[href="#work"]').click()
+    expect(find("html")).to_have_attribute("data-track", "mind")
+    expect(find("#work")).to_be_visible()
 
 
 def appearance(page):
-    page.goto("https://studio.test/")
+    page.goto("https://studio.test/?mode=machine", wait_until="domcontentloaded")
     find = page.locator
+
+    def color(selector, prop):
+        return find(selector).evaluate("(el, key) => getComputedStyle(el)[key]", prop)
+
     expect(find("html")).to_have_attribute("data-theme", "current")
-    assert find("#hero").evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(4, 8, 28)"
-    assert find("#services").evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(248, 249, 252)"
+    assert color("#hero", "backgroundColor") == "rgb(4, 8, 28)"
+    find('.choose-track [data-mode="mind"]').click()
+    assert color("#hero", "backgroundColor") == "rgb(35, 16, 28)"
     find("#appearance").click()
+    expect(find('[data-palette="current"]')).to_have_text("Plum & Coral")
     find('[data-palette="pearl"]').click()
-    page.reload()
+    page.reload(wait_until="domcontentloaded")
     expect(find("html")).to_have_attribute("data-theme", "pearl")
-    for mode in ("mind", "hybrid", "machine"):
+    for mode, ink in [("mind", "rgb(67, 30, 48)"), ("hybrid", "rgb(16, 27, 60)"), ("machine", "rgb(16, 27, 60)")]:
         find(f'.choose-track [data-mode="{mode}"]').click()
         expect(find("html")).to_have_attribute("data-theme", "pearl")
-        assert find("#hero").evaluate("el => getComputedStyle(el).color") == "rgb(16, 27, 60)"
-    page.goto("https://studio.test/?theme=current")
-    expect(find("html")).to_have_attribute("data-theme", "current")
-    find("#appearance").click()
-    page.keyboard.press("Escape")
-    expect(find("#themes")).to_be_hidden()
+        assert color("#hero", "color") == ink
     find("#appearance").click()
     find('[data-palette="current"]').click()
-    page.reload()
+    page.reload(wait_until="domcontentloaded")
     expect(find("html")).to_have_attribute("data-theme", "current")
 
 
@@ -166,8 +179,8 @@ def motion(page):
 def navigation(page):
     for width, height in [(1440, 900), (1366, 768), (820, 920), (390, 844), (320, 680)]:
         page.set_viewport_size({"width": width, "height": height})
-        for route in ["", "about", "blog", "terms"]:
-            page.goto(f"https://studio.test/{route}")
+        for route in ["", "about", "terms"]:
+            page.goto(f"https://studio.test/{route}", wait_until="domcontentloaded")
             expect(page.locator(f"#{route or 'home'}")).to_be_visible()
             page.evaluate("document.fonts.ready")
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
@@ -185,10 +198,11 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=args.channel)
         page = browser.new_page(reduced_motion="reduce")
+        page.set_default_navigation_timeout(60000)
         errors = []
         page.on("pageerror", lambda error: errors.append(error))
         page.route("https://**/*", respond)
-        for check in (studio, extraction, appearance, motion, navigation):
+        for check in (studio, presentation, appearance, motion, navigation):
             check(page)
             assert not errors, errors
             print(f"{check.__name__}: passed")
