@@ -264,7 +264,7 @@ code, pre, #transcript { font-family: ui-monospace, 'Cascadia Code', Consolas, m
   padding: 12px 10px;
 }
 #themes button:hover, #themes button[aria-pressed="true"] { background: var(--tint); }
-#themes button::before {
+#themes [data-palette]::before {
   content: '';
   width: 18px;
   height: 18px;
@@ -481,9 +481,11 @@ body:has(.document:not([hidden])) .site-header:not(.compact, .expanded) .advisor
 }
 @keyframes align-orbit { from { transform: rotate(9deg); } }
 @keyframes raise { from { opacity: 0; transform: translateY(10px); } }
+[data-motion="on"] .orbital-motion { animation: align-orbit 1.15s var(--ease) backwards; }
+[data-motion="on"] :is(.hero-copy, .deck, .metrics, #pillar, dialog[open]) { animation: raise .52s var(--ease) backwards; }
 @media (prefers-reduced-motion: no-preference) {
-  .orbital-motion { animation: align-orbit 1.15s var(--ease) both; }
-  .hero-copy, .deck, .metrics, #pillar, dialog[open] { animation: raise .52s var(--ease) both; }
+  [data-motion="auto"] .orbital-motion { animation: align-orbit 1.15s var(--ease) backwards; }
+  [data-motion="auto"] :is(.hero-copy, .deck, .metrics, #pillar, dialog[open]) { animation: raise .52s var(--ease) backwards; }
 }
 
 /* Section rhythm and repeatable blocks */
@@ -1017,6 +1019,13 @@ dialog h3 { margin-block: 12px; }
   .record > .eyebrow { display: none; }
   .record { grid-template-columns: 1fr auto; }
 }
+[data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+  [data-motion="auto"] *, [data-motion="auto"] *::before, [data-motion="auto"] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

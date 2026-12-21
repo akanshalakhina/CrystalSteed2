@@ -114,6 +114,55 @@ def appearance(page):
     expect(find("html")).to_have_attribute("data-theme", "current")
 
 
+def motion(page):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto("https://studio.test/")
+    find = page.locator
+    root = find("html")
+    expect(root).to_have_attribute("data-motion", "on")
+    expect(find("#hero")).to_have_attribute("data-in-view", "")
+    first_mark = find(".orbit-node").first
+    moved = "old => document.querySelector('.orbit-node').getAttribute('transform') !== old"
+    page.wait_for_function(moved, arg=first_mark.get_attribute("transform"))
+    page.evaluate("scrollTo({top: 230, behavior: 'instant'})")
+    page.wait_for_function("Number(document.querySelector('#hero').style.getPropertyValue('--hero-progress')) > 0.1")
+    find("#contact").evaluate("el => el.scrollIntoView({behavior: 'instant'})")
+    page.wait_for_function("!document.querySelector('#hero').hasAttribute('data-in-view')")
+    angle = first_mark.get_attribute("transform")
+    page.wait_for_timeout(180)
+    assert first_mark.get_attribute("transform") == angle, "Offscreen orbit should be idle"
+    page.wait_for_function("document.querySelector('#contact .section-heading').classList.contains('is-visible')")
+
+    # The appearance menu uses focus-only arrow keys, then Enter to apply.
+    find("#appearance").click()
+    find('[data-palette="current"]').press("End")
+    expect(find("#motion-toggle")).to_be_focused()
+    expect(root).to_have_attribute("data-motion", "on")
+    find("#motion-toggle").press("Enter")
+    expect(root).to_have_attribute("data-motion", "off")
+    page.reload()
+    expect(root).to_have_attribute("data-motion", "off")
+    page.set_viewport_size({"width": 390, "height": 844})
+    find("#appearance").click()
+    find("#motion-toggle").click()
+    expect(root).to_have_attribute("data-motion", "on")
+    find('.choose-track [data-mode="mind"]').click()
+    find("#strategy-board").evaluate("el => el.scrollIntoView({behavior: 'instant'})")
+    page.wait_for_function("document.querySelector('#strategy-board .section-heading').classList.contains('is-visible')")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+    # Without a saved override the site follows changes in the OS preference.
+    page.evaluate("localStorage.removeItem('cs.motion')")
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    expect(root).to_have_attribute("data-motion", "off")
+    page.emulate_media(reduced_motion="no-preference")
+    expect(root).to_have_attribute("data-motion", "on")
+    page.emulate_media(reduced_motion="reduce")
+    expect(root).to_have_attribute("data-motion", "off")
+
+
 def navigation(page):
     for width, height in [(1440, 900), (1366, 768), (820, 920), (390, 844), (320, 680)]:
         page.set_viewport_size({"width": width, "height": height})
@@ -139,7 +188,7 @@ if __name__ == "__main__":
         errors = []
         page.on("pageerror", lambda error: errors.append(error))
         page.route("https://**/*", respond)
-        for check in (studio, extraction, appearance, navigation):
+        for check in (studio, extraction, appearance, motion, navigation):
             check(page)
             assert not errors, errors
             print(f"{check.__name__}: passed")

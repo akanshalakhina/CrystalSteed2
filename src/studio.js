@@ -10,7 +10,6 @@ const chips = items => `<ul class="tags">${items.map(item => `<li>${item}</li>`)
 const pairs = entries => entries.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('');
 const heading = ([label, title, description]) => `<span class="tag">${label}</span><h2>${title}</h2><p>${description}</p>`;
 const setPressed = (button, selected) => button.setAttribute('aria-pressed', String(selected));
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let track;
 let activePage;
 let notificationTimer;
@@ -103,14 +102,9 @@ function renderTrack(mode) {
   $('#shortcuts').innerHTML = data.shortcuts.map((label, i) =>
     `<a href="#${shortcuts[mode][i]}">${label} ${icon('diagonal')}</a>`).join('');
   $('#metrics').innerHTML = data.metrics.map((item, i) => `
-    <button class="metric" data-metric="${i}" aria-haspopup="dialog">
+    <button class="metric" data-metric="${i}" aria-label="${item.value} ${item.label}" aria-haspopup="dialog">
       <strong>${item.value}</strong>${item.label}
     </button>`).join('');
-  if (previous && !reducedMotion.matches) {
-    $('.orbital-motion').animate([{ transform: 'rotate(9deg)' }, { transform: 'rotate(0)' }], {
-      duration: 750, easing: 'cubic-bezier(.2,.7,.25,1)'
-    });
-  }
   $('#services .section-heading').innerHTML = heading(data.services);
   $('#services .service-list').innerHTML = data.capabilities.map((item, i) => `
     <details ${i ? '' : 'open'}>
@@ -243,6 +237,7 @@ function navigate(destination, mode = track, { restore = false, initial = false 
   if (destination === 'roi-arbitrage' && mode === 'mind') target = $('#authority-model');
   const validTracks = target?.dataset.tracks?.split(' ');
   if (validTracks && !validTracks.includes(mode)) mode = validTracks[0];
+  const trackChanged = track !== mode;
   renderTrack(mode);
   const changePage = activePage !== page;
   activePage = page;
@@ -255,7 +250,7 @@ function navigate(destination, mode = track, { restore = false, initial = false 
   document.title = titles[page];
   if (!restore || location.hash) remember(destination, !restore && !initial && changePage);
   const top = page !== 'home' || target === $('#hero');
-  const behavior = initial || restore || changePage || reducedMotion.matches ? 'instant' : 'smooth';
+  const behavior = initial || restore || changePage || document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth';
   if (top) window.scrollTo({ top: 0, behavior });
   else target.scrollIntoView({ block: 'start', behavior });
   if (!initial && (changePage || !top)) {
@@ -263,6 +258,7 @@ function navigate(destination, mode = track, { restore = false, initial = false 
     focusTarget.tabIndex = -1;
     focusTarget.focus({ preventScroll: true });
   }
+  document.dispatchEvent(new CustomEvent('studio:navigate', { detail: { trackChanged } }));
 }
 
 function loadLocation(initial) {
@@ -640,6 +636,20 @@ document.addEventListener('keydown', event => {
   }
   const group = event.target.closest('[role="group"]');
   if (!group || !event.target.matches('button')) return;
+  // In the appearance menu, arrows move focus; only Enter/Space apply a setting.
+  if (group === themes) {
+    const items = [...themes.querySelectorAll('button')];
+    const position = items.indexOf(event.target);
+    const moves = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+    let next;
+    if (Object.hasOwn(moves, event.key)) next = (position + moves[event.key] + items.length) % items.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = items.length - 1;
+    else return;
+    event.preventDefault();
+    items[next].focus();
+    return;
+  }
   const buttons = [...group.querySelectorAll('button')];
   const i = buttons.indexOf(event.target);
   const keys = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: buttons.length - 1 };
@@ -653,3 +663,4 @@ document.addEventListener('keydown', event => {
 setupWorkbench();
 loadLocation(true);
 scrollHeader();
+setupStudioMotion();

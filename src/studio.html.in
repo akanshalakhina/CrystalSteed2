@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-track="machine" data-theme="current">
+<html lang="en" data-track="machine" data-theme="current" data-motion="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,11 +12,19 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="{{CS_ICON}}">
   <script>
-    // Match the original site's choice before the first paint, even offline.
-    const requestedTheme = new URLSearchParams(location.search).get('theme');
-    let savedTheme;
-    try { savedTheme = localStorage.getItem('cs.theme'); } catch { /* Storage is optional. */ }
-    if ((requestedTheme || savedTheme) === 'pearl') document.documentElement.dataset.theme = 'pearl';
+    // Resolve appearance and motion before the first paint, even offline.
+    {
+      const params = new URLSearchParams(location.search);
+      const read = key => {
+        try { return localStorage.getItem(key); } catch { return null; }
+      };
+      const theme = params.get('theme') || read('cs.theme');
+      if (theme === 'pearl') document.documentElement.dataset.theme = 'pearl';
+      const requested = params.get('motion');
+      const choice = ['on', 'off'].includes(requested) ? requested : read('cs.motion');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.documentElement.dataset.motion = ['on', 'off'].includes(choice) ? choice : reduced ? 'off' : 'on';
+    }
   </script>
   <style>
     /* CS_STYLES */
@@ -34,10 +42,13 @@
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
     <symbol id="spark" viewBox="0 0 28 28"><path d="M14 1c1.5 9.8 3.2 11.5 13 13-9.8 1.5-11.5 3.2-13 13C12.5 17.2 10.8 15.5 1 14 10.8 12.5 12.5 10.8 14 1" fill="currentColor" stroke="none"/></symbol>
   </svg>
 
   <header class="site-header">
+    <span class="scroll-progress" aria-hidden="true"><span></span></span>
     <div class="bar">
       <a class="brand" href="#hero" aria-label="CrystalSteed home"><span class="brand-mark" aria-hidden="true"></span>CrystalSteed</a>
       <div class="choose-track" role="group" aria-label="Service tracks">
@@ -53,12 +64,16 @@
       </nav>
       <div class="utilities">
         <div class="appearance">
-          <button class="icon-btn" id="appearance" aria-label="Color scheme" title="Color scheme" aria-controls="themes" aria-expanded="false">
+          <button class="icon-btn" id="appearance" aria-label="Appearance" title="Color scheme and motion" aria-controls="themes" aria-expanded="false">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor"/></svg>
           </button>
-          <div id="themes" role="group" aria-label="Color scheme" hidden>
+          <div id="themes" role="group" aria-label="Appearance settings" hidden>
             <button data-palette="current" aria-pressed="true">Blue Current</button>
             <button data-palette="pearl" aria-pressed="false">Pearl Light</button>
+            <button id="motion-toggle" type="button" aria-label="Pause background motion">
+              <svg class="icon" aria-hidden="true"><use href="#pause"/></svg>
+              <span>Pause motion</span>
+            </button>
           </div>
         </div>
         <button class="icon-btn" id="sound" type="button" aria-label="Enable tactile UI sounds" aria-pressed="false">
@@ -78,6 +93,13 @@
   <main id="main" tabindex="-1">
     <div id="home" data-page>
       <section id="hero" aria-labelledby="hero-title">
+        <div class="hero-depth" aria-hidden="true">
+          <span class="depth-glow"></span>
+          <span class="depth-grid"></span>
+          <span class="spark spark-a"></span><span class="spark spark-b"></span>
+          <span class="spark spark-c"></span><span class="spark spark-d"></span>
+          <span class="spark spark-e"></span><span class="spark spark-f"></span>
+        </div>
         <div class="hero-wrap wrap">
           <div class="hero-copy">
             <span class="tag" id="hero-label">Engineering &amp; autonomous process infrastructure</span>
@@ -127,6 +149,11 @@
               </linearGradient>
               <mask id="tail-fade"><rect width="800" height="824" fill="url(#fade)"/></mask>
               <path id="belt" d="M56 835a724 724 0 0 1 716-831v208A516 516 0 0 0 268 835Z"/>
+              <radialGradient id="pulse-glow">
+                <stop stop-color="#fff"/>
+                <stop offset=".3" stop-color="var(--ice)" stop-opacity=".95"/>
+                <stop offset="1" stop-color="var(--iris)" stop-opacity="0"/>
+              </radialGradient>
               <linearGradient id="streak" gradientUnits="userSpaceOnUse" x1="146" y1="718" x2="184" y2="506">
                 <stop stop-color="currentColor"/><stop offset=".45" stop-color="currentColor" stop-opacity=".55"/>
                 <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
@@ -153,23 +180,35 @@
             <g mask="url(#tail-fade)">
               <use href="#belt" fill="url(#material)"/>
               <use href="#belt" fill="url(#rim)" stroke="currentColor" stroke-opacity=".22" stroke-width="1.5"/>
+              <g class="belt-tracers" aria-hidden="true">
+                <path d="M76 850A706 706 0 0 1 772 22" pathLength="100"/>
+                <path d="M251 850A535 535 0 0 1 772 193" pathLength="100"/>
+              </g>
             </g>
             <g class="orbital-motion">
-              <g>
-                <use href="#disc"/>
-                <path d="M123 704v25m11-25v25m11-25v25m15-25v25m20-25v25m-57 10v11m22-11v20m11-20v15m22-15v11" stroke="#fff" stroke-width="5.5"/>
+              <!-- Separate pulses and nodes are positioned by the runtime from one shared orbit angle. -->
+              <g class="arc-pulses">
+                <circle class="pulse pulse-a" cx="152" cy="728" r="10"/>
+                <circle class="pulse pulse-b" cx="152" cy="728" r="7"/>
+                <circle class="pulse pulse-c" cx="152" cy="728" r="5"/>
               </g>
-              <g transform="rotate(45 772 728)" style="--disc-fill:url(#iris-chip)">
+              <g class="orbit-node" data-base-angle="5" transform="rotate(5 772 728)">
                 <use href="#disc"/>
-                <g transform="translate(152 728) rotate(-45)" fill="#fff">
+                <g class="node-glyph" transform="translate(152 728)">
+                  <path d="M-29-24v25m11-25v25m11-25v25m15-25v25m20-25v25m-57 10v11m22-11v20m11-20v15m22-15v11" stroke="#fff" stroke-width="5.5"/>
+                </g>
+              </g>
+              <g class="orbit-node" data-base-angle="45" transform="rotate(45 772 728)" style="--disc-fill:url(#iris-chip)">
+                <use href="#disc"/>
+                <g class="node-glyph" transform="translate(152 728)" fill="#fff">
                   <path d="M-5-3 0-33q2-10 10-5l10 8L11 9-26 17l-9-9q-7-7 4-9Z"/>
                   <path d="m10-38 29 27-8 13-15-13Z" opacity=".68"/>
                   <path d="m-35 8 29 28 12-10-13-13Z" opacity=".78"/>
                 </g>
               </g>
-              <g transform="rotate(85 772 728)">
+              <g class="orbit-node" data-base-angle="85" transform="rotate(85 772 728)">
                 <use href="#disc"/>
-                <g transform="translate(152 728) rotate(-85)" fill="#fff">
+                <g class="node-glyph" transform="translate(152 728)" fill="#fff">
                   <path d="m0-33 36 17L0 1l-36-17Z"/>
                   <path d="M-36 0l9-5L0 8l27-13 9 5L0 18Z" opacity=".8"/>
                   <path d="m-36 17 9-5L0 25l27-13 9 5L0 35Z" opacity=".62"/>
@@ -179,7 +218,28 @@
           </svg>
         </div>
         <div class="metrics" id="metrics" aria-label="Verified benchmarks"></div>
+        <a class="scroll-cue" href="#services" aria-label="Scroll to services"><span></span>Scroll</a>
       </section>
+      <div class="capability-marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <div class="marquee-lap">
+            <span>Autonomous pipelines</span>
+            <span>Executive positioning</span>
+            <span>Headless extraction</span>
+            <span>Category authority</span>
+            <span>Worker swarms</span>
+            <span>Value models</span>
+          </div>
+          <div class="marquee-lap">
+            <span>Autonomous pipelines</span>
+            <span>Executive positioning</span>
+            <span>Headless extraction</span>
+            <span>Category authority</span>
+            <span>Worker swarms</span>
+            <span>Value models</span>
+          </div>
+        </div>
+      </div>
 
       <section id="strategy-board" class="chapter" data-tracks="mind hybrid" hidden>
         <div class="wrap">
