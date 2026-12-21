@@ -11,8 +11,8 @@ const font = original.match(/@font-face\s*\{\s*font-family: 'DM Sans';[^}]*\}/)?
 const mark = original.match(/<img src="(data:image\/webp;base64,[^"]+)" alt="" width="48" height="48">/)?.[1];
 const favicon = original.match(/<link rel="icon" href="(data:image\/png;base64,[^"]+)"/)?.[1];
 if (!font || !mark || !favicon) throw new Error('Missing original CrystalSteed assets.');
-const css = `${font}\n${load('src/studio.css')}`.replace('{{CS_MARK}}', () => mark);
-const js = [load('src/workbench.js'), load('src/studio.js')].join('\n');
+const css = `${font}\n${load('src/studio.css')}\n${load('src/motion.css')}`.replace('{{CS_MARK}}', () => mark);
+const js = ['src/workbench.js', 'src/motion.js', 'src/studio.js'].map(load).join('\n');
 const data = JSON.stringify(JSON.parse(load('src/studio.json'))).replaceAll('<', '\\u003c');
 if (/<\/script/i.test(js) || /<\/style/i.test(css)) throw new Error('Unsafe inline closing tag.');
 const placeholders = {
