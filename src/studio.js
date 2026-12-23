@@ -7,7 +7,7 @@ const email = 'anshrudra@crystalsteed.in';
 const icon = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 const chips = items => `<ul class="tags">${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
 const pairs = entries => entries.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('');
-const heading = ([label, title, description]) => `<span class="tag">${label}</span><h2>${title}</h2><p>${description}</p>`;
+const heading = ([label, title, description]) => `<span class="tag">${label}</span><h2>${title}</h2>${description ? `<p>${description}</p>` : ''}`;
 const setPressed = (button, selected) => button.setAttribute('aria-pressed', String(selected));
 let track;
 let activePage;
@@ -150,7 +150,7 @@ content.strategy.forEach((item, i) => {
 renderPillar(0);
 
 // Use native History entries for pages. A local single-file copy uses a query
-// parameter, and can still open incoming links such as #how-it-works or #about.
+// parameter, and can still open incoming links such as #services or #about.
 const titles = {
   home: document.title,
   about: 'About CrystalSteed | Business Growth Practice Built for Clarity & Endurance',
@@ -185,8 +185,9 @@ function remember(destination, push) {
 function navigate(destination, mode = track, { restore = false, initial = false } = {}) {
   menu(false);
   document.querySelector('dialog[open]')?.close();
-  const page = Object.hasOwn(titles, destination) ? destination : 'home';
   let target = document.getElementById(destination);
+  const clause = target?.matches('#terms .clause');
+  const page = clause ? 'terms' : Object.hasOwn(titles, destination) ? destination : 'home';
   if (page === 'home' && !target?.matches('#home > section')) target = $('#hero');
   if (destination === 'roi-arbitrage' && mode === 'mind') target = $('#authority-model');
   const validTracks = target?.dataset.tracks?.split(' ');
@@ -202,7 +203,7 @@ function navigate(destination, mode = track, { restore = false, initial = false 
   }
   document.title = titles[page];
   if (!restore || location.hash) remember(destination, !restore && !initial && changePage);
-  const top = page !== 'home' || target === $('#hero');
+  const top = (!clause && page !== 'home') || target === $('#hero');
   const behavior = initial || restore || changePage || document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth';
   if (top) window.scrollTo({ top: 0, behavior });
   else target.scrollIntoView({ block: 'start', behavior });
@@ -217,7 +218,8 @@ function navigate(destination, mode = track, { restore = false, initial = false 
 function loadLocation(initial) {
   const params = new URLSearchParams(location.search);
   const segment = cleanRoutes ? location.pathname.split('/').filter(Boolean).pop() : '';
-  const path = location.hash.slice(1) || params.get('page') || history.state?.destination || segment;
+  let path = location.hash.slice(1) || params.get('page') || history.state?.destination || segment;
+  if (['how-it-works', 'automation-basics', 'approach'].includes(path)) path = 'services';
   const requested = params.get('mode') || history.state?.track;
   const mode = Object.hasOwn(content.tracks, requested) ? requested : 'machine';
   navigate(path || 'hero', mode, { initial, restore: !initial });
@@ -255,10 +257,8 @@ $('#share-terms').addEventListener('click', async () => {
 // Value models. Keep full precision until formatting the displayed amounts.
 const integer = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-const cents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const count = number => integer.format(number);
 const usd = number => money.format(number);
-const fixed = number => cents.format(number);
 const out = (key, value) => { $(`output[for="${key}"]`).value = value; };
 const labor = $('#labor');
 const authority = $('#authority');
@@ -266,57 +266,44 @@ const authority = $('#authority');
 function laborModel() {
   const values = Object.fromEntries(new FormData(labor));
   const { operators, hours, rate, share, build, support } = Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [key, Math.max(0, Number(value))])
+    Object.entries(values).map(([name, value]) => [name, Number(value)])
   );
-  const weekly = operators * hours * rate;
-  const saved = weekly * (share / 100);
-  const cost = build + support * 12;
-  const gross = saved * 52;
-  const net = gross - cost;
-  const roi = cost ? `${count(net / cost * 100)}%` : 'N/A';
-  const weeklyNet = saved - support * 12 / 52;
+  const manual = operators * hours * rate * 52;
+  const gross = manual * share / 100;
+  const investment = build + 12 * support;
+  const after = manual - gross + investment;
+  const net = manual - after;
+  const weeklyGain = (gross - 12 * support) / 52;
+  const roi = investment > 0 ? `${count(net / investment * 100)}%` : 'No outlay';
   let payback = 'Immediate';
-  if (weeklyNet <= 0) payback = 'Costs exceed savings';
+  if (weeklyGain <= 0) payback = 'Not recovered';
   else if (build > 0) {
-    const weeks = build / weeklyNet;
-    if (weeks <= 1) payback = '1 week';
-    else if (weeks < 8) payback = `${weeks.toFixed(1)} weeks`;
-    else payback = `${(weeks / 4.33).toFixed(1)} months`;
+    const weeks = build / weeklyGain;
+    payback = weeks <= 1 ? '1 week' : weeks < 8 ? `${weeks.toFixed(1)} weeks` : `${(weeks * 12 / 52).toFixed(1)} months`;
   }
-  out('operators', `${operators} ${operators === 1 ? 'person' : 'people'}`);
-  out('hours', `${hours} hour${hours === 1 ? '' : 's'} / week`);
-  out('rate', `${usd(rate)} / hr`);
-  out('share', `${share}%`);
-  $('#portions').textContent = share === 100 ? 'Fully automated: the whole task is handled for you.'
-    : `Partly automated: saves ${share}% of the time; ${100 - share}% still needs a person.`;
-  $('#costs').innerHTML = pairs([
-    ['Cost of this task each week', usd(weekly)],
-    ['Each month', `~${fixed(weekly * 52 / 12)}`],
-    ['Each year', `${usd(weekly * 52)} / yr`]
-  ]);
-  $('#savings').innerHTML = pairs([
-    ['Saved each week', fixed(saved)],
-    ['Saved each month', `~${fixed(gross / 12)}`],
-    ['Saved each year', usd(gross)],
-    ['First-year cost of automation', usd(cost)],
-    ['First-year net savings', `${net > 0 ? '+' : ''}${usd(net)}`]
-  ]);
-  $('#payback').innerHTML = pairs([['First-year return', roi], ['Pays for itself in', payback]]);
+  const labels = {
+    operators: `${operators} ${operators === 1 ? 'person' : 'people'}`,
+    hours: `${hours} ${hours === 1 ? 'hour' : 'hours'}`,
+    rate: `${usd(rate)}/hr`, share: `${share}%`, build: usd(build), support: `${usd(support)}/mo`
+  };
+  for (const [key, label] of Object.entries(labels)) {
+    out(key, label);
+    labor.elements[key].setAttribute('aria-valuetext', label);
+  }
+  const peak = Math.max(1, manual, after);
+  $('#manual-bar').style.transform = `scaleX(${manual / peak})`;
+  $('#after-bar').style.transform = `scaleX(${after / peak})`;
+  $('#annual-manual').textContent = usd(manual);
+  $('#annual-after').textContent = usd(after);
+  $('#net-saving').textContent = `${net > 0 ? '+' : ''}${usd(net)}`;
+  $('#net-saving').classList.toggle('negative', net < 0);
+  $('#payback').innerHTML = pairs([['Return', roi], ['Payback', payback]]);
   return `Savings estimate:
-• ${operators} ${operators === 1 ? 'person spends' : 'people spend'} ${hours} hrs/week each at ${usd(rate)}/hr (${usd(weekly * 52)} a year)
-• Automating ${share}% could save ${usd(gross)} a year
-• Setup: ${fixed(build)}; support: ${fixed(support)} / month
-• First-year net savings: ${usd(net)}; pays for itself in: ${payback}`;
+• ${operators} ${operators === 1 ? 'person spends' : 'people spend'} ${hours} hrs/week each at ${usd(rate)}/hr (${usd(manual)} a year)
+• Automating ${share}% could save ${usd(gross)} a year before costs
+• Setup: ${usd(build)}; support: ${usd(support)} / month
+• First-year net savings: ${usd(net)}; payback: ${payback}`;
 }
-function applyBenchmark(values) {
-  for (const [key, value] of Object.entries(values)) labor.elements[key].value = value;
-  laborModel();
-}
-$('#low').addEventListener('click', () => labor.reset());
-labor.addEventListener('reset', () => queueMicrotask(laborModel));
-$('#enterprise').addEventListener('click', () => {
-  applyBenchmark({ operators: 3, hours: 10, rate: 45, share: 90, build: 500, support: 400 });
-});
 
 const cadence = {
   '2x/week': { posts: 8, factor: .28, intent: .0014 },
@@ -526,6 +513,81 @@ document.addEventListener('keydown', event => {
   next.focus({ preventScroll: true });
 });
 
+// Each project or client story has one active panel. Navigation is manual:
+// readers can take their time, use the arrow keys, or open the native disclosures.
+function setupShowcases() {
+  document.querySelectorAll('[data-switcher]').forEach(widget => {
+    const tablist = widget.querySelector('[role="tablist"]');
+    const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    let selected = 0;
+    function select(index, focus = false) {
+      selected = (index + tabs.length) % tabs.length;
+      tabs.forEach((tab, i) => {
+        const active = selected === i;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].hidden = !active;
+      });
+      if (focus) tabs[selected].focus({ preventScroll: true });
+      const announcement = widget.querySelector('[data-switch-status]');
+      if (announcement) announcement.textContent = `${selected + 1} of ${tabs.length}: ${tabs[selected].textContent.trim()}`;
+    }
+    tabs.forEach((tab, index) => tab.addEventListener('click', () => select(index)));
+    tablist.addEventListener('keydown', event => {
+      if (!tabs.includes(event.target)) return;
+      const moves = { ArrowLeft: selected - 1, ArrowUp: selected - 1, ArrowRight: selected + 1, ArrowDown: selected + 1, Home: 0, End: tabs.length - 1 };
+      if (!Object.hasOwn(moves, event.key)) return;
+      event.preventDefault();
+      select(moves[event.key], true);
+    });
+    widget.querySelectorAll('[data-step]').forEach(button => {
+      button.addEventListener('click', () => select(selected + Number(button.dataset.step)));
+    });
+  });
+
+  const viewer = $('#project-viewer');
+  const canvas = $('#viewer-canvas');
+  const image = $('#viewer-image');
+  const zoom = $('#viewer-zoom');
+  function setZoom(actualSize) {
+    viewer.classList.toggle('actual-size', actualSize);
+    setPressed(zoom, actualSize);
+    zoom.textContent = actualSize ? 'Fit to screen' : 'Actual size';
+    canvas.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }
+  $('#work').addEventListener('click', event => {
+    const button = event.target.closest('.screen-open, .open-preview');
+    if (!button) return;
+    const panel = button.closest('.case-panel');
+    const preview = panel.querySelector('img');
+    $('#viewer-title').textContent = panel.querySelector('h3').textContent;
+    image.alt = preview.alt;
+    image.width = Number(preview.getAttribute('width'));
+    image.height = Number(preview.getAttribute('height'));
+    image.src = preview.currentSrc || preview.src;
+    setZoom(false);
+    viewer.showModal();
+  });
+  zoom.addEventListener('click', () => setZoom(!viewer.classList.contains('actual-size')));
+  viewer.addEventListener('close', () => { image.removeAttribute('src'); });
+
+  $('#who-we-help').addEventListener('click', event => {
+    const button = event.target.closest('[data-need-scope]');
+    if (!button) return;
+    const question = button.closest('details').querySelector('summary span').textContent;
+    const field = $('#brief');
+    const note = field.value.trim() === content.tracks[track].prompt ? '' : field.value.trim();
+    const topic = `I’d like to discuss: ${question}`;
+    const combined = [note, topic].filter(Boolean).join('\n\n');
+    if (!note.includes(topic) && combined.length <= field.maxLength) field.value = combined;
+    const scope = $('#scope');
+    if ([...scope.options].some(option => option.value === button.dataset.needScope)) scope.value = button.dataset.needScope;
+    navigate('contact');
+  });
+}
+
+setupShowcases();
 loadLocation(true);
 scrollHeader();
 setupStudioMotion();

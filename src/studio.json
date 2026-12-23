@@ -6,13 +6,13 @@
         "Automate the routine.",
         "Focus on what matters."
       ],
-      "description": "CrystalSteed helps businesses simplify repetitive processes through automation and connected systems. We find where time and effort are being lost, then build solutions that make everyday work simpler, faster and more efficient.",
-      "primary": "See how it works",
-      "primaryTarget": "how-it-works",
+      "description": "Connect enquiries, follow-ups and billing so your team spends less time moving data between tools.",
+      "primary": "Explore services",
+      "primaryTarget": "services",
       "secondary": "Talk to us",
       "overview": "Introducing CrystalSteed",
       "status": "Our focus",
-      "core": "Making technology work for your business",
+      "core": "One routine, fewer handoffs.",
       "specs": [
         [
           "Simpler",
@@ -27,14 +27,14 @@
           "Your team spends time on what matters."
         ]
       ],
-      "summary": "We start with a task your team repeats, find the handoffs that slow it down, and connect the steps that make sense to automate.",
+      "summary": "Start with the task your team repeats most.",
       "shortcuts": [
         [
-          "Our services",
-          "services"
+          "Our work",
+          "work"
         ],
         [
-          "Savings calculator",
+          "Estimate savings",
           "roi-arbitrage"
         ]
       ],
@@ -65,9 +65,9 @@
       ],
       "services": {
         "heading": [
-          "Our core services",
-          "What does CrystalSteed do?",
-          "Five ways we take repetitive work off your team’s plate, from connecting everyday steps to building software around how you work."
+          "Automation services",
+          "Less work between tools.",
+          ""
         ],
         "groups": [
           {
@@ -76,7 +76,7 @@
               {
                 "label": "Service 01",
                 "title": "Workflow Automation",
-                "description": "Connect different steps of a business process so tasks move forward automatically.",
+                "description": "Record an enquiry, notify your team and send a reply without re-entering the details.",
                 "points": [
                   "Enquiry recorded",
                   "Team notified",
@@ -86,7 +86,7 @@
               {
                 "label": "Service 02",
                 "title": "CRM & Marketing Automation",
-                "description": "Automate customer data management, follow-ups and routine communication.",
+                "description": "Keep customer records, reminders and follow-ups in one place.",
                 "points": [
                   "Customer records",
                   "Timely follow-ups",
@@ -96,7 +96,7 @@
               {
                 "label": "Service 03",
                 "title": "Robotic Process Automation (RPA)",
-                "description": "Use software bots to handle repetitive, rule-based digital tasks.",
+                "description": "Let a software bot handle repeatable clicks and data entry.",
                 "points": [
                   "Repetitive tasks",
                   "Rule-based steps",
@@ -106,7 +106,7 @@
               {
                 "label": "Service 04",
                 "title": "Microscripts",
-                "description": "Create small, purpose-built scripts to simplify specific tasks and processes.",
+                "description": "A small script for a specific job, like tidying a spreadsheet.",
                 "points": [
                   "Small and focused",
                   "Quick to set up",
@@ -116,7 +116,7 @@
               {
                 "label": "Service 05",
                 "title": "Custom Software Development",
-                "description": "Build software solutions around a business’s specific operational requirements.",
+                "description": "Build the tool your team needs for billing, stock, enquiries or projects.",
                 "points": [
                   "Quotation & billing",
                   "Inventory",
@@ -130,7 +130,7 @@
       },
       "contact": [
         "Let’s automate the routine.",
-        "Tell us what takes your team too much time. We will suggest what is worth automating and what is not, because not everything needs automation."
+        "What takes your team longer than it should?"
       ],
       "scopes": [
         "Automation Services",
@@ -148,13 +148,13 @@
         "Get seen. Get trusted.",
         "Get remembered."
       ],
-      "description": "We help founders and growing businesses get seen, trusted and remembered on the channels where their buyers already pay attention, from LinkedIn branding to newsletters, email and ads.",
+      "description": "Turn what you know into LinkedIn posts, email and campaigns that bring the right buyers into the conversation.",
       "primary": "Explore marketing",
       "primaryTarget": "services",
       "secondary": "Talk to us",
       "overview": "Visibility & demand",
       "status": "Crystal",
-      "core": "Crystal is how we see",
+      "core": "A brand buyers recognise.",
       "specs": [
         [
           "LinkedIn",
@@ -169,7 +169,7 @@
           "Email marketing and OpenAI Ads."
         ]
       ],
-      "summary": "A clear story for your business, and a consistent presence where your buyers already spend time.",
+      "summary": "A clear message, in the places your customers already spend time.",
       "shortcuts": [
         [
           "Strategy board",
@@ -207,9 +207,9 @@
       ],
       "services": {
         "heading": [
-          "Visibility & demand",
-          "Digital Marketing & Brand Authority",
-          "Getting your business seen, trusted and remembered, on the channels where your buyers already pay attention."
+          "Marketing services",
+          "Get in front of the right people.",
+          ""
         ],
         "groups": [
           {
@@ -218,7 +218,7 @@
               {
                 "label": "Crystal 01",
                 "title": "LinkedIn Personal Branding",
-                "description": "Turning founders and leaders into the face of the business. We shape the profile, the positioning and a steady content rhythm that builds trust before the first conversation.",
+                "description": "Shape a founder profile and posting plan around the people you want to reach.",
                 "points": [
                   "Profile positioning",
                   "Content calendar",
@@ -228,7 +228,7 @@
               {
                 "label": "Crystal 02",
                 "title": "LinkedIn Corporate Branding",
-                "description": "A company page that does more than exist. Clear messaging, consistent publishing and content that supports sales, hiring and credibility.",
+                "description": "Give your company page a clear voice and a regular publishing schedule.",
                 "points": [
                   "Company page strategy",
                   "Employee advocacy",
@@ -238,7 +238,7 @@
               {
                 "label": "Crystal 03",
                 "title": "Social Media Marketing",
-                "description": "Planned, on-brand content across the platforms that matter to your audience, built around what your buyers want to see instead of what’s easy to post.",
+                "description": "Plan and publish content on the channels your buyers use.",
                 "points": [
                   "Platform strategy",
                   "Content creation",
@@ -248,7 +248,7 @@
               {
                 "label": "Crystal 04",
                 "title": "Newsletters",
-                "description": "A direct line to your audience that you own. We plan, write and run newsletters that keep you in front of prospects, clients and partners.",
+                "description": "Stay in touch with customers through a regular newsletter.",
                 "points": [
                   "Editorial planning",
                   "Audience growth",
@@ -258,7 +258,7 @@
               {
                 "label": "Crystal 05",
                 "title": "Email Marketing",
-                "description": "Targeted campaigns and sequences that nurture leads, re-engage past clients and move people toward a decision, without spamming anyone.",
+                "description": "Send relevant campaigns and follow-ups instead of one-off blasts.",
                 "points": [
                   "Campaign design",
                   "Segmentation",
@@ -268,7 +268,7 @@
               {
                 "label": "Crystal 06",
                 "title": "Blogging",
-                "description": "Long-form articles that answer your buyers’ real questions, build search visibility and give your sales conversations something to point to.",
+                "description": "Answer buyer questions with articles that sales can share.",
                 "points": [
                   "Topic strategy",
                   "SEO-aware writing",
@@ -278,7 +278,7 @@
               {
                 "label": "Crystal 07",
                 "title": "OpenAI Ads",
-                "description": "Paid placement on OpenAI’s advertising platform, planned and managed with tight targeting and clear tracking, so spend is tied to leads, not guesses.",
+                "description": "Plan paid campaigns and track the enquiries they generate.",
                 "points": [
                   "Campaign setup",
                   "Targeting",
@@ -291,7 +291,7 @@
       },
       "contact": [
         "Let’s get your business seen.",
-        "Tell us about your audience and goals. We will plan the channels and content that build trust before the first conversation."
+        "Who are you trying to reach?"
       ],
       "scopes": [
         "Marketing Services",
@@ -311,13 +311,13 @@
         "Get noticed.",
         "Stay in touch."
       ],
-      "description": "We help small businesses attract the right customers and follow up with every enquiry. Every client gets both partners from day one: marketing that brings people in, and systems that keep the work moving.",
+      "description": "Bring the right customers in, then give every enquiry a timely follow-up.",
       "primary": "Explore both services",
       "primaryTarget": "services",
       "secondary": "Talk to us",
       "overview": "Crystal + Steed",
       "status": "Both partners",
-      "core": "Strategy and systems, together",
+      "core": "From first click to follow-up.",
       "specs": [
         [
           "Crystal",
@@ -332,7 +332,7 @@
           "Strategy without systems never ships. Systems without strategy do the wrong work."
         ]
       ],
-      "summary": "Strategy without systems is a good idea that never ships. Systems without strategy is efficient work on the wrong thing.",
+      "summary": "Marketing brings people in. Connected systems keep the conversation going.",
       "shortcuts": [
         [
           "Our work",
@@ -370,18 +370,18 @@
       ],
       "services": {
         "heading": [
-          "Two complementary disciplines",
-          "Marketing that brings people in. Systems that follow up.",
-          "Crystal gets your business seen and trusted. Steed makes sure every enquiry, follow-up and routine task is handled on time."
+          "Marketing + automation",
+          "Win the enquiry. Keep it moving.",
+          ""
         ],
         "groups": [
           {
-            "title": "Digital Marketing & Brand Authority (Crystal)",
+            "title": "Marketing",
             "items": [
               {
                 "label": "Crystal 01",
                 "title": "LinkedIn Personal Branding",
-                "description": "Turning founders and leaders into the face of the business. We shape the profile, the positioning and a steady content rhythm that builds trust before the first conversation.",
+                "description": "Shape a founder profile and posting plan around the people you want to reach.",
                 "points": [
                   "Profile positioning",
                   "Content calendar",
@@ -391,7 +391,7 @@
               {
                 "label": "Crystal 02",
                 "title": "LinkedIn Corporate Branding",
-                "description": "A company page that does more than exist. Clear messaging, consistent publishing and content that supports sales, hiring and credibility.",
+                "description": "Give your company page a clear voice and a regular publishing schedule.",
                 "points": [
                   "Company page strategy",
                   "Employee advocacy",
@@ -401,7 +401,7 @@
               {
                 "label": "Crystal 03",
                 "title": "Social Media Marketing",
-                "description": "Planned, on-brand content across the platforms that matter to your audience, built around what your buyers want to see instead of what’s easy to post.",
+                "description": "Plan and publish content on the channels your buyers use.",
                 "points": [
                   "Platform strategy",
                   "Content creation",
@@ -411,7 +411,7 @@
               {
                 "label": "Crystal 04",
                 "title": "Newsletters",
-                "description": "A direct line to your audience that you own. We plan, write and run newsletters that keep you in front of prospects, clients and partners.",
+                "description": "Stay in touch with customers through a regular newsletter.",
                 "points": [
                   "Editorial planning",
                   "Audience growth",
@@ -421,7 +421,7 @@
               {
                 "label": "Crystal 05",
                 "title": "Email Marketing",
-                "description": "Targeted campaigns and sequences that nurture leads, re-engage past clients and move people toward a decision, without spamming anyone.",
+                "description": "Send relevant campaigns and follow-ups instead of one-off blasts.",
                 "points": [
                   "Campaign design",
                   "Segmentation",
@@ -431,7 +431,7 @@
               {
                 "label": "Crystal 06",
                 "title": "Blogging",
-                "description": "Long-form articles that answer your buyers’ real questions, build search visibility and give your sales conversations something to point to.",
+                "description": "Answer buyer questions with articles that sales can share.",
                 "points": [
                   "Topic strategy",
                   "SEO-aware writing",
@@ -441,7 +441,7 @@
               {
                 "label": "Crystal 07",
                 "title": "OpenAI Ads",
-                "description": "Paid placement on OpenAI’s advertising platform, planned and managed with tight targeting and clear tracking, so spend is tied to leads, not guesses.",
+                "description": "Plan paid campaigns and track the enquiries they generate.",
                 "points": [
                   "Campaign setup",
                   "Targeting",
@@ -451,12 +451,12 @@
             ]
           },
           {
-            "title": "Business Automation & Technology (Steed)",
+            "title": "Automation",
             "items": [
               {
                 "label": "Steed 01",
                 "title": "Workflow Automation",
-                "description": "Connect different steps of a business process so tasks move forward automatically.",
+                "description": "Record an enquiry, notify your team and send a reply without re-entering the details.",
                 "points": [
                   "Enquiry recorded",
                   "Team notified",
@@ -466,7 +466,7 @@
               {
                 "label": "Steed 02",
                 "title": "CRM & Marketing Automation",
-                "description": "Automate customer data management, follow-ups and routine communication.",
+                "description": "Keep customer records, reminders and follow-ups in one place.",
                 "points": [
                   "Customer records",
                   "Timely follow-ups",
@@ -476,7 +476,7 @@
               {
                 "label": "Steed 03",
                 "title": "Robotic Process Automation (RPA)",
-                "description": "Use software bots to handle repetitive, rule-based digital tasks.",
+                "description": "Let a software bot handle repeatable clicks and data entry.",
                 "points": [
                   "Repetitive tasks",
                   "Rule-based steps",
@@ -486,7 +486,7 @@
               {
                 "label": "Steed 04",
                 "title": "Microscripts",
-                "description": "Create small, purpose-built scripts to simplify specific tasks and processes.",
+                "description": "A small script for a specific job, like tidying a spreadsheet.",
                 "points": [
                   "Small and focused",
                   "Quick to set up",
@@ -496,7 +496,7 @@
               {
                 "label": "Steed 05",
                 "title": "Custom Software Development",
-                "description": "Build software solutions around a business’s specific operational requirements.",
+                "description": "Build the tool your team needs for billing, stock, enquiries or projects.",
                 "points": [
                   "Quotation & billing",
                   "Inventory",
@@ -509,8 +509,8 @@
         ]
       },
       "contact": [
-        "Get noticed. Stay in touch.",
-        "Tell us where your enquiries come from and where they get stuck. We will connect marketing that attracts the right customers with systems that follow up every time."
+        "Let’s connect the two.",
+        "Where do enquiries come in, and where do they get stuck?"
       ],
       "scopes": [
         "Marketing + Automation",
@@ -661,22 +661,10 @@
       "keyword": "HYBRID"
     },
     {
-      "action": "automation-basics",
-      "title": "What is automation?",
-      "description": "Why growing businesses automate repetitive work",
-      "keyword": "BASICS"
-    },
-    {
       "action": "services",
       "title": "Our services",
       "description": "What CrystalSteed does for your business",
       "keyword": "SERVICES"
-    },
-    {
-      "action": "how-it-works",
-      "title": "How workflow automation works",
-      "description": "Trigger, action, next step and completion",
-      "keyword": "HOW IT WORKS"
     },
     {
       "action": "roi-arbitrage",
@@ -704,9 +692,9 @@
     },
     {
       "action": "who-we-help",
-      "title": "Who we help",
-      "description": "Industries and the problems we solve",
-      "keyword": "INDUSTRIES"
+      "title": "Is automation right for you?",
+      "description": "Four questions about the work that slows you down",
+      "keyword": "QUESTIONS"
     },
     {
       "action": "about",
