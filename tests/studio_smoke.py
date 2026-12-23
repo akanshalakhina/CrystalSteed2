@@ -25,10 +25,30 @@ def respond(route):
 def studio(page):
     page.goto(INDEX.as_uri(), wait_until="domcontentloaded")
     find = page.locator
+    expect(find('#labor input[type="range"]')).to_have_count(6)
+    expect(find('#labor input:not([type="range"])')).to_have_count(0)
     expect(find("#payback dd")).to_have_text(["5,100%", "1 week"])
-    expect(find("#savings dd").last).to_have_text("+$1,275")
-    find("#enterprise").click()
-    expect(find("#savings dd").last).to_have_text("+$57,880")
+    expect(find("#net-saving")).to_have_text("+$1,275")
+    expect(find("#annual-manual")).to_have_text("$1,300")
+    expect(find("#annual-after")).to_have_text("$25")
+
+    def move_slider(name, value):
+        find(f"#labor #{name}").evaluate("""(el, v) => {
+            el.value = v;
+            el.dispatchEvent(new Event('input', {bubbles: true}));
+        }""", str(value))
+
+    find("#build").press("Home")
+    expect(find("#payback dd")).to_have_text(["No outlay", "Immediate"])
+    move_slider("support", 5000)
+    expect(find("#net-saving")).to_have_text("-$58,700")
+    expect(find("#payback dd").last).to_have_text("Not recovered")
+    for name, value in {"operators": 3, "hours": 10, "rate": 45, "share": 90, "build": 500, "support": 400}.items():
+        move_slider(name, value)
+    expect(find("#annual-manual")).to_have_text("$70,200")
+    expect(find("#annual-after")).to_have_text("$12,320")
+    expect(find("#net-saving")).to_have_text("+$57,880")
+    expect(find("#payback dd")).to_have_text(["1,092%", "1 week"])
     find("#labor button[type=submit]").click()
     assert "$63,180" in find("#brief").input_value()
     find("#brief").fill("Visitor's project note")
@@ -68,18 +88,16 @@ def presentation(page):
         "Workflow Automation", "CRM & Marketing Automation", "Robotic Process Automation (RPA)",
         "Microscripts", "Custom Software Development"
     ])
-    expect(find("#how-it-works .steps li")).to_have_count(4)
-    expect(find("#approach .approach li")).to_have_count(5)
+    expect(find("#automation-basics, #how-it-works, #approach")).to_have_count(0)
+    expect(find("#primary")).to_have_attribute("href", "#services")
+    expect(find('.need summary')).to_have_count(4)
+    assert all(summary.endswith("?") for summary in find('.need summary').all_inner_texts())
     expect(find("#work h3")).to_have_text([
-        "QuoteDesk", "Inventory & Production", "Enquiry Management", "TeamFlow"
+        "Inventory & Production", "QuoteDesk", "Enquiry Management", "TeamFlow"
     ])
     expect(find("#testimonials figcaption strong")).to_have_text([
         "Bhagwati Travels", "Dhiraj Agarwalla, Nirmatahub", "Electrical Solution"
     ])
-    for image in find("#work img").all():
-        image.scroll_into_view_if_needed()
-        image.evaluate("el => el.decode()")
-        assert image.evaluate("el => el.naturalWidth > 0 && el.naturalHeight > 0")
     for mode, names in {
         "machine": ["n8n", "claude", "zapier", "make", "hubspot", "googlesheets"],
         "mind": ["linkedin", "instagram", "facebook", "youtube", "x", "whatsapp"],
@@ -99,6 +117,79 @@ def presentation(page):
     find('#pages a[href="#work"]').click()
     expect(find("html")).to_have_attribute("data-track", "mind")
     expect(find("#work")).to_be_visible()
+
+
+def showcases(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(INDEX.as_uri() + "#work", wait_until="domcontentloaded")
+    find = page.locator
+    # Choose by project name; open the full image. Large/actual size must pan
+    # inside the viewer, not widen the document. Escape restores the trigger.
+    projects = [
+        ("inventory-production", 1672, 941), ("quotedesk", 1200, 676),
+        ("enquiry-management", 1672, 941), ("teamflow", 1200, 675),
+    ]
+    for slug, width, height in projects:
+        tab = find(f"#case-tab-{slug}")
+        tab.click()
+        expect(tab).to_have_attribute("aria-selected", "true")
+        expect(find("#work [role=tabpanel]:visible")).to_have_count(1)
+        panel = find(f"#case-{slug}")
+        image = panel.locator('img')
+        image.evaluate("el => el.decode()")
+        assert image.evaluate("el => [el.naturalWidth, el.naturalHeight]") == [width, height]
+        panel.locator('.open-preview').click()
+        expect(find("#project-viewer")).to_be_visible()
+        expect(find("#viewer-title")).to_have_text(panel.locator('h3').inner_text())
+        find("#viewer-image").evaluate("el => el.decode()")
+        assert find("#viewer-canvas").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        find("#viewer-zoom").click()
+        expect(find("#viewer-zoom")).to_have_attribute("aria-pressed", "true")
+        assert find("#viewer-canvas").evaluate("el => el.scrollWidth > el.clientWidth")
+        assert find("#viewer-image").evaluate("el => el.clientWidth") == width
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        find("#viewer-zoom").click()
+        expect(find("#viewer-zoom")).to_have_text("Actual size")
+        page.keyboard.press("Escape")
+        expect(find("#project-viewer")).to_be_hidden()
+        expect(panel.locator('.open-preview')).to_be_focused()
+    find('#case-tab-teamflow').press('Home')
+    expect(find('#case-tab-inventory-production')).to_be_focused()
+    find('#case-tab-inventory-production').press('ArrowRight')
+    expect(find('#case-quotedesk')).to_be_visible()
+
+    # An excerpt can be expanded verbatim. The next/previous and keyboard
+    # controls wrap without automatically advancing while the visitor reads.
+    expect(find('#voice-0')).to_be_visible()
+    expect(find('#voice-0 blockquote')).to_contain_text('manual tracking')
+    find('#voice-0 summary').click()
+    expect(find('#voice-0 .quote-more p')).to_contain_text('Their understanding of our requirements')
+    find('[aria-label="Next testimonial"]').click()
+    expect(find('#voice-1')).to_be_visible()
+    find('#voice-tab-1').press('End')
+    expect(find('#voice-2')).to_be_visible()
+    find('[aria-label="Next testimonial"]').click()
+    expect(find('#voice-0')).to_be_visible()
+    find('[aria-label="Previous testimonial"]').click()
+    expect(find('#voice-2')).to_be_visible()
+
+    find('#brief').fill('Please keep my note.')
+    find('.need summary').nth(1).click()
+    find('.need-answer button').nth(1).click()
+    expect(find('#scope')).to_have_value('CRM & Marketing Automation')
+    assert find('#brief').input_value().startswith('Please keep my note.')
+    assert 'follow-ups' in find('#brief').input_value()
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+    page.goto('https://studio.test/terms', wait_until='domcontentloaded')
+    find('.clause-nav a[href="#terms-privacy"]').click()
+    expect(find('#terms')).to_be_visible()
+    expect(find('#terms-privacy')).to_be_focused()
+    for old_anchor in ['#how-it-works', '#automation-basics']:
+        page.goto('https://studio.test/' + old_anchor, wait_until='domcontentloaded')
+        expect(find('#services')).to_be_visible()
+        assert abs(find('#services').bounding_box()['y']) < 130
+    page.set_viewport_size({"width": 1440, "height": 900})
 
 
 def controls(page):
@@ -238,7 +329,7 @@ if __name__ == "__main__":
         errors = []
         page.on("pageerror", lambda error: errors.append(error))
         page.route("https://**/*", respond)
-        for check in (studio, presentation, controls, motion, navigation):
+        for check in (studio, presentation, showcases, controls, motion, navigation):
             check(page)
             assert not errors, errors
             print(f"{check.__name__}: passed")

@@ -13,10 +13,10 @@ function setupStudioMotion() {
   const entrances = new Set();
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const revealSelectors = [
-    '.section-heading', '.switcher', '.formula', '.explain', '.big-quote', '.flow li', '.steps li',
-    '.approach li', '.calculator > *', '.service-list details', '.group-title', '.thirds article',
-    '.work-card', '.quote', '.industries li', '.familiar', '.aside-row', '#contact .columns > *',
-    '.page-lead', '.highlights > div', '.profiles article', '.clause', '.related a', '.footer-grid > div'
+    '.section-heading', '.switcher', '.case-browser', '.voice-feature', '.need',
+    '.savings-lab', '.calculator > *', '.service-list details', '.group-title', '.thirds article',
+    '.aside-row', '#contact .columns > *', '.page-lead', '.profiles article', '.founder-header',
+    '.clause', '.related a', '.footer-grid > div'
   ].join(',');
   let choice = new URLSearchParams(location.search).get('motion');
   if (!['on', 'off'].includes(choice)) {
@@ -118,9 +118,9 @@ function setupStudioMotion() {
       const order = orders.get(element.parentElement) || 0;
       orders.set(element.parentElement, order + 1);
       if (element.dataset.reveal) continue;
-      element.dataset.reveal = element.matches('.calculator > :last-child, .code-panel') ? 'right'
+      element.dataset.reveal = element.matches('.calculator > :last-child') ? 'right'
         : element.matches('.calculator > :first-child, #contact .columns > :first-child') ? 'left'
-        : element.matches('.highlights > div, .related a') ? 'zoom' : 'up';
+        : element.matches('.voice-feature, .related a') ? 'zoom' : 'up';
       element.style.setProperty('--reveal-order', Math.min(order, 4));
       if (enabled()) revealObserver.observe(element);
     }
@@ -143,6 +143,10 @@ function setupStudioMotion() {
     invalidate();
   }, { rootMargin: '40px 0px' });
   [hero, marquee, ...all('.chapter')].forEach(element => sectionObserver.observe(element));
+  const readingObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.toggleAttribute('data-reading', entry.isIntersecting);
+  }, { rootMargin: '-5% 0px -12% 0px' });
+  all('.founders-section, .clause').forEach(element => readingObserver.observe(element));
 
   function sync() {
     const live = enabled();

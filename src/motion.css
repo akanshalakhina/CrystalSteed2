@@ -264,11 +264,11 @@
   transform-origin: 0 50%;
   background: linear-gradient(90deg, var(--ice), var(--light), var(--iris), var(--pink));
 }
-.work-card, .total, .profiles article, .related a, #intake, .thirds article, .core-card {
+.total, .profiles article, .related a, #intake, .thirds article, .core-card {
   transition: transform .45s var(--ease), border-color .25s, box-shadow .35s, background-color .25s;
 }
 @media (hover:hover) {
-  .thirds article:hover, .profiles article:hover, .related a:hover, .total:hover, .work-card:hover {
+  .thirds article:hover, .profiles article:hover, .related a:hover, .total:hover {
     transform: translateY(-6px);
     box-shadow: 0 22px 48px rgba(var(--halo-a), .12);
   }
@@ -317,6 +317,19 @@
 [data-motion="off"] [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important; }
 [data-motion="off"] .chapter::after { transform: none; }
 [data-motion="off"] .scroll-cue span::after { opacity: 0; }
+/* Only user-selected panels move. No autoplay interrupts reading or scrolling. */
+@keyframes case-enter { from { opacity: .65; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes voice-enter { from { opacity: .35; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@keyframes answer-enter { from { opacity: .35; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+[data-motion="on"] .case-panel:not([hidden]) { animation: case-enter .32s var(--ease); }
+[data-motion="on"] .voice-panel:not([hidden]) { animation: voice-enter .32s var(--ease); }
+[data-motion="on"] .need[open] .need-answer, [data-motion="on"] .quote-more[open] p { animation: answer-enter .24s var(--ease); }
+[data-motion="on"] .cost-track i { transition: transform .16s ease-out; }
+.js-motion[data-motion="on"] .partner-line path { stroke-dashoffset: 1; transition: stroke-dashoffset .85s var(--ease); }
+.js-motion[data-motion="on"] .founders-section[data-reading] .partner-line path { stroke-dashoffset: 0; }
+.js-motion[data-motion="on"] .clause > .eyebrow::before { transform-origin: 50% 0; transform: scaleY(.22); transition: transform .48s var(--ease), background .48s; }
+.js-motion[data-motion="on"] .clause[data-reading] > .eyebrow::before { transform: scaleY(1); background: var(--accent); }
+
 @media print {
   [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important; }
   .hero-depth, .capability-marquee, .scroll-cue, .scroll-progress { display: none; }

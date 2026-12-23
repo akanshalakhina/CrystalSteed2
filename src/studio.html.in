@@ -83,9 +83,9 @@
           <div class="hero-copy">
             <span class="tag" id="hero-label">Business automation &amp; technology solutions</span>
             <h1 id="hero-title"><strong>Automate the routine.</strong> <span>Focus on what matters.</span></h1>
-            <p id="hero-description">CrystalSteed helps businesses simplify repetitive processes through automation and connected systems. We find where time and effort are being lost, then build solutions that make everyday work simpler, faster and more efficient.</p>
+            <p id="hero-description">Connect enquiries, follow-ups and billing so your team spends less time moving data between tools.</p>
             <div class="actions">
-              <a class="btn" href="#how-it-works" id="primary">See how it works</a>
+              <a class="btn" href="#services" id="primary">Explore services</a>
               <a class="text-link" href="#contact" id="secondary">Talk to us</a>
             </div>
           </div>
@@ -96,7 +96,7 @@
               <div class="ghost-card" aria-hidden="true"></div>
               <article class="core-card">
                 <button type="button" id="open-core" aria-haspopup="dialog">
-                  <span id="core-title">Making technology work for your business</span>
+                  <span id="core-title">One routine, fewer handoffs.</span>
                   <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>
                 </button>
                 <p id="core-summary"></p>
@@ -183,52 +183,17 @@
           <header class="section-heading">
             <span class="tag">How we build your brand</span>
             <h2>The CrystalSteed Strategy Board</h2>
-            <p>A structured walkthrough of our positioning approach: how we help your business stand out, earn trust and turn attention into real conversations.</p>
+            <p>Choose a starting point for your brand.</p>
           </header>
           <div class="switcher" id="pillar-options" role="group" aria-label="Strategy pillars"></div>
           <article id="pillar" aria-live="polite"></article>
           <div class="aside-row">
-            <p><strong>Our standard:</strong> Strategy is never delivered as an abstract slide deck. Every recommendation becomes practical positioning, checked against the enquiries and sales it should bring in.</p>
+            <p>Want a second look at your positioning?</p>
             <a class="text-link" href="#contact">Request a positioning review ↗</a>
           </div>
         </div>
       </section>
 
-      <section id="automation-basics" class="chapter" data-tracks="machine hybrid">
-        <div class="wrap">
-          <header class="section-heading">
-            <span class="tag">The basics</span>
-            <h2>What is automation?</h2>
-            <p>Automation is the use of technology to handle repetitive business tasks with minimal manual effort.</p>
-          </header>
-          <p class="formula" role="img" aria-label="Repetitive business tasks plus technology equals minimal manual effort">
-            <span>Repetitive business tasks</span><b aria-hidden="true">+</b><span>Technology</span><b aria-hidden="true">=</b><span>Minimal manual effort</span>
-          </p>
-          <div class="columns basics">
-            <article class="explain">
-              <span class="eyebrow">It helps businesses</span>
-              <ul class="checklist">
-                <li>Reduce repetitive work.</li>
-                <li>Save time and effort.</li>
-                <li>Minimise human errors.</li>
-                <li>Keep everyday operations running smoothly.</li>
-              </ul>
-            </article>
-            <article class="explain">
-              <span class="eyebrow">Why does your business need it?</span>
-              <p>As a business grows, so does the amount of work behind it.</p>
-              <ul class="checklist pain">
-                <li>Enquiries need timely responses.</li>
-                <li>Customer information needs to be organised.</li>
-                <li>Follow-ups need to happen consistently.</li>
-                <li>Repetitive tasks take time away from important work.</li>
-              </ul>
-              <p>Without the right systems, small tasks can become big bottlenecks. Automation helps businesses manage these tasks more efficiently.</p>
-            </article>
-          </div>
-          <p class="big-quote">The idea is simple: <strong>let technology handle the routine, so people can focus on what matters.</strong></p>
-        </div>
-      </section>
 
       <section class="chapter" id="services">
         <div class="wrap">
@@ -237,100 +202,61 @@
         </div>
       </section>
 
-      <section id="how-it-works" class="chapter" data-tracks="machine hybrid">
-        <div class="wrap">
-          <header class="section-heading">
-            <span class="tag">How it works</span>
-            <h2>What is workflow automation?</h2>
-            <p>Workflow automation connects different steps of a process and allows them to happen automatically. Instead of manually managing every step, a system follows a predefined sequence.</p>
-          </header>
-          <ol class="flow" aria-label="Workflow stages">
-            <li style="--i: 0">Trigger</li><li style="--i: 1">Action</li><li style="--i: 2">Next step</li><li style="--i: 3">Completion</li>
-          </ol>
-          <div class="example">
-            <h3>For example</h3>
-            <ol class="steps">
-              <li style="--i: 0"><b aria-hidden="true">1</b><p>A customer submits an enquiry.</p></li>
-              <li style="--i: 1"><b>2</b><p>The system records the information.</p></li>
-              <li style="--i: 2"><b>3</b><p>The relevant team receives a notification.</p></li>
-              <li style="--i: 3"><b>4</b><p>The customer receives an acknowledgement.</p></li>
-            </ol>
-            <p class="big-quote"><strong>One connected process. Fewer manual steps.</strong></p>
-          </div>
-        </div>
-      </section>
 
-      <section id="approach" class="chapter" data-tracks="machine hybrid">
-        <div class="wrap">
-          <header class="section-heading">
-            <span class="tag">Why CrystalSteed?</span>
-            <h2>Automation that starts with the right problem.</h2>
-            <p>Every business has different challenges. The solution should fit the problem, not the other way around.</p>
-          </header>
-          <ol class="approach">
-            <li style="--i: 0"><b>01</b><h3>Understand the business process.</h3></li>
-            <li style="--i: 1"><b>02</b><h3>Identify where time and effort are being lost.</h3></li>
-            <li style="--i: 2"><b>03</b><h3>Find the right technological solution.</h3></li>
-            <li style="--i: 3"><b>04</b><h3>Automate the relevant tasks.</h3></li>
-            <li style="--i: 4"><b>05</b><h3>Simplify everyday operations.</h3></li>
-          </ol>
-          <div class="aside-row">
-            <p><strong>Our philosophy:</strong> Not everything needs automation. Automate what makes sense.</p>
-            <a class="text-link" href="#contact">Tell us what slows you down ↗</a>
-          </div>
-        </div>
-      </section>
 
       <section id="roi-arbitrage" class="chapter" data-tracks="machine hybrid">
         <div class="wrap">
           <header class="section-heading">
             <span class="tag">Savings calculator</span>
-            <h2>How much could automation save you?</h2>
-            <p>Estimate the time and money your team spends on repetitive work, and what you could save by automating it. No inflated numbers, just simple labour maths.</p>
+            <h2>What would you save?</h2>
+            <p>Drag the sliders to compare one year of manual work with automation. All amounts are in USD.</p>
           </header>
-          <form id="labor" class="calculator columns">
-            <div class="stack">
-              <div>
-                <span class="eyebrow">01 / Your current task</span>
-                <h3>What does this task cost today?</h3>
-                <div class="choices">
-                  <button type="button" id="low">Small task (1 person, 1 hr/week)</button>
-                  <button type="button" id="enterprise">Team task (3 people, 10 hrs/week)</button>
-                </div>
+          <form id="labor" class="savings-lab" aria-label="Automation savings estimator">
+            <fieldset class="range-deck">
+              <legend>Your estimate</legend>
+              <div class="range-field">
+                <label for="operators">People doing the task</label><output for="operators" aria-live="off">1 person</output>
+                <input id="operators" name="operators" type="range" min="1" max="30" step="1" value="1">
               </div>
-              <label>People doing this task <output for="operators"></output>
-                <input id="operators" name="operators" type="range" min="1" max="30" value="1">
-              </label>
-              <label>Hours per person, each week <output for="hours"></output>
-                <input id="hours" name="hours" type="range" min="1" max="40" value="1">
-              </label>
-              <label>Hourly cost per person <output for="rate"></output>
-                <input id="rate" name="rate" type="range" min="15" max="200" value="25">
-              </label>
-              <label>Share of the task automated <output for="share"></output>
+              <div class="range-field">
+                <label for="hours">Hours per person / week</label><output for="hours" aria-live="off">1 hour</output>
+                <input id="hours" name="hours" type="range" min="1" max="40" step="1" value="1">
+              </div>
+              <div class="range-field">
+                <label for="rate">Hourly cost per person</label><output for="rate" aria-live="off">$25</output>
+                <input id="rate" name="rate" type="range" min="15" max="200" step="1" value="25">
+              </div>
+              <div class="range-field">
+                <label for="share">Work automated</label><output for="share" aria-live="off">100%</output>
                 <input id="share" name="share" type="range" min="10" max="100" step="5" value="100">
-                <small id="portions"></small>
-              </label>
-              <dl class="measurements" id="costs"></dl>
-            </div>
-            <div class="total stack">
-              <div>
-                <span class="eyebrow">02 / Your savings</span>
-                <h3>What would automation cost?</h3>
               </div>
-              <div>
-                <div class="price-pair">
-                  <label>One-time setup ($)<input type="number" name="build" inputmode="decimal" min="0" max="1000000000" step="any" value="25" required></label>
-                  <label>Monthly support ($)<input type="number" name="support" inputmode="decimal" min="0" max="1000000000" step="any" value="0" required></label>
+              <div class="range-field">
+                <label for="build">One-time setup</label><output for="build" aria-live="off">$25</output>
+                <input id="build" name="build" type="range" min="0" max="25000" step="25" value="25">
+              </div>
+              <div class="range-field">
+                <label for="support">Monthly support</label><output for="support" aria-live="off">$0</output>
+                <input id="support" name="support" type="range" min="0" max="5000" step="25" value="0">
+              </div>
+            </fieldset>
+            <div class="estimate-result">
+              <div class="net-heading">
+                <span class="eyebrow">First-year net savings</span>
+                <strong id="net-saving" aria-live="off">+$1,275</strong>
+              </div>
+              <div class="comparison" aria-label="Annual cost comparison">
+                <div class="cost-row"><span>Today</span><b id="annual-manual">$1,300</b>
+                  <span class="cost-track" aria-hidden="true"><i id="manual-bar"></i></span>
                 </div>
-                <small>Include the setup cost and any ongoing support.</small>
+                <div class="cost-row"><span>With automation</span><b id="annual-after">$25</b>
+                  <span class="cost-track" aria-hidden="true"><i id="after-bar"></i></span>
+                </div>
               </div>
-              <dl class="measurements" id="savings"></dl>
-              <dl class="key-totals" id="payback" aria-live="polite"></dl>
-              <button type="submit" class="btn">Add this estimate to my enquiry <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+              <dl class="estimate-facts" id="payback"></dl>
+              <p class="note">Includes remaining labour, setup and 12 months of support.</p>
+              <button type="submit" class="btn">Use this estimate <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
             </div>
           </form>
-          <p class="note"><strong>How we calculate:</strong> 52 weeks a year, so a month is about 4.33 weeks. First-year net savings subtract the setup cost and a year of support.</p>
         </div>
       </section>
 
@@ -339,7 +265,7 @@
           <header class="section-heading">
             <span class="tag">Reach estimator</span>
             <h2>What could consistent marketing bring in?</h2>
-            <p>Estimate how a steady, well-positioned presence on LinkedIn and other channels could grow your conversations and sales pipeline.</p>
+            <p>Adjust your audience, posting frequency and deal size.</p>
           </header>
           <form id="authority" class="calculator columns">
             <div class="stack">
@@ -375,81 +301,134 @@
       </section>
 
 
-      <section id="work" class="chapter">
+      <section id="work" class="chapter" aria-labelledby="work-title">
         <div class="wrap">
           <header class="section-heading">
-            <span class="tag">Our work</span>
-            <h2>A few solutions we have built.</h2>
-            <p>From our automation practice: four tools built around the way our customers quote, manage stock, follow up and work together.</p>
+            <span class="tag">Selected work</span><h2 id="work-title">Inside our builds.</h2>
           </header>
-          <div class="work-grid">
-            <figure class="work-card">
-              <div class="work-shot"><img src="art/work/quotedesk.webp" width="1200" height="676" alt="QuoteDesk billing overview with quotations, invoices, payments received and pending amounts" loading="lazy" decoding="async"></div>
-              <figcaption><span class="eyebrow">Solution 01</span><h3>QuoteDesk</h3><p>Quotation and billing with UPI payment tracking.</p></figcaption>
-            </figure>
-            <figure class="work-card">
-              <div class="work-shot"><img src="art/work/inventory-production.webp" width="1200" height="675" alt="Inventory and production dashboard with stock levels, production runs and reorder alerts" loading="lazy" decoding="async"></div>
-              <figcaption><span class="eyebrow">Solution 02</span><h3>Inventory &amp; Production</h3><p>Stock, batches and reorder control for manufacturers.</p></figcaption>
-            </figure>
-            <figure class="work-card">
-              <div class="work-shot"><img src="art/work/enquiry-management.webp" width="1200" height="418" alt="Enquiry dashboard showing new, in-progress, follow-up and converted enquiries across businesses" loading="lazy" decoding="async"></div>
-              <figcaption><span class="eyebrow">Solution 03</span><h3>Enquiry Management</h3><p>One inbox for leads across multiple businesses.</p></figcaption>
-            </figure>
-            <figure class="work-card">
-              <div class="work-shot"><img src="art/work/teamflow.webp" width="1200" height="675" alt="TeamFlow dashboard with projects, task status, overdue work and time logged" loading="lazy" decoding="async"></div>
-              <figcaption><span class="eyebrow">Solution 04</span><h3>TeamFlow</h3><p>Projects, tasks and timesheets for teams.</p></figcaption>
-            </figure>
+          <div class="case-browser" data-switcher>
+            <div class="case-tabs" role="tablist" aria-label="Choose a project">
+              <button type="button" role="tab" id="case-tab-inventory-production" aria-selected="true" tabindex="0" aria-controls="case-inventory-production">
+                <span class="case-index">01</span><span><small>Manufacturing</small><strong>Inventory &amp; Production</strong></span>
+                <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+              <button type="button" role="tab" id="case-tab-quotedesk" aria-selected="false" tabindex="-1" aria-controls="case-quotedesk">
+                <span class="case-index">02</span><span><small>Billing</small><strong>QuoteDesk</strong></span>
+                <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+              <button type="button" role="tab" id="case-tab-enquiry-management" aria-selected="false" tabindex="-1" aria-controls="case-enquiry-management">
+                <span class="case-index">03</span><span><small>Sales operations</small><strong>Enquiry Management</strong></span>
+                <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+              <button type="button" role="tab" id="case-tab-teamflow" aria-selected="false" tabindex="-1" aria-controls="case-teamflow">
+                <span class="case-index">04</span><span><small>Team operations</small><strong>TeamFlow</strong></span>
+                <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+            </div>
+            <div class="case-stage">
+              <div id="case-inventory-production" class="case-panel" role="tabpanel" aria-labelledby="case-tab-inventory-production">
+                <div class="screen-bar"><i aria-hidden="true"></i><span>Dashboard preview</span><span>01 / 04</span></div>
+                <button class="screen-open" type="button" aria-haspopup="dialog" aria-label="Open full Inventory &amp; Production dashboard">
+                  <img src="art/work/inventory-production.webp" alt="Full inventory and production dashboard, including stock totals, low-stock alerts and recent production runs" width="1672" height="941" loading="lazy" decoding="async">
+                  <span class="expand-screen" aria-hidden="true"><svg class="icon"><use href="#diagonal"/></svg></span>
+                </button>
+                <div class="case-caption"><div><h3>Inventory &amp; Production</h3><p>See stock levels, batch runs and reorder alerts in one place.</p></div><button type="button" class="text-link open-preview" aria-haspopup="dialog">View full dashboard ↗</button></div>
+              </div>
+              <div id="case-quotedesk" class="case-panel" role="tabpanel" aria-labelledby="case-tab-quotedesk" hidden>
+                <div class="screen-bar"><i aria-hidden="true"></i><span>Dashboard preview</span><span>02 / 04</span></div>
+                <button class="screen-open" type="button" aria-haspopup="dialog" aria-label="Open full QuoteDesk dashboard">
+                  <img src="art/work/quotedesk.webp" alt="Full QuoteDesk billing overview, including quotations, invoices and payments" width="1200" height="676" loading="lazy" decoding="async">
+                  <span class="expand-screen" aria-hidden="true"><svg class="icon"><use href="#diagonal"/></svg></span>
+                </button>
+                <div class="case-caption"><div><h3>QuoteDesk</h3><p>Create quotations, send bills and track UPI payments.</p></div><button type="button" class="text-link open-preview" aria-haspopup="dialog">View full dashboard ↗</button></div>
+              </div>
+              <div id="case-enquiry-management" class="case-panel" role="tabpanel" aria-labelledby="case-tab-enquiry-management" hidden>
+                <div class="screen-bar"><i aria-hidden="true"></i><span>Dashboard preview</span><span>03 / 04</span></div>
+                <button class="screen-open" type="button" aria-haspopup="dialog" aria-label="Open full Enquiry Management dashboard">
+                  <img src="art/work/enquiry-management.webp" alt="Full sample enquiry dashboard with business filters, status totals and the complete enquiry table" width="1672" height="941" loading="lazy" decoding="async">
+                  <span class="expand-screen" aria-hidden="true"><svg class="icon"><use href="#diagonal"/></svg></span>
+                </button>
+                <div class="case-caption"><div><h3>Enquiry Management</h3><p>Follow every enquiry across businesses from a single inbox.</p></div><button type="button" class="text-link open-preview" aria-haspopup="dialog">View full dashboard ↗</button></div>
+              </div>
+              <div id="case-teamflow" class="case-panel" role="tabpanel" aria-labelledby="case-tab-teamflow" hidden>
+                <div class="screen-bar"><i aria-hidden="true"></i><span>Dashboard preview</span><span>04 / 04</span></div>
+                <button class="screen-open" type="button" aria-haspopup="dialog" aria-label="Open full TeamFlow dashboard">
+                  <img src="art/work/teamflow.webp" alt="Full TeamFlow workspace showing projects, task status, overdue work and time logged" width="1200" height="675" loading="lazy" decoding="async">
+                  <span class="expand-screen" aria-hidden="true"><svg class="icon"><use href="#diagonal"/></svg></span>
+                </button>
+                <div class="case-caption"><div><h3>TeamFlow</h3><p>Keep projects, tasks and timesheets together.</p></div><button type="button" class="text-link open-preview" aria-haspopup="dialog">View full dashboard ↗</button></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="testimonials" class="chapter">
+      <section id="testimonials" class="chapter" aria-labelledby="voices-title">
         <div class="wrap">
-          <header class="section-heading">
-            <span class="tag">What our clients say</span>
-            <h2>What business owners say about our work.</h2>
-          </header>
-          <div class="quotes">
-            <figure class="quote">
-              <blockquote><p>“Working with CrystalSteed has made managing our finances significantly easier. The finance tracking application they developed has helped us keep track of payments, outstanding balances, and financial transactions in a much more organised manner. The system has simplified our day-to-day financial management and reduced the need for manual tracking. Their understanding of our requirements and ability to turn them into a practical solution has been impressive.”</p></blockquote>
-              <figcaption><strong>Bhagwati Travels</strong><span>Finance tracking application</span></figcaption>
-            </figure>
-            <figure class="quote">
-              <blockquote><p>“We were looking for a better way to manage our inventory and keep our stock records organised. CrystalSteed developed a solution that has made inventory tracking simpler and more efficient. Having our stock information accessible in one place has improved visibility and made everyday inventory management easier. We appreciate their approach to understanding business requirements and delivering solutions accordingly.”</p></blockquote>
-              <figcaption><strong>Dhiraj Agarwalla, Nirmatahub</strong><span>Inventory management</span></figcaption>
-            </figure>
-            <figure class="quote">
-              <blockquote><p>“CrystalSteed helped us streamline our inventory and billing operations with a software solution tailored to our business needs. Managing stock and generating bills has become much more convenient, saving us time and reducing manual work. The system has brought better organisation to our daily operations, and the overall experience of working with the CrystalSteed team has been very good.”</p></blockquote>
-              <figcaption><strong>Electrical Solution</strong><span>Inventory and billing</span></figcaption>
-            </figure>
+          <header class="section-heading"><span class="tag">Client voices</span><h2 id="voices-title">In their words.</h2></header>
+          <div class="voice-feature" data-switcher>
+            <div class="voice-stage">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <div class="voice-panel" id="voice-0" role="tabpanel" aria-labelledby="voice-tab-0">
+                <figure><blockquote>“The system has simplified our day-to-day financial management and reduced the need for manual tracking.”</blockquote>
+                  <figcaption><strong>Bhagwati Travels</strong><span>Finance tracking application</span></figcaption>
+                </figure>
+                <details class="quote-more"><summary>Full testimonial</summary><p>“Working with CrystalSteed has made managing our finances significantly easier. The finance tracking application they developed has helped us keep track of payments, outstanding balances, and financial transactions in a much more organised manner. The system has simplified our day-to-day financial management and reduced the need for manual tracking. Their understanding of our requirements and ability to turn them into a practical solution has been impressive.”</p></details>
+              </div>
+              <div class="voice-panel" id="voice-1" role="tabpanel" aria-labelledby="voice-tab-1" hidden>
+                <figure><blockquote>“Having our stock information accessible in one place has improved visibility and made everyday inventory management easier.”</blockquote>
+                  <figcaption><strong>Dhiraj Agarwalla, Nirmatahub</strong><span>Inventory management</span></figcaption>
+                </figure>
+                <details class="quote-more"><summary>Full testimonial</summary><p>“We were looking for a better way to manage our inventory and keep our stock records organised. CrystalSteed developed a solution that has made inventory tracking simpler and more efficient. Having our stock information accessible in one place has improved visibility and made everyday inventory management easier. We appreciate their approach to understanding business requirements and delivering solutions accordingly.”</p></details>
+              </div>
+              <div class="voice-panel" id="voice-2" role="tabpanel" aria-labelledby="voice-tab-2" hidden>
+                <figure><blockquote>“Managing stock and generating bills has become much more convenient, saving us time and reducing manual work.”</blockquote>
+                  <figcaption><strong>Electrical Solution</strong><span>Inventory and billing</span></figcaption>
+                </figure>
+                <details class="quote-more"><summary>Full testimonial</summary><p>“CrystalSteed helped us streamline our inventory and billing operations with a software solution tailored to our business needs. Managing stock and generating bills has become much more convenient, saving us time and reducing manual work. The system has brought better organisation to our daily operations, and the overall experience of working with the CrystalSteed team has been very good.”</p></details>
+              </div>
+            </div>
+            <div class="voice-bottom">
+              <div class="voice-tabs" role="tablist" aria-label="Choose a client testimonial">
+              <button type="button" role="tab" id="voice-tab-0" aria-controls="voice-0" aria-selected="true" tabindex="0">
+                <span class="voice-initials" aria-hidden="true">BT</span><span>Bhagwati Travels</span>
+              </button>
+              <button type="button" role="tab" id="voice-tab-1" aria-controls="voice-1" aria-selected="false" tabindex="-1">
+                <span class="voice-initials" aria-hidden="true">NH</span><span>Nirmatahub</span>
+              </button>
+              <button type="button" role="tab" id="voice-tab-2" aria-controls="voice-2" aria-selected="false" tabindex="-1">
+                <span class="voice-initials" aria-hidden="true">ES</span><span>Electrical Solution</span>
+              </button>
+              </div>
+              <div class="voice-pager"><span class="visually-hidden" role="status" data-switch-status></span>
+                <button type="button" class="round-arrow" data-step="-1" aria-label="Previous testimonial">←</button>
+                <button type="button" class="round-arrow" data-step="1" aria-label="Next testimonial">→</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <section id="who-we-help" class="chapter" data-tracks="machine hybrid">
         <div class="wrap">
-          <header class="section-heading">
-            <span class="tag">Who we help</span>
-            <h2>Businesses that can benefit from automation.</h2>
-            <p>We work with business owners who want to reduce manual work, improve processes and make everyday operations more efficient.</p>
-          </header>
-          <ul class="industries">
-            <li>Retail and E-commerce</li>
-            <li>Healthcare and Clinics</li>
-            <li>Real Estate</li>
-            <li>Education and Training</li>
-            <li>Professional Services</li>
-            <li>Manufacturing and Distribution</li>
-          </ul>
-          <div class="familiar">
-            <h3>Sound familiar?</h3>
-            <ul>
-              <li>“We spend too much time on repetitive tasks.”</li>
-              <li>“We miss customer enquiries or follow-ups.”</li>
-              <li>“Our team manages everything manually.”</li>
-              <li>“We use multiple tools but they don’t work together.”</li>
-            </ul>
-            <a class="btn" href="#contact">Let’s automate the routine <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <header class="section-heading"><span class="tag">Is automation a fit?</span><h2>Does this slow your team down?</h2></header>
+          <div class="needs-list">
+            <details class="need" name="business-questions">
+              <summary><small>Q01</small><span>Do you retype the same information in different apps?</span></summary>
+              <div class="need-answer"><p>Connect the apps so a record entered once is available wherever your team needs it.</p><button type="button" class="text-link" data-need-scope="Workflow Automation">Ask us about this →</button></div>
+            </details>
+            <details class="need" name="business-questions">
+              <summary><small>Q02</small><span>Do customer follow-ups depend on someone remembering?</span></summary>
+              <div class="need-answer"><p>A shared pipeline can assign each enquiry to a person and schedule the next reminder.</p><button type="button" class="text-link" data-need-scope="CRM &amp; Marketing Automation">Ask us about this →</button></div>
+            </details>
+            <details class="need" name="business-questions">
+              <summary><small>Q03</small><span>Is it hard to tell what’s in stock or which bills are unpaid?</span></summary>
+              <div class="need-answer"><p>Bring stock, invoices or payments into one view that fits the way you work.</p><button type="button" class="text-link" data-need-scope="Custom Software Development">Ask us about this →</button></div>
+            </details>
+            <details class="need" name="business-questions">
+              <summary><small>Q04</small><span>Does a weekly report take hours to put together?</span></summary>
+              <div class="need-answer"><p>A small script can collect the figures and assemble the report for you.</p><button type="button" class="text-link" data-need-scope="Microscripts">Ask us about this →</button></div>
+            </details>
           </div>
         </div>
       </section>
@@ -487,214 +466,39 @@
     </div>
 
     <article id="about" data-page class="wrap document" hidden>
-      <div class="spread page-bar">
-        <a class="text-link" href="#hero">← Back to home</a>
-        <span class="eyebrow">About CrystalSteed</span>
-      </div>
+      <div class="spread page-bar"><a class="text-link" href="#hero">← Back to home</a><span class="eyebrow">About the practice</span></div>
       <header class="page-lead">
-        <span class="tag">Introducing CrystalSteed</span>
-        <h1>Making technology work for your business.</h1>
-        <p>CrystalSteed helps businesses simplify repetitive processes through automation and connected systems. We start by finding where time and effort are being lost; then we build a solution around the way the team works.</p>
-        <p>Alongside that work, our marketing practice helps founders tell their story and stay in touch with the people they want to reach.</p>
+        <span class="tag">CrystalSteed</span><h1>Two partners, one practice.</h1>
+        <p>We help growing businesses attract customers and keep up with the work that follows.</p>
       </header>
-      <dl class="highlights">
-        <div><dt>5</dt><dd>Core automation services</dd></div>
-        <div><dt>4</dt><dd>Solutions in our portfolio</dd></div>
-        <div><dt>3</dt><dd>Client stories</dd></div>
-        <div><dt>2</dt><dd>Headquarters: Asansol and Surat</dd></div>
-      </dl>
-      <section>
-        <header class="section-heading">
-          <span class="tag">About CrystalSteed</span>
-          <h2>Meet the co-founders.</h2>
-          <p>Growing businesses are flooded with disconnected tools, one-off campaigns and agencies that each own a small piece. Leads leak between systems. Marketing can't prove what it earns. Teams spend their week moving data from one tab to another.</p>
-          <p>CrystalSteed is a business growth practice founded by Ansh Rudra and Swetaa Dhuliya. Swetaa helps businesses communicate their value. Ansh builds systems that keep enquiries, follow-ups and operations moving.</p>
-          <p>Crystal is how we see: structure, transparency, nothing hidden.</p>
-          <p>Steed is how we run: built for distance, speed and reliability.</p>
-        </header>
+      <section aria-labelledby="founders-title" class="founders-section">
+        <header class="founder-header"><span class="tag">People</span><h2 id="founders-title">Meet the founders.</h2></header>
+        <svg class="partner-line" viewBox="0 0 840 64" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path pathLength="1" d="M4 10H166C243 10 231 54 310 54H530C609 54 597 10 674 10H836"/>
+          <circle cx="4" cy="10" r="3"/><circle cx="836" cy="10" r="3"/>
+        </svg>
         <div class="columns profiles">
-          <article>
-            <span class="avatar" aria-hidden="true">AR</span>
-            <span class="eyebrow">SYSTEMS</span>
-            <h3>Ansh Rudra</h3>
-            <h4>Co-Founder &amp; Principal Architect, Systems &amp; Automation</h4>
-            <small>Asansol, West Bengal, India (Company Headquarters)</small>
-            <p>“I've been coding for 5 years and building automations for about 3. I turn manual work like lead generation, daily data records, website analysis and spreadsheet upkeep into systems that run on their own.</p>
-            <p>BCA graduate in Cloud and Security, certified in ethical hacking (IIT Madras Pravartak) and agile marketing.</p>
-            <p>I won't build anything that breaks the law or a platform's terms. If it only works through a loophole, it won't last.”</p>
-            <ul class="tags"><li>Workflow Automation</li><li>CRM Architecture</li><li>System Integration</li></ul>
+          <article><span class="avatar" aria-hidden="true">AR</span><span class="eyebrow">Systems &amp; automation</span>
+            <h3>Ansh Rudra</h3><h4>Co-Founder &amp; Principal Architect</h4><small>Company headquarters · Asansol, West Bengal</small>
+            <p>Ansh turns repetitive work—updating records, handling enquiries and preparing reports—into connected systems.</p>
+            <a class="text-link" href="#services" data-mode="machine">Explore automation →</a>
           </article>
-          <article>
-            <span class="avatar" aria-hidden="true">SD</span>
-            <span class="eyebrow">STRATEGY</span>
-            <h3>Swetaa Dhuliya</h3>
-            <h4>Co-Founder &amp; Principal Strategist, Branding, Marketing &amp; Positioning</h4>
-            <small>Surat, Gujarat, India (Sales Headquarters)</small>
-            <p>“I help established B2B founders build authentic personal brands on LinkedIn, not through daily posting or viral tactics, but through deep psychological understanding and strategic clarity.</p>
-            <p>After 10+ years across operations consulting, HR, and digital marketing, I found my calling at the intersection of business psychology and personal expression.</p>
-            <p>My approach is simple but uncommon: I don't create your personal brand. I reveal it.”</p>
-            <ul class="tags"><li>Digital Marketing</li><li>Brand Positioning</li><li>Funnel Strategy</li></ul>
+          <article><span class="avatar" aria-hidden="true">SD</span><span class="eyebrow">Branding &amp; marketing</span>
+            <h3>Swetaa Dhuliya</h3><h4>Co-Founder &amp; Principal Strategist</h4><small>Sales headquarters · Surat, Gujarat</small>
+            <p>Swetaa helps B2B founders translate their experience into a clear position, a LinkedIn presence and useful content.</p>
+            <a class="text-link" href="#services" data-mode="mind">Explore marketing →</a>
           </article>
         </div>
-        <p class="note">Why two of us: Strategy without systems is a good idea that never ships. Systems without strategy is efficient work on the wrong thing. Every client gets both partners from day one.</p>
       </section>
-      <section>
-        <header class="section-heading">
-          <span class="tag">PRACTICE CAPABILITIES &amp; SERVICES</span>
-          <h2>What We Do: Two Complementary Disciplines</h2>
-          <p>Marketing that gets your business seen and trusted, and automation that keeps everyday work moving.</p>
-        </header>
-        <h3>Digital Marketing &amp; Brand Authority (Crystal)</h3>
-        <p>VISIBILITY &amp; DEMAND — Getting your business seen, trusted and remembered, on the channels where your buyers already pay attention.</p>
-        <div class="service-list">
-          <details>
-            <summary><span class="eyebrow">CRYSTAL 01</span><span>LinkedIn Personal Branding</span></summary>
-            <div class="answer">
-              <p>Turning founders and leaders into the face of the business. We shape the profile, the positioning and a steady content rhythm that builds trust before the first conversation.</p>
-              <ul class="tags"><li>Profile positioning</li><li>Content calendar</li><li>Founder-led visibility</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">CRYSTAL 02</span><span>LinkedIn Corporate Branding</span></summary>
-            <div class="answer">
-              <p>A company page that does more than exist. Clear messaging, consistent publishing and content that supports sales, hiring and credibility.</p>
-              <ul class="tags"><li>Company page strategy</li><li>Employee advocacy</li><li>Authority content</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">CRYSTAL 03</span><span>Social Media Marketing</span></summary>
-            <div class="answer">
-              <p>Planned, on-brand content across the platforms that matter to your audience, built around what your buyers want to see instead of what's easy to post.</p>
-              <ul class="tags"><li>Platform strategy</li><li>Content creation</li><li>Community engagement</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">CRYSTAL 04</span><span>Newsletters</span></summary>
-            <div class="answer">
-              <p>A direct line to your audience that you own. We plan, write and run newsletters that keep you in front of prospects, clients and partners.</p>
-              <ul class="tags"><li>Editorial planning</li><li>Audience growth</li><li>Consistent delivery</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">CRYSTAL 05</span><span>Email Marketing</span></summary>
-            <div class="answer">
-              <p>Targeted campaigns and sequences that nurture leads, re-engage past clients and move people toward a decision, without spamming anyone.</p>
-              <ul class="tags"><li>Campaign design</li><li>Segmentation</li><li>Nurture sequences</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">CRYSTAL 06</span><span>Blogging</span></summary>
-            <div class="answer">
-              <p>Long-form articles that answer your buyers' real questions, build search visibility and give your sales conversations something to point to.</p>
-              <ul class="tags"><li>Topic strategy</li><li>SEO-aware writing</li><li>Evergreen authority</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">CRYSTAL 07</span><span>OpenAI Ads</span></summary>
-            <div class="answer">
-              <p>Paid placement on OpenAI’s advertising platform, planned and managed with tight targeting and clear tracking, so spend is tied to leads, not guesses.</p>
-              <ul class="tags"><li>Campaign setup</li><li>Targeting</li><li>Performance reporting</li></ul>
-            </div>
-          </details>
-        </div>
-        <h3>Business Automation &amp; Technology Solutions (Steed)</h3>
-        <p>MAKING TECHNOLOGY WORK FOR YOUR BUSINESS — Simplifying repetitive processes through automation and connected systems.</p>
-        <div class="service-list">
-          <details>
-            <summary><span class="eyebrow">STEED 01</span><span>Workflow Automation</span></summary>
-            <div class="answer">
-              <p>Connect different steps of a business process so tasks move forward automatically.</p>
-              <ul class="tags"><li>Enquiry recorded</li><li>Team notified</li><li>Customer acknowledged</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">STEED 02</span><span>CRM &amp; Marketing Automation</span></summary>
-            <div class="answer">
-              <p>Automate customer data management, follow-ups and routine communication.</p>
-              <ul class="tags"><li>Customer records</li><li>Timely follow-ups</li><li>Routine messages</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">STEED 03</span><span>Robotic Process Automation (RPA)</span></summary>
-            <div class="answer">
-              <p>Use software bots to handle repetitive, rule-based digital tasks.</p>
-              <ul class="tags"><li>Repetitive tasks</li><li>Rule-based steps</li><li>Fewer manual errors</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">STEED 04</span><span>Microscripts</span></summary>
-            <div class="answer">
-              <p>Create small, purpose-built scripts to simplify specific tasks and processes.</p>
-              <ul class="tags"><li>Small and focused</li><li>Quick to set up</li><li>One task done well</li></ul>
-            </div>
-          </details>
-          <details>
-            <summary><span class="eyebrow">STEED 05</span><span>Custom Software Development</span></summary>
-            <div class="answer">
-              <p>Build software solutions around a business’s specific operational requirements.</p>
-              <ul class="tags"><li>Quotation &amp; billing</li><li>Inventory</li><li>Enquiries</li><li>Team projects</li></ul>
-            </div>
-          </details>
-        </div>
-      </section>
-      <section>
-        <header class="section-heading">
-          <span class="tag">HOW WE WORK</span>
-          <h2>Our Approach &amp; Standards</h2>
-          <p>Practical solutions, honest marketing and work that stays yours.</p>
-        </header>
-        <h3>Automation that starts with the right problem</h3>
-        <ol class="approach compact">
-          <li><b>01</b><h4>Understand the business process.</h4></li>
-          <li><b>02</b><h4>Identify where time and effort are being lost.</h4></li>
-          <li><b>03</b><h4>Find the right technological solution.</h4></li>
-          <li><b>04</b><h4>Automate the relevant tasks.</h4></li>
-          <li><b>05</b><h4>Simplify everyday operations.</h4></li>
-        </ol>
-        <p class="note"><strong>Our philosophy:</strong> Not everything needs automation. Automate what makes sense.</p>
-        <h3>What you can count on</h3>
+      <section aria-labelledby="promise-title" class="promise-section">
+        <header class="founder-header"><span class="tag">Our approach</span><h2 id="promise-title">Start with the problem.</h2></header>
         <div class="thirds">
-          <article>
-            <h4>You own what we build</h4>
-            <span class="eyebrow">No lock-in</span>
-            <p>We build in accounts you control. The software, workflows, records and results belong to your business.</p>
-          </article>
-          <article>
-            <h4>Honest marketing</h4>
-            <span class="eyebrow">Clarity over tricks</span>
-            <p>We reject deceptive growth-hacking tricks, artificial countdown timers and pressure tactics. Every message is built on real value.</p>
-          </article>
-          <article>
-            <h4>Measured by real results</h4>
-            <span class="eyebrow">Time saved, enquiries won</span>
-            <p>We measure our impact in hours and money saved and in qualified enquiries, not vanity metrics.</p>
-          </article>
-          <article>
-            <h4>Your strategy stays yours</h4>
-            <span class="eyebrow">Client confidentiality</span>
-            <p>We never share positioning strategies, customer insights or plans between competing clients.</p>
-          </article>
+          <article><h3>Automate what matters.</h3><p>Find the step that costs time before choosing a tool.</p></article>
+          <article><h3>Keep the work yours.</h3><p>Your software, accounts and customer records stay under your control.</p></article>
+          <article><h3>Measure what changes.</h3><p>Look at hours saved, enquiries handled and conversations with the right buyers.</p></article>
         </div>
       </section>
-      <div class="aside-row">
-        <div>
-          <h3>Ready to get noticed and automate the routine?</h3>
-          <p>Send us an enquiry to work directly with co-founders Ansh Rudra and Swetaa Dhuliya. We reply within 24 hours.</p>
-        </div>
-        <a href="#contact" class="btn">Start an enquiry</a>
-      </div>
-      <div class="related">
-        <a href="#work">
-          <span class="eyebrow">OUR WORK</span>
-          <h3>See a few solutions we have built ↗</h3>
-          <p>Quotation and billing, inventory and production, enquiry management and team projects.</p>
-        </a>
-        <a href="#terms">
-          <span class="eyebrow">TERMS</span>
-          <h3>Review our terms of engagement ↗</h3>
-          <p>Client ownership, confidentiality, privacy and how our engagements work.</p>
-        </a>
-      </div>
+      <div class="actions"><a href="#work" class="btn">View projects →</a><a href="#contact" class="text-link">Talk to us ↗</a></div>
     </article>
 
     <article id="terms" data-page class="wrap document" hidden>
@@ -703,9 +507,9 @@
         <button class="text-link" id="share-terms">Share ↗</button>
       </div>
       <header class="page-lead">
-        <span class="tag">TERMS OF ENGAGEMENT &amp; ARCHITECTURE GOVERNANCE</span>
-        <h1>Autonomous Systems Service Terms &amp; Engineering Governance</h1>
-        <p>Ambiguous software service agreements create operational vulnerability and unexpected intellectual property disputes. Without clear governance, companies face vendor lock-in, data security risks, and unpredictable automation downtime. These terms establish transparent engineering standards, unconditional client IP ownership, and verifiable SLA frameworks for all CrystalSteed autonomous partnerships.</p>
+        <span class="tag">Practice &amp; legal</span>
+        <h1>Terms of engagement.</h1>
+        <p>Our terms for ownership, service levels, payment and privacy.</p>
       </header>
       <p class="note">LEGAL SPECIFICATION — V2.4 · Effective: October 14, 2026 · Jurisdiction: West Bengal &amp; Gujarat, India • Global Enterprise</p>
       <div class="thirds">
@@ -713,42 +517,51 @@
         <article><h4>99.4% Data Accuracy</h4><p>Automatic checks keep errors out of your business records.</p></article>
         <article><h4>Zero Model Leakage</h4><p>Client data is quarantined; private records are never fed into public training datasets.</p></article>
       </div>
-      <section class="clause">
+      <nav class="clause-nav" aria-label="Terms contents">
+        <span class="eyebrow">Jump to</span>
+        <a href="#terms-scope">Scope</a>
+        <a href="#terms-ownership">Ownership</a>
+        <a href="#terms-reliability">Reliability</a>
+        <a href="#terms-security">Security</a>
+        <a href="#terms-fees">Fees</a>
+        <a href="#terms-privacy">Privacy</a>
+      </nav>
+      <section class="clause" id="terms-scope">
         <span class="eyebrow">SECTION 01 / MANDATE &amp; DELIVERABLES</span>
         <div>
           <h2>Architectural Scope &amp; Advisory Mandate</h2>
           <p>CrystalSteed operates as a specialized Systems Engineering and Behavioral Strategy practice co-founded by Ansh Rudra and Swetaa Dhuliya. All engagements encompass bespoke autonomous infrastructure, distributed extraction pipelines, deterministic multi-agent swarms, and executive brand positioning. Our mandate is rooted in deterministic engineering: we build resilient production systems that eliminate repetitive operational friction and replace fragile manual workflows with verifiable machine execution.</p>
         </div>
       </section>
-      <section class="clause">
+      <section class="clause" id="terms-ownership">
         <span class="eyebrow">SECTION 02 / INTELLECTUAL PROPERTY</span>
         <div>
           <h2>Data Sovereignty &amp; Absolute Client IP Ownership</h2>
           <p>Clients retain 100% unconditional ownership of all proprietary code, extraction scrapers, database schemas, model orchestration graphs, and datasets generated during the engagement. CrystalSteed asserts zero vendor lock-in. We do not license proprietary black-box wrappers: all infrastructure is deployed directly into client-controlled cloud environments (AWS, GCP, Supabase, Vercel). Crucially, client data is strictly quarantined: we enforce cryptographic isolation and never train public machine learning models on client confidential records.</p>
         </div>
       </section>
-      <section class="clause">
+      <section class="clause" id="terms-reliability">
         <span class="eyebrow">SECTION 03 / SERVICE LEVEL STANDARDS</span>
         <div>
           <h2>Deterministic Reliability &amp; Performance Benchmarks</h2>
           <p>Autonomous systems engineered by CrystalSteed target strict engineering benchmarks: 99.4%+ schema validation accuracy, sub-second webhook ingestion latency, and zero-loss state recovery through idempotent checkpointing. While external third-party APIs and target websites may alter structures dynamically, our systems incorporate automated backpressure throttles, residential proxy rotations, and dead-letter queues to isolate anomalies before they impact core financial or operational databases.</p>
         </div>
       </section>
-      <section class="clause">
+      <section class="clause" id="terms-security">
         <span class="eyebrow">SECTION 04 / CRYPTOGRAPHIC SECURITY</span>
         <div>
           <h2>Security Architecture &amp; Isolated Secret Vaults</h2>
           <p>All client credentials, API tokens, database connections, and session hashes must be stored exclusively within encrypted environment secret managers. Hardcoded secrets are strictly prohibited. In-transit traffic enforces TLS 1.3 encryption, and administrative panels are governed by dual-channel Two-Factor Authentication (2FA) with cryptographic OTP dispatch. Ephemeral sandbox environments operate in isolated subnets with least-privilege role boundaries.</p>
         </div>
       </section>
-      <section class="clause">
+      <section class="clause" id="terms-fees">
         <span class="eyebrow">SECTION 05 / COMMERCIAL TERMS</span>
         <div>
           <h2>Commercial Arbitrage, Retainers &amp; Engagements</h2>
           <p>Advisory and engineering retainers are billed on monthly or quarterly schedules as outlined in the customized enterprise brief. Pricing is calibrated against quantified labor-hour savings and economic arbitrage rather than subjective hourly billing. Retainers include continuous proactive maintenance, pipeline refactoring, and weekly technical syncs with Principal Architect Ansh Rudra. Either party may terminate ongoing monthly retainers with a thirty (30) day written notice period.</p>
         </div>
       </section>
-      <section class="clause">
+      <section class="clause" id="terms-privacy">
         <span class="eyebrow">SECTION 06 / ETHICAL CRAWLING &amp; PRIVACY</span>
         <div>
           <h2>Data Privacy, Ethics &amp; Compliance Posture</h2>
@@ -834,6 +647,13 @@
     </div>
     <h3 id="detail-title"></h3>
     <div id="description"></div>
+  </dialog>
+  <dialog id="project-viewer" class="dashboard-viewer" aria-labelledby="viewer-title">
+    <div class="viewer-top"><div><span class="eyebrow">Project preview</span><h2 id="viewer-title">Dashboard</h2></div>
+      <div class="viewer-actions"><button type="button" id="viewer-zoom" aria-pressed="false" aria-controls="viewer-canvas">Actual size</button>
+        <button type="button" data-close class="icon-btn" aria-label="Close dashboard preview" autofocus><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></div>
+    </div>
+    <div id="viewer-canvas" class="viewer-canvas" role="region" aria-label="Dashboard image" tabindex="0"><img id="viewer-image" alt=""></div>
   </dialog>
   <dialog id="palette" aria-label="CrystalSteed Command">
     <div class="inline-field">
