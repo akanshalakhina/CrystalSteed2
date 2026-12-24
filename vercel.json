@@ -1,19 +1,5 @@
 {
-  "redirects": [
-    {
-      "source": "/blog/:path*",
-      "destination": "/about",
-      "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/about",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/terms",
-      "destination": "/index.html"
-    }
-  ]
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
+  "cleanUrls": true
 }

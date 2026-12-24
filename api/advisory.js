@@ -26,7 +26,7 @@ module.exports = async function advisory(req, res) {
       lead.name.length < 2 || lead.name.length > 100 ||
       lead.projectBrief.length < 10 || lead.projectBrief.length > 2000 ||
       !lead.serviceScope || lead.serviceScope.length > 100 ||
-      !['machine', 'mind', 'hybrid'].includes(lead.activeMode)) {
+      !['machine', 'mind'].includes(lead.activeMode)) {
     return res.status(400).json({ success: false });
   }
 
