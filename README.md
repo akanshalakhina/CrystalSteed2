@@ -36,6 +36,8 @@ To look at the whole site locally, build it and run `npx serve dist`. `index.htm
 
 Every page has its own address and works on its own. When a visitor follows a link, the header stays in place and the next page is fetched and swapped in with the same movement as the DigiSalts site: the old page fades out while rising 8px, the new one fades in from 12px below, each over 360ms on `cubic-bezier(0.16, 1, 0.3, 1)`, and the line under the menu springs to the new item. `travel` in `src/studio.js` does this. Back and Forward return to the same place on the page. If a page cannot be fetched, or a new release is out, the link simply opens normally.
 
+Dropdowns (the FAQs, the service lists, the questions on the calculator page and the full testimonials) slide open and fold away on the same curve over 500ms; `fold` in `src/studio.js` does this for any `details` element with one element after its `summary`.
+
 Photographs are black and white when idle and turn to colour on hover (on touch screens, as they pass the middle of the screen). Give any image the class `bw-photo` for this. The photos in `art/photos/` are placeholders, free to use under CC0 and credited in `art/photos/CREDITS.md`. To swap one for a team photo, save a 960 x 640 WebP under the same name and update its `alt` in `src/studio.json`.
 
 ## Material still to come from the team

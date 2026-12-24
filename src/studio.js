@@ -265,6 +265,51 @@ if (hosted) {
   }, { passive: true });
 }
 
+// Dropdowns move like the pages: the answer slides out from under its question
+// while the list makes room, and folds away the same way. Without this script,
+// or when the visitor prefers less motion, they simply open and close.
+const foldMotion = { ...pageMotion, duration: 500 };
+const folded = { opacity: 0, transform: 'translateY(-8px)' };
+const unfolded = { opacity: 1, transform: 'none' };
+const folding = new WeakMap();
+function fold(item, open) {
+  if (document.documentElement.dataset.motion !== 'on') {
+    item.open = open;
+    return;
+  }
+  const answer = item.lastElementChild;
+  const size = getComputedStyle(item);
+  const { opacity, transform } = getComputedStyle(answer);
+  // A second click turns round from wherever the first one has got to.
+  const from = folding.has(item) ? { opacity, transform } : open ? folded : unfolded;
+  const start = size.height;
+  folding.get(item)?.forEach(part => part.cancel());
+  item.dataset.folding = open ? 'open' : 'shut';
+  item.open = open;
+  const end = size.height;
+  item.open = true; // The answer stays in sight until it has folded away.
+  const parts = [
+    item.animate({ height: [start, end] }, foldMotion),
+    answer.animate([from, open ? unfolded : folded], foldMotion)
+  ];
+  folding.set(item, parts);
+  parts[0].finished.then(() => {
+    folding.delete(item);
+    item.open = open;
+    delete item.dataset.folding;
+    parts.forEach(part => part.cancel());
+  }, () => { /* Another click took over. */ });
+}
+document.addEventListener('click', event => {
+  const item = event.target.closest('summary')?.parentElement;
+  if (!item) return;
+  event.preventDefault();
+  const open = !item.open || item.dataset.folding === 'shut';
+  const { list } = item.dataset;
+  if (open && list) all(`[data-list="${list}"][open]:not([data-folding="shut"])`).forEach(other => fold(other, false));
+  fold(item, open);
+});
+
 function setupShare() {
   $('#share-terms').addEventListener('click', async () => {
     const url = siteOrigin + '/terms';
@@ -740,6 +785,11 @@ function openPage({ y = 0, shownAlready = false } = {}) {
   if ($('#project-viewer')) setupViewer();
   if ($('#share-terms')) setupShare();
   setupSwitchers();
+  // A shared name makes the browser shut the other answer at once; fold() moves it instead.
+  all('details[name]').forEach(item => {
+    item.dataset.list = item.getAttribute('name');
+    item.removeAttribute('name');
+  });
   motion.mount({ shownAlready });
 
   const section = url.hash.slice(1);
