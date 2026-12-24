@@ -572,6 +572,70 @@ def page_changes(page):
     page.emulate_media(reduced_motion="reduce")
 
 
+def dropdowns(page):
+    """Answers slide open and fold away, on every page that has dropdowns."""
+    find = page.locator
+    page.emulate_media(reduced_motion="no-preference")
+    # Click, then hold the movement part-way: the result does not depend on this machine's speed.
+    press = """(item, time) => {
+        item.querySelector('summary').click();
+        const moving = item.getAnimations({subtree: true}).filter(part => part.effect.getKeyframes()[0].height || part.effect.target === item.lastElementChild);
+        moving.forEach(part => { part.pause(); part.currentTime = time; });
+        return moving.map(part => part.effect.getTiming()).map(({duration, easing}) => [duration, easing]);
+    }"""
+    look = """item => ({
+        open: item.open, moving: item.dataset.folding ?? null, height: parseFloat(getComputedStyle(item).height),
+        opacity: Number(getComputedStyle(item.lastElementChild).opacity),
+        upright: parseFloat(getComputedStyle(item.querySelector('summary'), '::after').backgroundSize.split(' ').at(-1)),
+    })"""
+    finish = "item => item.getAnimations({subtree: true}).forEach(part => part.finish())"
+    movement = [[500, "cubic-bezier(0.16, 1, 0.3, 1)"]] * 2
+
+    for address, selector in [
+        ("faqs", "#faq-automation .faq:first-of-type"), ("", ".service-list details:nth-of-type(2)"),
+        ("marketing", ".service-list details:last-of-type"), ("clients", "#voice-0 details"),
+    ]:
+        visit(page, address)
+        item = find(selector)
+        shut = item.evaluate(look)
+        assert item.evaluate(press, 60) == movement, address
+        part = item.evaluate(look)
+        assert part["moving"] == "open" and 0 < part["opacity"] < 1, (address, part)
+        item.evaluate(finish)
+        full = item.evaluate(look)
+        assert full["open"] and full["moving"] is None and full["opacity"] == 1 and full["upright"] == 0, (address, full)
+        assert shut["height"] < part["height"] < full["height"], (address, shut, part, full)
+        # The answer is still there while it folds away.
+        assert item.evaluate(press, 60) == movement, address
+        part = item.evaluate(look)
+        assert part["open"] and part["moving"] == "shut" and shut["height"] < part["height"] < full["height"], (address, part)
+        # A second click turns round from that point.
+        item.evaluate(press, 0)
+        turned = item.evaluate(look)
+        assert turned["moving"] == "open" and abs(turned["height"] - part["height"]) < .1, (address, part, turned)
+        assert abs(turned["opacity"] - part["opacity"]) < .01, (address, part, turned)
+        item.evaluate(press, 0)
+        item.evaluate(finish)
+        assert item.evaluate(look) == shut, address
+
+    # Only one of these questions stays open, and the other answer moves too.
+    visit(page, "calculator")
+    first, third = find(".need").nth(0), find(".need").nth(2)
+    first.locator("summary").press("Enter")
+    page.wait_for_function("document.querySelector('.need').open && !document.querySelector('[data-folding]')")
+    third.evaluate(press, 60)
+    assert [first.evaluate(look)["moving"], third.evaluate(look)["moving"]] == ["shut", "open"]
+    for item in (first, third):
+        item.evaluate(finish)
+    expect(find(".need[open]")).to_have_count(1)
+    expect(find(".need[open] summary")).to_contain_text("in stock")
+
+    page.emulate_media(reduced_motion="reduce")
+    assert first.evaluate(press, 0) == []
+    expect(find(".need[open]")).to_have_count(1)
+    expect(find(".need[open] summary")).to_contain_text("retype")
+
+
 def photographs(browser):
     """Black and white when idle, in colour when pointed at or, on touch screens, in view."""
     filters = "el => getComputedStyle(el).filter"
@@ -653,6 +717,9 @@ def without_script(browser):
     page.locator('#pages a[href="/services"]').click()
     page.locator('.service-card a[href="/services/microscripts"]').first.click()
     expect(page.locator("h1")).to_have_text("Microscripts")
+    visit(page, "faqs")
+    page.locator(".faq summary").first.click()
+    expect(page.locator(".faq p").first).to_be_visible()
     context.close()
 
 
@@ -669,7 +736,7 @@ if __name__ == "__main__":
         page.route("https://**/*", respond)
         checks = (
             homepages, calculator, strategy, work, clients, services, contact, practices, faqs,
-            hidden_pages, controls, motion, page_changes, navigation, from_disk,
+            hidden_pages, controls, motion, page_changes, dropdowns, navigation, from_disk,
         )
         for check in checks:
             check(page)

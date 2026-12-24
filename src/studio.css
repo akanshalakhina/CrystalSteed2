@@ -550,20 +550,23 @@ summary {
 }
 summary::-webkit-details-marker { display: none; }
 summary .eyebrow { padding-right: 16px; }
-summary:hover, details[open] summary, details[open] .eyebrow { color: var(--accent); }
+summary:hover, details[open]:not([data-folding="shut"]) :is(summary, .eyebrow) { color: var(--accent); }
+/* A plus that loses its upright while the answer opens. */
 summary::after {
-  content: '+';
+  --arm: 12px;
+  content: '';
   width: 36px;
   height: 36px;
-  display: grid;
-  place-items: center;
-  font-size: 25px;
-  font-weight: 400;
   margin-left: 12px;
   border: 1px solid var(--line);
   border-radius: 50%;
+  background: linear-gradient(currentColor, currentColor) center / var(--arm) 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px var(--arm) no-repeat;
+  transition: background-size .5s var(--glide);
 }
-details[open] summary::after { content: '−'; }
+details[open]:not([data-folding="shut"]) summary::after { background-size: var(--arm) 2px, 2px 0; }
+/* While fold() in studio.js moves an answer, it is cut off at the line below it. */
+[data-folding] { clip-path: inset(-8px -8px 0); }
 .answer { display: grid; grid-template-columns: 23% minmax(0, 765px); align-items: start; margin-bottom: 34px; }
 .answer .photo { width: calc(100% - 34px); aspect-ratio: 4 / 3; border-radius: 16px; }
 .answer p { margin-bottom: 14px; }
@@ -730,7 +733,7 @@ input[type="range"] { width: 100%; margin: 14px 0 0; display: block; height: 24p
 .voice-panel figcaption span { color: var(--body); font-size: 13px; }
 .quote-more { border: 0; }
 .quote-more summary { display: inline-flex; gap: 8px; align-items: center; padding: 12px 0 0; min-height: 36px; font-size: 13px; color: var(--accent); letter-spacing: 0; }
-.quote-more summary::after { width: auto; height: auto; margin: 0; border: 0; font-size: 17px; }
+.quote-more summary::after { --arm: 8px; width: 8px; height: 8px; margin: 0; border: 0; border-radius: 0; }
 .quote-more p { max-width: 74ch; margin-top: 16px; }
 .voice-bottom { border-top: 1px solid var(--line); display: flex; gap: 20px; align-items: center; justify-content: space-between; padding: 15px clamp(16px, 3vw, 38px); }
 .voice-tabs, .voice-pager { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -934,7 +937,7 @@ input[type="range"] { width: 100%; margin: 14px 0 0; display: block; height: 24p
 #faqs-page .clause-nav + .clause { border-top: 0; }
 .faq summary { grid-template-columns: minmax(0, 1fr) auto; padding: clamp(16px, 1.5vw, 24px) 0; font-size: clamp(18px, 1.55vw, 24px); letter-spacing: -.035em; }
 .faq:first-of-type summary { padding-top: 2px; }
-.faq summary::after { width: 30px; height: 30px; font-size: 20px; }
+.faq summary::after { --arm: 10px; width: 30px; height: 30px; }
 .faq p { max-width: 68ch; padding-bottom: 24px; }
 #intake .note a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
 .entry-list .service-card:nth-child(n) { grid-column: auto; flex-direction: column; }
