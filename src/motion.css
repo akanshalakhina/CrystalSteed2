@@ -264,11 +264,11 @@
   transform-origin: 0 50%;
   background: linear-gradient(90deg, var(--ice), var(--light), var(--iris), var(--pink));
 }
-.total, .profiles article, .related a, #intake, .thirds article, .core-card {
+.total, .profiles article, .related a, #intake, .thirds article, .core-card, .service-card, .doorway {
   transition: transform .45s var(--ease), border-color .25s, box-shadow .35s, background-color .25s;
 }
 @media (hover:hover) {
-  .thirds article:hover, .profiles article:hover, .related a:hover, .total:hover {
+  .thirds article:hover, .profiles article:hover, .related a:hover, .total:hover, .service-card:hover, .doorway:hover {
     transform: translateY(-6px);
     box-shadow: 0 22px 48px rgba(var(--halo-a), .12);
   }
@@ -324,7 +324,6 @@
 [data-motion="on"] .case-panel:not([hidden]) { animation: case-enter .32s var(--ease); }
 [data-motion="on"] .voice-panel:not([hidden]) { animation: voice-enter .32s var(--ease); }
 [data-motion="on"] .need[open] .need-answer, [data-motion="on"] .quote-more[open] p { animation: answer-enter .24s var(--ease); }
-[data-motion="on"] .time-meter i { transition: transform .16s ease-out; }
 .js-motion[data-motion="on"] .partner-line path { stroke-dashoffset: 1; transition: stroke-dashoffset .85s var(--ease); }
 .js-motion[data-motion="on"] .founders-section[data-reading] .partner-line path { stroke-dashoffset: 0; }
 .js-motion[data-motion="on"] .clause > .eyebrow::before { transform-origin: 50% 0; transform: scaleY(.22); transition: transform .48s var(--ease), background .48s; }

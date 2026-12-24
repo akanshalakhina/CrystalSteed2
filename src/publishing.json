@@ -2,11 +2,24 @@
   "origin": "https://crystalsteed2.vercel.app",
   "resources": [
     {
+      "slug": "perspectives",
+      "kind": "journal",
+      "label": "Perspectives",
+      "title": "Perspectives.",
+      "intro": "Points of view on automation, marketing and running a growing business.",
+      "empty": "The first piece will appear here.",
+      "nav": true,
+      "published": false,
+      "entries": []
+    },
+    {
       "slug": "blog",
       "kind": "journal",
       "label": "Blog",
-      "title": "From the studio",
-      "intro": "Notes from our work in marketing and automation.",
+      "title": "Blog.",
+      "intro": "Notes from our work in automation and marketing.",
+      "empty": "The first post will appear here.",
+      "nav": true,
       "published": false,
       "entries": []
     },
@@ -14,18 +27,18 @@
       "slug": "newsletter",
       "kind": "newsletter",
       "label": "Newsletter",
-      "title": "Studio letters",
-      "intro": "Subscribe to receive new issues by email.",
+      "title": "Newsletter.",
+      "intro": "Practical notes on automation and marketing, sent by email.",
       "published": false,
-      "subscribeUrl": null,
-      "entries": []
+      "subscribeUrl": null
     },
     {
       "slug": "case-studies",
       "kind": "cases",
       "label": "Case studies",
-      "title": "Client case studies",
-      "intro": "The problem, the work and the outcome behind each engagement.",
+      "title": "Case studies.",
+      "intro": "The problem, the work and the result behind each project.",
+      "empty": "The first case study will appear here.",
       "published": false,
       "entries": []
     }

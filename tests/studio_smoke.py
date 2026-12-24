@@ -1,6 +1,7 @@
-"""Optional end-to-end checks for the built page. All HTTP responses are local."""
+"""Optional end-to-end checks for the built site. All HTTP responses are local."""
 
 import argparse
+import mimetypes
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -8,135 +9,162 @@ from playwright.sync_api import expect, sync_playwright
 
 
 INDEX = Path(__file__).resolve().parents[1] / "index.html"
-
+DIST = INDEX.parent / "dist"
+SITE = "https://studio.test"
+PAGES = [
+    "", "marketing", "services", "services/robotic-process-automation", "services/linkedin-personal-branding",
+    "work", "calculator", "strategy", "clients", "about", "faqs", "contact", "privacy-policy", "terms",
+    "perspectives", "blog", "newsletter", "case-studies",
+]
+sent = []
+reply = {"success": False}
 
 
 def respond(route):
-    # Serve exactly the generated pages; disabled resources must produce real 404s.
+    # Serve exactly the generated files, the way the host's clean URLs do.
     url = urlsplit(route.request.url)
     if url.netloc != "studio.test":
         route.abort()
         return
     if url.path == "/api/advisory":
-        route.fulfill(json={"success": False})
+        sent.append(route.request.post_data_json)
+        route.fulfill(json=reply)
         return
-    pages = {"/": "index.html", "/marketing": "marketing.html", "/about": "about.html", "/terms": "terms.html"}
-    if url.path in pages:
-        route.fulfill(path=INDEX.parent / "dist" / pages[url.path], content_type="text/html")
-    else:
-        route.fulfill(status=404, body="Not found")
+    relative = url.path.strip("/") or "index"
+    for candidate in (DIST / relative, DIST / f"{relative}.html"):
+        if candidate.is_file():
+            content_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
+            route.fulfill(body=candidate.read_bytes(), content_type=content_type)
+            return
+    route.fulfill(status=404, body="Not found")
 
 
-def studio(page):
-    page.goto(INDEX.as_uri(), wait_until="domcontentloaded")
+def visit(page, address):
+    page.goto(f"{SITE}/{address}", wait_until="domcontentloaded")
+
+
+def at_top(locator, limit=140):
+    return abs(locator.bounding_box()["y"]) < limit
+
+
+def search(page, words):
+    page.keyboard.press("Control+k")
+    page.locator("#command").fill(words)
+
+
+def homepages(page):
     find = page.locator
+    expected = {
+        "": ("machine", "Automate the routine.", 5, ["n8n", "claude", "zapier", "make", "hubspot", "googlesheets"]),
+        "marketing": ("mind", "Get seen. Get trusted.", 7, ["linkedin", "instagram", "facebook", "youtube", "x", "whatsapp"]),
+    }
+    for address, (mode, headline, services, logos) in expected.items():
+        visit(page, address)
+        expect(find("html")).to_have_attribute("data-track", mode)
+        expect(find("#hero-title")).to_contain_text(headline)
+        expect(find("#home > section")).to_have_count(4)
+        expect(find("#work, #testimonials, #time-estimator, #contact, #marketing-questions, #workbench, #sandbox")).to_have_count(0)
+        expect(find(".service-list details")).to_have_count(services)
+        for description in find(".service-list .answer > p").all_text_contents():
+            assert 45 <= len(description.split()) <= 60, description
+        shown = find(".node-logo").evaluate_all("nodes => nodes.map(el => el.getAttribute('href'))")
+        assert shown == [f"#logo-{name}" for name in logos]
+        assert all(find(reference).count() == 1 for reference in shown)
+        assert find(".orbit").get_attribute("aria-label").startswith("Examples of ")
+        find("#open-core").click()
+        expect(find("#detail")).to_be_visible()
+        page.keyboard.press("Escape")
+        find(".metric").first.click()
+        expect(find("#detail-title")).to_contain_text(str(services))
+        page.keyboard.press("Escape")
+        find(".metric").first.press("ArrowRight")
+        expect(find("#detail")).to_be_hidden()
+    descriptions = {}
+    visit(page, "")
+    find(".service-list summary").last.click()
+    descriptions = find(".service-list .answer > p").all_text_contents()
+    assert all(word in descriptions[-1] for word in ["software", "websites", "mobile apps", "web applications"])
+    # Each doorway opens the page it names.
+    for index, target in enumerate(["work", "calculator", "clients"]):
+        visit(page, "")
+        find(".doorway").nth(index).click()
+        page.wait_for_url(f"{SITE}/{target}")
+
+    # Marketing never leads to the software builds.
+    visit(page, "marketing")
+    expect(find("#pages")).not_to_contain_text("Our Work", use_inner_text=True)
+    expect(find('a[href="/work"]:visible, a[href="/calculator"]:visible')).to_have_count(0)
+    for words in ("our work", "hybrid", "sandbox"):
+        search(page, words)
+        expect(find("#suggestions")).to_have_text("No matching commands.")
+        page.keyboard.press("Escape")
+
+
+def calculator(page):
+    find = page.locator
+    visit(page, "calculator")
     expect(find('#labor input[type="range"]')).to_have_count(2)
-    expect(find('#labor input:not([type="range"])')).to_have_count(0)
-    expect(find('#daily-hours')).to_have_text('10')
-    expect(find('#monthly-hours')).to_have_text('220')
-    expect(find('#monthly-days')).to_have_text('27.5')
-    expect(find('#day-share')).to_have_text('25%')
-    expect(find('#capacity-story')).to_contain_text('1.25 “ghost employees”')
-    find('#hours').press('Home')
-    expect(find('#monthly-hours')).to_have_text('0')
-    expect(find('#capacity-story')).to_have_text('No time is allocated to this task.')
-    find('#operators').press('End')
-    find('#hours').press('End')
-    expect(find('#daily-hours')).to_have_text('240')
-    expect(find('#monthly-hours')).to_have_text('5,280')
-    expect(find('#monthly-days')).to_have_text('660')
-    expect(find('#capacity-story')).to_contain_text('30 “ghost employees”')
-    # Quarter-hour increments still reflect a full eight-hour working day in the result.
-    find('#operators').press('Home')
-    find('#hours').press('Home')
-    find('#hours').press('ArrowRight')
-    expect(find('#monthly-hours')).to_have_text('5.5')
-    expect(find('#monthly-days')).to_have_text('0.6875')
-    find('#labor button[type=submit]').click()
-    assert '5.5 hours/month' in find('#brief').input_value()
-    find("#brief").fill("Visitor's project note")
-    find('.choose-track [data-mode="mind"]').click()
-    expect(find("#brief")).to_have_value("Visitor's project note")
-    expect(find("#time-estimator")).to_be_hidden()
+    # The team's example: 5 people x 2 hours = 10 hours a day, 220 a month.
+    expect(find("#ghost-employees")).to_have_text("1.25")
+    expect(find("#daily-hours")).to_have_text("10")
+    expect(find("#monthly-hours")).to_have_text("220")
+    expect(find("#monthly-days")).to_have_text("27.5")
+    expect(find("#time-story")).to_have_text(
+        "That’s 10 hours every single day and approximately 220 working hours a month: "
+        "over 27 working days of employee time. You’re paying for an entire month’s worth of working time."
+    )
+    find("#operators").press("End")
+    find("#hours").press("End")
+    expect(find('output[for="operators"]')).to_have_text("30 people")
+    expect(find('output[for="hours"]')).to_have_text("8 hours")
+    expect(find("#ghost-employees")).to_have_text("30")
+    expect(find("#monthly-hours")).to_have_text("5,280")
+    expect(find("#monthly-days")).to_have_text("660")
+    expect(find("#time-story")).to_contain_text("paying for 30 entire months’ worth of working time, every month.")
+    find("#operators").press("Home")
+    find("#hours").press("Home")
+    expect(find("#ghost-employees")).to_have_text("0.06")
+    expect(find("#time-story")).to_contain_text("over 1 working day of employee time. You’re paying for 6% of a month’s worth")
+    find("#hours").press("ArrowRight")
+    expect(find("#time-story")).to_contain_text("That’s 1 hour every single day and approximately 22 working hours a month: almost 3 working days")
+
+    # The estimate travels to the Contact page and joins the visitor's own note.
+    find("#labor button[type=submit]").click()
+    page.wait_for_url(f"{SITE}/contact")
+    expect(find("#attached")).to_be_visible()
+    assert "Ghost employees paid: 0.13" in find("#brief").input_value()
+    find("#brief").fill("Visitor's project note\n\n" + find("#brief").input_value())
+    visit(page, "calculator")
+    find("#labor button[type=submit]").click()
+    page.wait_for_url(f"{SITE}/contact")
+    note = find("#brief").input_value()
+    assert note.startswith("Visitor's project note") and "Ghost employees paid: 1.25" in note and "0.13" not in note
+    visit(page, "calculator")
+    find("#who-we-help summary").nth(1).click()
+    find("#who-we-help .need-answer button").nth(1).click()
+    page.wait_for_url(f"{SITE}/contact")
+    expect(find("#scope")).to_have_value("CRM & Marketing Automation")
+    note = find("#brief").input_value()
+    assert note.startswith("Visitor's project note") and "1.25" in note and "follow-ups" in note
+
+
+def strategy(page):
+    find = page.locator
+    visit(page, "strategy")
+    expect(find("html")).to_have_attribute("data-track", "mind")
     find("#pillar-options button").first.press("ArrowRight")
     expect(find("#pillar")).to_contain_text("Make the value easy to explain.")
     expect(find("#yield")).to_contain_text("$1,295,000")
     find("#authority .cadence label").last.click()
     find("#authority button").click()
+    page.wait_for_url(f"{SITE}/contact")
     assert "171,600" in find("#brief").input_value()
-    assert "Visitor's project note" in find("#brief").input_value()
-    find("#intake input[name=name]").fill("Test project")
-    find("#intake input[name=contact]").fill("invalid contact")
-    find("#intake button[type=submit]").click()
-    assert not find("#intake input[name=contact]").evaluate("el => el.checkValidity()")
-    find("#intake input[name=contact]").fill("visitor@example.com")
-    find("#intake button[type=submit]").click()
-    expect(find("#intake-feedback a")).to_be_visible()
-    page.keyboard.press("Control+k")
-    find("#command").fill("hybrid")
-    expect(find("#suggestions")).to_have_text("No matching commands.")
-    page.keyboard.press("Escape")
-    find('.choose-track [data-mode="machine"]').click()
-    expect(find("#time-estimator")).to_be_visible()
-    expect(find("#authority-model")).to_be_hidden()
-    expect(find("#service-groups .service-list")).to_have_count(1)
-    find("#open-core").click()
-    expect(find("#detail")).to_be_visible()
-    page.keyboard.press("Escape")
+    expect(find("#scope")).to_have_value("Marketing Services")
 
 
-def presentation(page):
-    page.goto("https://studio.test/", wait_until="domcontentloaded")
-    find = page.locator
-    expect(find("#hero-title")).to_contain_text("Automate the routine.")
-    expect(find("#service-groups summary span:last-child")).to_have_text([
-        "Workflow Automation", "CRM & Marketing Automation", "Robotic Process Automation (RPA)",
-        "Microscripts", "Custom Software Development"
-    ])
-    expect(find("#automation-basics, #how-it-works, #approach")).to_have_count(0)
-    expect(find("#primary")).to_have_attribute("href", "#services")
-    expect(find('#who-we-help .need summary')).to_have_count(4)
-    assert all(summary.endswith("?") for summary in find('#who-we-help .need summary').all_inner_texts())
-    expect(find("#work h3")).to_have_text([
-        "Inventory & Production", "QuoteDesk", "Enquiry Management", "TeamFlow"
-    ])
-    expect(find("#testimonials figcaption strong")).to_have_text([
-        "Bhagwati Travels", "Dhiraj Agarwalla, Nirmatahub", "Electrical Solution"
-    ])
-    for mode, names in {
-        "machine": ["n8n", "claude", "zapier", "make", "hubspot", "googlesheets"],
-        "mind": ["linkedin", "instagram", "facebook", "youtube", "x", "whatsapp"],
-    }.items():
-        find(f'.choose-track [data-mode="{mode}"]').click()
-        logo_ids = find(".node-logo").evaluate_all("nodes => nodes.map(el => el.getAttribute('href'))")
-        assert logo_ids == [f"#logo-{name}" for name in names]
-        assert all(find(ref).count() == 1 for ref in logo_ids)
-        for description in find('#service-groups .answer p').all_text_contents():
-            assert 45 <= len(description.split()) <= 60, (mode, description)
-        assert find(".orbit").get_attribute("aria-label").startswith("Examples of ")
-        expect(find("#workbench, #sandbox, #inspector, #download-worker")).to_have_count(0)
-    page.keyboard.press("Control+k")
-    find("#command").fill("sandbox")
-    expect(find("#suggestions")).to_have_text("No matching commands.")
-    page.keyboard.press("Escape")
-    find('.choose-track [data-mode="mind"]').click()
-    expect(find("html")).to_have_attribute("data-track", "mind")
-    expect(find("#work")).to_be_hidden()
-    expect(find("#testimonials")).to_be_hidden()
-    expect(find('a[href="#work"]:visible, a[href="#testimonials"]:visible')).to_have_count(0)
-    page.keyboard.press('Control+k')
-    find('#command').fill('our work')
-    expect(find('#suggestions')).to_have_text('No matching commands.')
-    page.keyboard.press('Escape')
-    find('.choose-track [data-mode="machine"]').click()
-    expect(find('#work')).to_be_visible()
-    descriptions = find('#service-groups .answer p').all_text_contents()
-    assert all(word in descriptions[-1] for word in ['software', 'websites', 'mobile apps', 'web applications'])
-
-
-def showcases(page):
+def work(page):
     page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(INDEX.as_uri() + "#work", wait_until="domcontentloaded")
+    visit(page, "work")
     find = page.locator
     # Choose by project name; open the full image. Large/actual size must pan
     # inside the viewer, not widen the document. Escape restores the trigger.
@@ -172,7 +200,16 @@ def showcases(page):
     expect(find('#case-tab-inventory-production')).to_be_focused()
     find('#case-tab-inventory-production').press('ArrowRight')
     expect(find('#case-quotedesk')).to_be_visible()
+    page.set_viewport_size({"width": 1440, "height": 900})
 
+
+def clients(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    visit(page, "clients")
+    find = page.locator
+    expect(find("figcaption strong")).to_have_text([
+        "Bhagwati Travels", "Dhiraj Agarwalla, Nirmatahub", "Electrical Solution"
+    ])
     # An excerpt can be expanded verbatim. The next/previous and keyboard
     # controls wrap without automatically advancing while the visitor reads.
     expect(find('#voice-0')).to_be_visible()
@@ -187,40 +224,174 @@ def showcases(page):
     expect(find('#voice-0')).to_be_visible()
     find('[aria-label="Previous testimonial"]').click()
     expect(find('#voice-2')).to_be_visible()
-
-    find('#brief').fill('Please keep my note.')
-    find('#who-we-help .need summary').nth(1).click()
-    find('#who-we-help .need-answer button').nth(1).click()
-    expect(find('#scope')).to_have_value('CRM & Marketing Automation')
-    assert find('#brief').input_value().startswith('Please keep my note.')
-    assert 'follow-ups' in find('#brief').input_value()
-    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-
-    page.goto('https://studio.test/terms', wait_until='domcontentloaded')
-    find('.clause-nav a[href="#terms-privacy"]').click()
-    expect(find('#terms')).to_be_visible()
-    expect(find('#terms-privacy')).to_be_focused()
-    for old_anchor in ['#how-it-works', '#automation-basics']:
-        page.goto('https://studio.test/' + old_anchor, wait_until='domcontentloaded')
-        expect(find('#services')).to_be_visible()
-        assert abs(find('#services').bounding_box()['y']) < 130
     page.set_viewport_size({"width": 1440, "height": 900})
+    visit(page, "marketing")
+    find('#pages a[href="/clients"]').click()
+    page.wait_for_url(f"{SITE}/clients")
+    expect(find("html")).to_have_attribute("data-track", "mind")
+    expect(find(".voice-feature")).to_be_visible()
+    expect(find('a[href="/work"]:visible')).to_have_count(0)
+
+
+def services(page):
+    find = page.locator
+    visit(page, "services")
+    expect(find("#automation .service-card")).to_have_count(5)
+    expect(find("#marketing .service-card")).to_have_count(7)
+    for description in find(".service-card > p").all_text_contents():
+        assert 45 <= len(description.split()) <= 60, description
+    for address in find(".service-card h3 a").evaluate_all("links => links.map(link => link.getAttribute('href'))"):
+        visit(page, address.lstrip("/"))
+        expect(find("#service-page h1")).to_be_visible()
+        expect(find(".included article")).to_have_count(4)
+        expect(find('#pages a[href="/services"]')).to_have_attribute("aria-current", "true")
+    expect(find("html")).to_have_attribute("data-track", "mind")
+
+    # From the homepage list to a service, then to a form that already knows it.
+    visit(page, "")
+    find(".service-list summary").nth(4).click()
+    find('.service-list a[href="/services/custom-software-development"]').click()
+    page.wait_for_url(f"{SITE}/services/custom-software-development")
+    expect(find(".included h3")).to_have_text(["Software", "Websites", "Mobile apps", "Web applications"])
+    find(".page-lead .btn").click()
+    page.wait_for_url(f"{SITE}/contact")
+    expect(find("#scope")).to_have_value("Custom Software Development")
+    visit(page, "marketing")
+    find("#primary").click()
+    page.wait_for_url(f"{SITE}/services")
+    assert at_top(find("#marketing"))
+
+
+def contact(page):
+    find = page.locator
+    # The form starts with the practice the visitor was reading.
+    for address, scope in [("marketing", "Marketing Services"), ("", "Automation Services")]:
+        page.evaluate("sessionStorage.clear()")
+        visit(page, address)
+        find(".advisory").click()
+        page.wait_for_url(f"{SITE}/contact")
+        expect(find("#scope")).to_have_value(scope)
+    expect(find("#scope optgroup")).to_have_count(2)
+    expect(find("#brief")).to_have_value("")
+    expect(find("#contact address")).to_have_text(["Asansol, West Bengal, India", "Surat, Gujarat, India"])
+    find("#intake input[name=name]").fill("Test project")
+    find("#intake input[name=contact]").fill("invalid contact")
+    find("#scope").select_option("Newsletters")
+    find("#brief").fill("We would like a monthly newsletter.")
+    find("#intake button[type=submit]").click()
+    assert not find("#intake input[name=contact]").evaluate("el => el.checkValidity()")
+    find("#intake input[name=contact]").fill("visitor@example.com")
+
+    # A half-written enquiry survives a look at another page.
+    visit(page, "privacy-policy")
+    visit(page, "contact")
+    expect(find("#intake input[name=name]")).to_have_value("Test project")
+    expect(find("#scope")).to_have_value("Newsletters")
+    find("#intake button[type=submit]").click()
+    expect(find("#intake-feedback a")).to_be_visible()
+    assert (sent[-1]["activeMode"], sent[-1]["serviceScope"]) == ("mind", "Newsletters")
+
+    # Once it is received, the stored draft goes.
+    reply["success"] = True
+    find("#intake button[type=submit]").click()
+    expect(find("#intake-feedback")).to_have_text("Enquiry received. Thank you for contacting CrystalSteed.")
+    reply["success"] = False
+    visit(page, "contact")
+    expect(find("#brief")).to_have_value("")
+
+
+def practices(page):
+    find = page.locator
+    # A shared page keeps the practice the visitor came from, and "Our approach"
+    # changes between Automation and Marketing on the spot.
+    visit(page, "marketing")
+    find('#pages a[href="/about"]').click()
+    page.wait_for_url(f"{SITE}/about")
+    expect(find("html")).to_have_attribute("data-track", "mind")
+    expect(find('.brand[data-home]').first).to_have_attribute("href", "/marketing")
+    expect(find(".approach:visible > h3")).to_have_text("Start with your voice and your buyers.")
+    find('[data-practice="machine"]').click()
+    expect(find(".approach:visible > h3")).to_have_text("Automation that starts with the right problem.")
+    expect(find(".approach:visible li")).to_have_count(5)
+    expect(find("html")).to_have_attribute("data-track", "machine")
+    sections = find("#about > section").evaluate_all("nodes => nodes.map(el => el.getAttribute('aria-labelledby'))")
+    assert sections == ["founders-title", "mascot-title", "promise-title"], "The mascots belong right under the founders"
+    expect(find("#mascots h3")).to_have_text(["Crystal", "Doctor Steed"])
+    for image in find("#mascots img").all():
+        image.scroll_into_view_if_needed()
+        image.evaluate("el => el.decode()")
+        assert image.evaluate("el => el.naturalHeight") > 0
+    find(".mascot-card.crystal a").click()
+    page.wait_for_url(f"{SITE}/marketing")
+    page.go_back()
+    page.wait_for_url(f"{SITE}/about")
+    find('.choose-track [data-mode="machine"]').click()
+    page.wait_for_url(f"{SITE}/")
+
+    # Links from the time when the homepage held every section.
+    for old, new in {
+        "#work": "work", "#testimonials": "clients", "#contact": "contact", "#about": "about",
+        "#roi-arbitrage": "calculator", "#automation-basics": "services", "marketing#strategy-board": "strategy",
+        "marketing#authority-model": "strategy", "?mode=mind": "marketing", "marketing?mode=machine": "",
+    }.items():
+        page.goto("about:blank")
+        visit(page, old)
+        page.wait_for_url(f"{SITE}/{new}")
+    visit(page, "")
+    page.evaluate("location.hash = 'work'")
+    page.wait_for_url(f"{SITE}/work")
+    visit(page, "strategy#authority-model")
+    assert at_top(find("#authority-model"))
+    assert page.url == f"{SITE}/strategy"
+
+
+def faqs(page):
+    find = page.locator
+    visit(page, "faqs")
+    expect(find(".faq")).to_have_count(13)
+    find('.clause-nav a[href="#faq-marketing"]').click()
+    expect(find("#faq-marketing")).to_be_focused()
+    assert at_top(find("#faq-marketing"))
+    find("#faq-automation summary", has_text="Who owns what you build?").click()
+    expect(find("#faq-automation details[open] p")).to_contain_text("You do.")
+    visit(page, "terms")
+    find('.clause-nav a[href="#terms-privacy"]').click()
+    expect(find("#terms-privacy")).to_be_focused()
+    assert page.url == f"{SITE}/terms"
+
+
+def hidden_pages(page):
+    find = page.locator
+    for address, heading in {
+        "perspectives": "Perspectives.", "blog": "Blog.", "newsletter": "Newsletter.", "case-studies": "Case studies.",
+    }.items():
+        visit(page, address)
+        expect(find("h1")).to_have_text(heading)
+        expect(find('meta[name="robots"]')).to_have_attribute("content", "noindex")
+        expect(find(f'a[href="/{address}"]')).to_have_count(0)
+        search(page, heading)
+        expect(find("#suggestions")).to_have_text("No matching commands.")
+        page.keyboard.press("Escape")
+    visit(page, "newsletter")
+    find("#subscriber").fill("reader@example.com")
+    find("#subscribe button").click()
+    expect(find("#subscribe-feedback a")).to_be_visible()
+    assert (sent[-1]["contact"], sent[-1]["serviceScope"]) == ("reader@example.com", "Newsletter")
 
 
 def controls(page):
-    # Existing visitors may still have the retired theme and sound settings.
-    page.goto("https://studio.test/", wait_until="domcontentloaded")
+    # Existing visitors may still have the retired theme, sound and motion settings.
+    find = page.locator
+    visit(page, "")
     page.evaluate("localStorage.setItem('cs.theme', 'pearl')")
     page.evaluate("localStorage.setItem('cs.sounds', 'true')")
-    page.goto("https://studio.test/?mode=machine&theme=pearl", wait_until="domcontentloaded")
-    find = page.locator
-    expect(find('#sound, #appearance, #themes, #motion-toggle, [data-palette], [data-mode="hybrid"]')).to_have_count(0)
-    assert "theme=" not in page.url
-    for mode, background in [("machine", "rgb(4, 8, 28)"), ("mind", "rgb(35, 16, 28)")]:
-        find(f'.choose-track [data-mode="{mode}"]').click()
+    page.evaluate("localStorage.setItem('cs.motion', 'off')")
+    for address, background in [("", "rgb(4, 8, 28)"), ("marketing", "rgb(35, 16, 28)")]:
+        visit(page, f"{address}?theme=pearl&utm_source=test")
+        assert page.url == f"{SITE}/{address}?utm_source=test"
+        expect(find('#sound, #appearance, #themes, #motion-toggle, [data-palette], [data-mode="hybrid"]')).to_have_count(0)
         assert find("#hero").evaluate("el => getComputedStyle(el).backgroundColor") == background
-    page.keyboard.press("Control+k")
-    find("#command").fill("sound")
+    search(page, "sound")
     expect(find("#suggestions")).to_have_text("No matching commands.")
     page.keyboard.press("Escape")
 
@@ -278,16 +449,15 @@ def check_orbit_scroll(page):
 
 
 def motion(page):
-    page.set_viewport_size({"width": 1440, "height": 900})
-    page.emulate_media(reduced_motion="no-preference")
-    page.goto("https://studio.test/", wait_until="domcontentloaded")
     find = page.locator
     root = find("html")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.emulate_media(reduced_motion="no-preference")
+    visit(page, "")
     expect(root).to_have_attribute("data-motion", "on")
     expect(find("#hero")).to_have_attribute("data-in-view", "")
     check_orbit_scroll(page)
 
-    expect(find('#motion-toggle')).to_have_count(0)
     page.emulate_media(reduced_motion="reduce")
     expect(root).to_have_attribute("data-motion", "off")
     mark = find(".orbit-node").first
@@ -296,83 +466,68 @@ def motion(page):
     stopped = mark.evaluate(matrix)
     page.wait_for_timeout(200)
     assert stopped == mark.evaluate(matrix), "Reduced motion should hold the badge in place"
-    page.reload(wait_until="domcontentloaded")
-    expect(root).to_have_attribute("data-motion", "off")
+
+    # Pages without the opening scene still reveal their content while scrolling.
+    page.emulate_media(reduced_motion="no-preference")
     page.set_viewport_size({"width": 390, "height": 844})
-    page.emulate_media(reduced_motion="no-preference")
-    expect(root).to_have_attribute("data-motion", "on")
-    find('.choose-track [data-mode="mind"]').click()
-    find('#shortcuts a[href="#strategy-board"]').click()
-    page.wait_for_function("document.querySelector('#strategy-board .section-heading').classList.contains('is-visible')")
-    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    for address, last in [("services", "#marketing .service-card:last-child"), ("", ".doorway:last-child"), ("faqs", ".aside-row")]:
+        visit(page, address)
+        find(last).last.scroll_into_view_if_needed()
+        page.wait_for_function("selector => document.querySelector(selector).classList.contains('is-visible')", arg=last)
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     page.emulate_media(reduced_motion="reduce")
-    page.reload(wait_until="domcontentloaded")
-    expect(root).to_have_attribute("data-motion", "off")
-    page.emulate_media(reduced_motion="no-preference")
-    expect(root).to_have_attribute("data-motion", "on")
-    page.emulate_media(reduced_motion="reduce")
-    expect(root).to_have_attribute("data-motion", "off")
-
-
-def tracks_and_pages(page):
     page.set_viewport_size({"width": 1440, "height": 900})
-    find = page.locator
-    page.goto('https://studio.test/marketing', wait_until='domcontentloaded')
-    expect(find('html')).to_have_attribute('data-track', 'mind')
-    expect(find('#hero-title')).to_contain_text('Get seen. Get trusted.')
-    expect(find('#pages')).not_to_contain_text('Our Work', use_inner_text=True)
-    expect(find('link[rel="canonical"]')).to_have_attribute('href', 'https://crystalsteed2.vercel.app/marketing')
-    expect(find('#marketing-questions')).to_be_visible()
-    expect(find('#concierge')).to_be_visible()
-    find('#concierge').click()
-    expect(find('#conversation button[data-guide]')).to_have_count(2)
-    page.keyboard.press('Escape')
-    find('#pages a[href="#about"]').click()
-    expect(find('#promise-title')).to_have_text('Start with your voice and your buyers.')
-    expect(find('#practice-steps h3').first).to_have_text('Listen first')
-    expect(find('#mascots h3')).to_have_text(['Crystal', 'Doctor Steed'])
-    for img in find('#mascots img').all():
-        img.scroll_into_view_if_needed()
-        img.evaluate('el => el.decode()')
-        assert img.evaluate('el => el.naturalHeight') > 0
-    find('.choose-track [data-mode="machine"]').click()
-    expect(find('#about')).to_be_visible()
-    expect(find('#promise-title')).to_have_text('Start with the work, not the software.')
-    expect(find('#practice-steps h3').first).to_have_text('Trace one task')
-    find('.mascot-card.crystal a').click()
-    expect(find('#services')).to_be_visible()
-    expect(find('html')).to_have_attribute('data-track', 'mind')
-    page.goto('https://studio.test/marketing#work', wait_until='domcontentloaded')
-    expect(find('#work')).to_be_hidden()
-    assert abs(find('#services').bounding_box()['y']) < 140
-    page.goto('https://studio.test/', wait_until='domcontentloaded')
-    find('.choose-track [data-mode="mind"]').click()
-    assert page.url == 'https://studio.test/marketing'
-    expect(find('#contact .office-addresses')).to_contain_text('Surat, Gujarat, India')
-    expect(find('#contact .office-addresses')).to_contain_text('DigiSalts · Sales office')
-    expect(find('#contact .office-addresses')).to_contain_text('Kolkata, West Bengal, India')
-    page.go_back()
-    expect(find('html')).to_have_attribute('data-track', 'machine')
-    page.go_forward()
-    expect(find('html')).to_have_attribute('data-track', 'mind')
-    for slug in ['blog', 'newsletter', 'case-studies']:
-        expect(find(f'[data-page][id="{slug}"], a[href="#{slug}"]')).to_have_count(0)
 
 
 def navigation(page):
-    for width, height in [(1440, 900), (1366, 768), (820, 920), (390, 844), (320, 680)]:
+    find = page.locator
+    for width, height in [(1440, 900), (1366, 768), (1271, 720), (1171, 760), (820, 920), (390, 844), (320, 680)]:
         page.set_viewport_size({"width": width, "height": height})
-        for route in ["", "marketing", "about", "terms"]:
-            page.goto(f"https://studio.test/{route}", wait_until="domcontentloaded")
-            expected = route if route in ("about", "terms") else "home"
-            expect(page.locator(f"#{expected}")).to_be_visible()
+        for address in PAGES:
+            visit(page, address)
+            expect(find("h1")).to_be_visible()
             page.evaluate("document.fonts.ready")
-            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-            assert page.locator(".bar").evaluate("el => el.scrollWidth === el.clientWidth")
-    page.locator("#menu-toggle").click()
-    page.locator("#mobile-aira").click()
-    expect(page.locator("#aira")).to_be_visible()
-    page.keyboard.press("Escape")
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), (address, width)
+            assert find(".bar").evaluate("""bar => {
+                const edge = bar.getBoundingClientRect().right + 1;
+                return [...bar.querySelectorAll('a, button')].every(item => item.getBoundingClientRect().right <= edge);
+            }"""), (address, width)
+    # The smallest header has no room for "Let's talk", so the menu offers Contact.
+    find("#menu-toggle").click()
+    find('#pages a[href="/contact"]').click()
+    page.wait_for_url(f"{SITE}/contact")
+    find("#menu-toggle").click()
+    find("#mobile-aira").click()
+    expect(find("#aira")).to_be_visible()
+    find('#conversation [data-guide="mind"]').click()
+    find("#conversation a", has_text="Strategy board").click()
+    page.wait_for_url(f"{SITE}/strategy")
+    search(page, "privacy")
+    page.keyboard.press("Enter")
+    page.wait_for_url(f"{SITE}/privacy-policy")
+    page.set_viewport_size({"width": 1440, "height": 900})
+
+
+def from_disk(page):
+    # The homepage also opens as a single file; its links lead to the live site.
+    page.goto(INDEX.as_uri(), wait_until="domcontentloaded")
+    expect(page.locator("#hero-title")).to_be_visible()
+    addresses = page.locator("a[href]").evaluate_all("links => links.map(link => link.getAttribute('href'))")
+    assert all(address.startswith(("https://", "mailto:", "#")) for address in addresses), addresses
+
+
+def without_script(browser):
+    context = browser.new_context(java_script_enabled=False)
+    page = context.new_page()
+    page.route("https://**/*", respond)
+    for address in PAGES:
+        visit(page, address)
+        expect(page.locator("h1")).to_be_visible()
+    visit(page, "")
+    page.locator('#pages a[href="/services"]').click()
+    page.locator('.service-card a[href="/services/microscripts"]').first.click()
+    expect(page.locator("h1")).to_have_text("Microscripts")
+    context.close()
 
 
 if __name__ == "__main__":
@@ -386,8 +541,14 @@ if __name__ == "__main__":
         errors = []
         page.on("pageerror", lambda error: errors.append(error))
         page.route("https://**/*", respond)
-        for check in (studio, presentation, showcases, controls, motion, tracks_and_pages, navigation):
+        checks = (
+            homepages, calculator, strategy, work, clients, services, contact, practices, faqs,
+            hidden_pages, controls, motion, navigation, from_disk,
+        )
+        for check in checks:
             check(page)
             assert not errors, errors
-            print(f"{check.__name__}: passed")
+            print(f"{check.__name__}: passed", flush=True)
+        without_script(browser)
+        print("without_script: passed", flush=True)
         browser.close()

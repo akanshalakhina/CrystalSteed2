@@ -1,37 +1,75 @@
 # CrystalSteed
 
-[Automation](https://crystalsteed2.vercel.app/) · [Marketing](https://crystalsteed2.vercel.app/marketing) · [About](https://crystalsteed2.vercel.app/about) · [Terms](https://crystalsteed2.vercel.app/terms) · [Sitemap](https://crystalsteed2.vercel.app/sitemap.xml)
+[Automation](https://crystalsteed2.vercel.app/) · [Marketing](https://crystalsteed2.vercel.app/marketing) · [Services](https://crystalsteed2.vercel.app/services) · [Sitemap](https://crystalsteed2.vercel.app/sitemap.xml)
 
-CrystalSteed has two practices. Automation uses Blue Current and the software portfolio. Marketing uses the separate plum/coral identity, social platform marks, a strategy board, a reach estimator and a marketing FAQ. Software dashboards and automation testimonials are never presented as marketing work. The two tracks have separate shareable URLs and retain their context on the About page.
+The CrystalSteed website is a multi-page site with two practices. Automation uses the blue identity and the software portfolio. Marketing uses its own plum and coral identity and never leads to the software builds.
 
-![Time spent on a repeated task, and the CrystalSteed mascot guides](.github/studio-preview.webp)
+![The CrystalSteed homepage, the wasted hours calculator and a service page](.github/studio-preview.webp)
+
+## Pages
+
+| Address | Page |
+| --- | --- |
+| `/`, `/marketing` | A short homepage for each practice |
+| `/services`, `/services/<name>` | All services, and one page for each of the twelve |
+| `/work` | Inside our builds (Automation only) |
+| `/calculator` | Wasted hours calculator and the "does this slow your team down?" questions (Automation only) |
+| `/strategy` | Strategy board and reach estimator (Marketing only) |
+| `/clients` | Client stories |
+| `/about` | Founders, mascots and an approach for each practice |
+| `/faqs`, `/contact`, `/privacy-policy`, `/terms` | FAQs, enquiry form and policies |
+| `/perspectives`, `/blog`, `/newsletter`, `/case-studies` | Built but **hidden** until there is content |
+
+Independent products and web apps belong on subdomains, not here.
 
 ## Edit, build and publish
 
-1. Edit `src/studio.json` for the 45–60-word service descriptions, company details, founder bios, service-specific approaches, brand marks and command search. `src/studio.html.in` is the shared layout. The estimator and enquiry handoff are in `src/studio.js`; the styling and motion are in `src/studio.css`, `src/motion.css` and `src/motion.js`.
-2. Run `node build.mjs` with Node 20+. No installation or network connection is needed. Commit the rebuilt `index.html`, `sitemap.xml` and `robots.txt`. The root homepage remains a standalone offline preview. For local previews, `?mode=machine` and `?mode=mind` select a practice.
-3. Vercel runs the build and serves only `dist/` plus the enquiry function. The build prerenders `/`, `/marketing`, `/about` and `/terms` with their own title, canonical URL, metadata and initial content. The sitemap and robots file use the production origin configured in `src/publishing.json`. This is the main practice website; independent products and web apps belong on subdomains, not in its sitemap.
+1. Edit the content in `src/studio.json` (services, approach, calculator doorways, FAQs, founders, offices, client stories) and `src/publishing.json` (site address and hidden sections). Longer page text is in `src/studio.html.in`.
+2. Run `node build.mjs` with Node 20 or later. Nothing needs installing. It writes every page to `dist/`, and refreshes `sitemap.xml`, `robots.txt` and the single-file homepage `index.html` in this folder.
+3. Commit and push to `main`. Vercel runs the same build and publishes `dist/` plus the enquiry function in `api/`.
 
-The native browser orbit is independent of scroll speed. Motion follows the system's reduced-motion preference, including live changes to it. There is no motion switch, motion URL override, light theme, sound control or combined service track on the public website.
+To look at the whole site locally, build it and run `npx serve dist`. `index.html` opens on its own from disk; its links lead to the live site. When the site moves to its own domain, change `origin` in `src/publishing.json` and rebuild, so the sitemap and page addresses follow.
 
-## Team time estimate
+`src/publishing.mjs` decides which pages exist, `src/pages.mjs` writes the pages made from content, `src/studio.js` and `src/motion.js` run in the browser, and `src/studio.css` and `src/motion.css` style it. The logo orbit is a CSS animation that is independent of scrolling, and motion follows the visitor's system preference.
 
-Two native range controls collect the number of people and the time per person per day. The calculation uses an eight-hour workday and 22 working days per month. The starting example is five people spending two hours each: ten team hours each day, 220 hours or 27.5 workdays per month, and 1.25 full-time equivalents. “Ghost employees” means time already consumed, not job cuts or guaranteed savings. The result and assumptions can be added to an enquiry without erasing a visitor’s note.
+## Material still to come from the team
 
-## Content handoff and hidden pages
+- **Founders:** put approved photos in `art/`, set each founder's `photo` to the file path and replace `bio`. Initials hold the place until then.
+- **Approach:** replace the steps under `approach` for `machine` (Automation) or `mind` (Marketing). Any number of steps works. The Automation steps come from the team's presentation; the Marketing steps are a draft.
+- **Marketing testimonials:** add them to `testimonials.mind`. Until then Marketing shows the same stories as Automation. Entries with `"sample": true` are labelled as samples on the page.
+- **Marketing work samples:** add `title`, `description` and an optional HTTPS `url` to `marketingWork`. A Marketing work page and its menu link then appear.
+- **Offices:** `street` is empty because only the cities have been confirmed.
 
-- The existing founder information is used until the team supplies its new bios and approved images. Each founder has a nullable `photo` (a local `art/` path) and editable `bio`. The builder embeds supplied photos; absent photos do not create empty image frames. Crystal and Doctor Steed are displayed separately as mascots, using the original artwork.
-- Each practice has an editable `approach` in `src/studio.json`. Replace its steps when the final copy arrives. Office records distinguish CrystalSteed's Asansol company headquarters and Surat sales office from DigiSalts' Kolkata sales office. Street fields are intentionally empty until verified addresses are available.
-- `marketingShowcase` is empty until approved marketing work and customer quotes arrive. Add samples with `title`, `description`, optional HTTPS `url` and `published: true`; testimonials require `quote`, `attribution` and `published: true`. The build emits marketing sections, related links and commands **only for approved material**. The current automation client stories are labelled as samples.
-- The Blog, Newsletter and Case Studies page templates are prepared but **not published**. Their records in `src/publishing.json` reserve `/blog`, `/newsletter` and `/case-studies`. When disabled, no page, menu link or sitemap entry is built. Blog/case entries require a title, a list of paragraphs and `published: true`; the parent must also be published. Newsletter publication requires an approved HTTPS subscription provider URL. The site does not collect newsletter addresses or claim subscriptions before a provider is configured. Rebuild after changing a flag. Do not put confidential drafts in this public repository.
-- The DigiSalts reference informed the page inventory, not the CrystalSteed identity. Its green palette, client quotes, campaign claims and contact details were not copied. The source requirements/chat images are not shipped.
+## Showing a hidden section
+
+Perspectives, Blog, Newsletter and Case studies already open at their addresses, but nothing links to them, the sitemap leaves them out and search engines are told to skip them. To show one, set its `published` to `true` in `src/publishing.json` and rebuild.
+
+Perspectives, Blog and Case studies also need at least one entry with `"published": true`:
+
+```json
+{
+  "published": true,
+  "slug": "first-post",
+  "date": "2027-01-15",
+  "title": "Title of the post",
+  "summary": "One or two sentences for the list.",
+  "topics": ["Automation"],
+  "paragraphs": ["First paragraph.", "## A subheading", "Next paragraph."]
+}
+```
+
+Each entry gets its own page. Topics become filters once there is more than one. This repository is public, so keep confidential drafts out of it. The newsletter form sends sign-ups to the same receiver as enquiries; set `subscribeUrl` to link to a newsletter provider instead.
+
+## Wasted hours calculator
+
+Hours per day are people multiplied by hours each. Ghost employees are that total divided by an 8-hour day, and a month has 22 working days. The starting example is the team's own: 5 people losing 2 hours a day is 10 hours a day, 220 hours or 27.5 working days a month, and 1.25 ghost employees.
 
 ## Enquiries and checks
 
-Set the server-only `ADVISORY_WEBHOOK_URL` to a trusted HTTPS receiver to deliver enquiries. `POST /api/advisory` accepts `name`, `contact`, `serviceScope`, `projectBrief`, `activeMode` (machine or mind) and an empty `trapField`. Delivery is confirmed only when the receiver responds successfully with `{ "success": true }`. Otherwise, the site offers a prefilled email draft.
+Set the server-only `ADVISORY_WEBHOOK_URL` to a trusted HTTPS receiver to deliver enquiries. `POST /api/advisory` accepts `name`, `contact`, `serviceScope`, `projectBrief`, `activeMode` (`machine` or `mind`) and an empty `trapField`. An enquiry counts as sent only when the receiver answers `{ "success": true }`; otherwise the visitor is offered an email draft. An unfinished enquiry stays in the visitor's browser tab, so an estimate from another page can join it.
 
-After building, run `node --test tests/api.test.js tests/publishing.test.mjs`. Optional local browser checks use Python Playwright: `python tests/studio_smoke.py --channel msedge` (or omit `--channel` for installed Playwright Chromium). Tests use fixtures; they do not send real enquiries or subscribe anyone.
+After building, run `node --test tests/api.test.js tests/publishing.test.mjs`. With Python Playwright installed, `python tests/studio_smoke.py --channel msedge` checks every page in a browser. The tests never send a real enquiry.
 
 ## Assets
 
-Brand SVG paths are from Simple Icons; versions and notices are in `vendor/NOTICES.txt`. Portfolio images are the presentation's development/demo dashboards. The archived Bright Blue mascot demo and its build sources remain in Git, separate from the deployed site.
+Brand marks are from Simple Icons; versions and notices are in `vendor/NOTICES.txt`. Portfolio images are the team's development and demo dashboards. The archived mascot demo, `bright.html`, stays in Git but is not part of the site.

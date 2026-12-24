@@ -7,9 +7,10 @@
         "Focus on what matters."
       ],
       "description": "Connect enquiries, follow-ups and billing so your team spends less time moving data between tools.",
-      "primary": "Explore services",
-      "primaryTarget": "services",
-      "secondary": "Talk to us",
+      "primary": [
+        "Explore services",
+        "/services"
+      ],
       "overview": "Introducing CrystalSteed",
       "status": "Our focus",
       "core": "One routine, fewer handoffs.",
@@ -31,11 +32,11 @@
       "shortcuts": [
         [
           "Our work",
-          "work"
+          "/work"
         ],
         [
-          "Estimate time",
-          "time-estimator"
+          "Wasted hours",
+          "/calculator"
         ]
       ],
       "metrics": [
@@ -63,102 +64,6 @@
         "hubspot",
         "googlesheets"
       ],
-      "services": {
-        "heading": [
-          "Automation services",
-          "Less work between tools.",
-          ""
-        ],
-        "groups": [
-          {
-            "title": "",
-            "items": [
-              {
-                "label": "Service 01",
-                "title": "Workflow Automation",
-                "description": "An enquiry should not need three people to copy it from an inbox to a spreadsheet and then into a CRM. We map the handoffs, connect the tools your team already uses, and build in reminders and approval steps so the right person knows what to do next.",
-                "points": [
-                  "Enquiry recorded",
-                  "Team notified",
-                  "Customer acknowledged"
-                ]
-              },
-              {
-                "label": "Service 02",
-                "title": "CRM & Marketing Automation",
-                "description": "Customer conversations often get scattered across forms, email and sales notes. We bring those details into one CRM, assign each enquiry to an owner and set up reminders or messages based on what the customer does. Your team can see who needs a reply without hunting through separate lists.",
-                "points": [
-                  "Customer records",
-                  "Timely follow-ups",
-                  "Routine messages"
-                ]
-              },
-              {
-                "label": "Service 03",
-                "title": "Robotic Process Automation (RPA)",
-                "description": "Some repetitive jobs happen in older software that cannot connect directly to other tools. We build software bots to carry out agreed, rule-based actions such as entering records or transferring figures between screens. When a record is incomplete or an exception needs judgement, it goes back to a person for review.",
-                "points": [
-                  "Repetitive tasks",
-                  "Rule-based steps",
-                  "Fewer manual errors"
-                ]
-              },
-              {
-                "label": "Service 04",
-                "title": "Microscripts",
-                "description": "Not every bottleneck calls for a new application. A small script can clean up a weekly spreadsheet, rename a batch of files or turn an export into the format another tool expects. We focus on one job, check the result against your examples and show your team how to run it.",
-                "points": [
-                  "Small and focused",
-                  "Quick to set up",
-                  "One task done well"
-                ]
-              },
-              {
-                "label": "Service 05",
-                "title": "Custom Software Development",
-                "description": "We build custom software, websites, mobile apps and web applications around the people who will use them. That might mean a customer portal, a public website, an internal tool or a product you want to launch. We work with you on the requirements, interface, integrations and testing before handing it over.",
-                "points": [
-                  "Software",
-                  "Websites",
-                  "Mobile apps",
-                  "Web applications"
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "contact": [
-        "Let’s automate the routine.",
-        "What takes your team longer than it should?"
-      ],
-      "scopes": [
-        "Automation Services",
-        "Workflow Automation",
-        "CRM & Marketing Automation",
-        "Robotic Process Automation (RPA)",
-        "Microscripts",
-        "Custom Software Development"
-      ],
-      "prompt": "We spend too much time on repetitive tasks and would like to see what can be automated.",
-      "approach": {
-        "eyebrow": "Our approach · Automation",
-        "title": "Start with the work, not the software.",
-        "steps": [
-          [
-            "Trace one task",
-            "Follow a real example through your team. Find the repeat entries, waiting time and decisions that need a person."
-          ],
-          [
-            "Build the right connection",
-            "Choose a workflow, a small script or a custom application to address that specific problem."
-          ],
-          [
-            "Test with your team",
-            "Run typical and unusual cases together. Agree who handles exceptions and check how much manual work remains."
-          ]
-        ]
-      },
       "marquee": [
         "Workflow automation",
         "CRM & follow-ups",
@@ -166,6 +71,226 @@
         "Websites",
         "Mobile apps",
         "Web applications"
+      ],
+      "services": {
+        "heading": [
+          "Automation services",
+          "Less work between tools."
+        ],
+        "items": [
+          {
+            "slug": "workflow-automation",
+            "label": "Service 01",
+            "title": "Workflow Automation",
+            "description": "An enquiry should not need three people to copy it from an inbox to a spreadsheet and then into a CRM. We map the handoffs, connect the tools your team already uses, and build in reminders and approval steps so the right person knows what to do next.",
+            "points": [
+              "Enquiry recorded",
+              "Team notified",
+              "Customer acknowledged"
+            ],
+            "included": [
+              [
+                "A map of the current steps",
+                "We follow one enquiry from the first message to the finished job and note every handoff."
+              ],
+              [
+                "Connected tools",
+                "Your forms, email, spreadsheets and CRM pass details to each other, so nobody retypes them."
+              ],
+              [
+                "Alerts and approvals",
+                "The right person is told when something needs a reply, a check or a sign-off."
+              ],
+              [
+                "Customer acknowledgements",
+                "A reply goes out when an enquiry arrives, so customers know you have it."
+              ]
+            ]
+          },
+          {
+            "slug": "crm-marketing-automation",
+            "label": "Service 02",
+            "title": "CRM & Marketing Automation",
+            "description": "Customer conversations often get scattered across forms, email and sales notes. We bring those details into one CRM, assign each enquiry to an owner and set up reminders or messages based on what the customer does. Your team can see who needs a reply without hunting through separate lists.",
+            "points": [
+              "Customer records",
+              "Timely follow-ups",
+              "Routine messages"
+            ],
+            "included": [
+              [
+                "One customer record",
+                "Details from forms, email and sales notes sit together instead of in separate lists."
+              ],
+              [
+                "Clear ownership",
+                "Each enquiry is assigned to someone, and the whole team can see where it stands."
+              ],
+              [
+                "Follow-up reminders",
+                "The next call or message has a date, so follow-ups don’t rely on memory."
+              ],
+              [
+                "Routine messages",
+                "Acknowledgements, reminders and updates go out based on what the customer does."
+              ]
+            ]
+          },
+          {
+            "slug": "robotic-process-automation",
+            "label": "Service 03",
+            "title": "Robotic Process Automation (RPA)",
+            "description": "Some repetitive jobs happen in older software that cannot connect directly to other tools. We build software bots to carry out agreed, rule-based actions such as entering records or transferring figures between screens. When a record is incomplete or an exception needs judgement, it goes back to a person for review.",
+            "points": [
+              "Repetitive tasks",
+              "Rule-based steps",
+              "Fewer manual errors"
+            ],
+            "included": [
+              [
+                "A task review",
+                "We check that the job follows clear rules and is worth automating before we build anything."
+              ],
+              [
+                "The software bot",
+                "It opens the screens, enters the records and moves the figures the way your team does today."
+              ],
+              [
+                "Exceptions for a person",
+                "Incomplete or unusual records stop and go to someone for review instead of being guessed."
+              ],
+              [
+                "A record of each run",
+                "You can see what was processed and what was left for review."
+              ]
+            ]
+          },
+          {
+            "slug": "microscripts",
+            "label": "Service 04",
+            "title": "Microscripts",
+            "description": "Not every bottleneck calls for a new application. A small script can clean up a weekly spreadsheet, rename a batch of files or turn an export into the format another tool expects. We focus on one job, check the result against your examples and show your team how to run it.",
+            "points": [
+              "Small and focused",
+              "Quick to set up",
+              "One task done well"
+            ],
+            "included": [
+              [
+                "One job, agreed upfront",
+                "We agree what goes in, what should come out and what counts as correct."
+              ],
+              [
+                "A purpose-built script",
+                "It cleans the spreadsheet, renames the files or converts the export, and does nothing else."
+              ],
+              [
+                "A check on your own files",
+                "We run it on your examples and compare the result with what you expect."
+              ],
+              [
+                "Instructions for your team",
+                "A short guide shows how to run it and what to do if something looks wrong."
+              ]
+            ]
+          },
+          {
+            "slug": "custom-software-development",
+            "label": "Service 05",
+            "title": "Custom Software Development",
+            "description": "We build custom software, websites, mobile apps and web applications around the people who will use them. That might mean a customer portal, a public website, an internal tool or a product you want to launch. We work with you on the requirements, interface, integrations and testing before handing it over.",
+            "points": [
+              "Software",
+              "Websites",
+              "Mobile apps",
+              "Web applications"
+            ],
+            "included": [
+              [
+                "Software",
+                "Business software built around the way your team works, from internal tools to products you sell."
+              ],
+              [
+                "Websites",
+                "Public websites that explain what you do and make it easy to get in touch."
+              ],
+              [
+                "Mobile apps",
+                "Apps for your customers or your team, planned around what they need to do on a phone."
+              ],
+              [
+                "Web applications",
+                "Portals, dashboards and other tools that people sign in to from a browser."
+              ]
+            ]
+          }
+        ]
+      },
+      "doorways": [
+        {
+          "href": "/work",
+          "label": "Our work",
+          "title": "Inside our builds",
+          "text": "Quotation and billing, inventory and production, enquiry management and team projects.",
+          "visual": "image",
+          "image": "art/work/quotedesk.webp"
+        },
+        {
+          "href": "/calculator",
+          "label": "Calculator",
+          "title": "How many ghost employees are you paying?",
+          "text": "Drag two sliders to see how much working time one daily task uses up.",
+          "visual": "figure",
+          "figure": [
+            "1.25",
+            "ghost employees"
+          ]
+        },
+        {
+          "href": "/clients",
+          "label": "Clients",
+          "title": "In their words",
+          "text": "Read what clients say about working with us.",
+          "visual": "voices"
+        }
+      ],
+      "closing": [
+        "Let’s automate the routine.",
+        "What takes your team longer than it should?"
+      ],
+      "approach": {
+        "title": "Automation that starts with the right problem.",
+        "steps": [
+          [
+            "Understand the business process",
+            "We follow a real task from start to finish with the people who do it."
+          ],
+          [
+            "Identify where time and effort are being lost",
+            "Repeat entries, waiting and missed follow-ups are easier to see once the steps are written down."
+          ],
+          [
+            "Find the right technological solution",
+            "That could be a workflow, a software bot, a small script or custom software."
+          ],
+          [
+            "Automate the relevant tasks",
+            "We build it and test it on your examples. Decisions that need a person stay with a person."
+          ],
+          [
+            "Simplify everyday operations",
+            "Your team learns how it works, and we adjust it as the work changes."
+          ]
+        ],
+        "note": "Not everything needs automation. Automate what makes sense."
+      },
+      "scopes": [
+        "Automation Services",
+        "Workflow Automation",
+        "CRM & Marketing Automation",
+        "Robotic Process Automation (RPA)",
+        "Microscripts",
+        "Custom Software Development"
       ]
     },
     "mind": {
@@ -175,9 +300,10 @@
         "Get remembered."
       ],
       "description": "Turn what you know into LinkedIn posts, email and campaigns that bring the right buyers into the conversation.",
-      "primary": "Explore marketing",
-      "primaryTarget": "services",
-      "secondary": "Talk to us",
+      "primary": [
+        "Explore marketing",
+        "/services#marketing"
+      ],
       "overview": "Visibility & demand",
       "status": "Crystal",
       "core": "A brand buyers recognise.",
@@ -199,11 +325,11 @@
       "shortcuts": [
         [
           "Strategy board",
-          "strategy-board"
+          "/strategy"
         ],
         [
           "Reach estimator",
-          "authority-model"
+          "/strategy#authority-model"
         ]
       ],
       "metrics": [
@@ -231,107 +357,262 @@
         "x",
         "whatsapp"
       ],
+      "marquee": [
+        "LinkedIn branding",
+        "Social media",
+        "Newsletters",
+        "Email marketing",
+        "Blogging",
+        "Paid campaigns"
+      ],
       "services": {
         "heading": [
           "Marketing services",
-          "Get in front of the right people.",
-          ""
+          "Get in front of the right people."
         ],
-        "groups": [
+        "items": [
           {
-            "title": "",
-            "items": [
-              {
-                "label": "Crystal 01",
-                "title": "LinkedIn Personal Branding",
-                "description": "We work with founders and leaders to turn their experience into a LinkedIn presence that sounds like them. We start with the buyers you want to reach, refine your profile and shape posts from your own stories and opinions. You review the content before it goes out under your name.",
-                "points": [
-                  "Profile positioning",
-                  "Content calendar",
-                  "Founder-led visibility"
-                ]
-              },
-              {
-                "label": "Crystal 02",
-                "title": "LinkedIn Corporate Branding",
-                "description": "A company page should help a buyer understand what you do and why it matters. We refine the page, choose themes that support your sales and hiring goals, and plan regular posts around your people and work. Employee contributions give the company a voice beyond announcements and product updates.",
-                "points": [
-                  "Company page strategy",
-                  "Employee advocacy",
-                  "Authority content"
-                ]
-              },
-              {
-                "label": "Crystal 03",
-                "title": "Social Media Marketing",
-                "description": "We choose channels based on where your customers spend time, rather than posting the same thing everywhere. Then we plan the calendar, write the copy and design content that fits each platform. Replies, questions and enquiries help us decide what is useful enough to publish again.",
-                "points": [
-                  "Platform strategy",
-                  "Content creation",
-                  "Community engagement"
-                ]
-              },
-              {
-                "label": "Crystal 04",
-                "title": "Newsletters",
-                "description": "A newsletter gives people a reason to keep hearing from you after the first conversation. We help choose an editorial focus, turn your team’s knowledge into useful editions and set a sending schedule you can sustain. Reader replies and engagement guide what goes into the next issue.",
-                "points": [
-                  "Editorial planning",
-                  "Audience growth",
-                  "Consistent delivery"
-                ]
-              },
-              {
-                "label": "Crystal 05",
-                "title": "Email Marketing",
-                "description": "Different customers need different follow-ups. We organise your audience into relevant groups and plan campaigns for introductions, product updates or re-engagement. Each email has a clear purpose and next step. We review responses and enquiries with you, so the next campaign reflects what customers actually found useful.",
-                "points": [
-                  "Campaign design",
-                  "Segmentation",
-                  "Nurture sequences"
-                ]
-              },
-              {
-                "label": "Crystal 06",
-                "title": "Blogging",
-                "description": "We build an article plan around the questions buyers ask before they commit. Your team supplies the expertise; we shape it into clear, searchable articles with practical examples. The result is a library your sales team can share when a prospect needs more detail than a short social post can offer.",
-                "points": [
-                  "Topic strategy",
-                  "SEO-aware writing",
-                  "Evergreen authority"
-                ]
-              },
-              {
-                "label": "Crystal 07",
-                "title": "OpenAI Ads",
-                "description": "We help you decide whether OpenAI’s advertising platform is a fit for the audience you want to reach. If it is, we shape the message, plan targeting and set up measurement around the enquiry or action you want. Reporting connects spend to that goal rather than just counting impressions.",
-                "points": [
-                  "Campaign setup",
-                  "Targeting",
-                  "Performance reporting"
-                ]
-              }
+            "slug": "linkedin-personal-branding",
+            "label": "Crystal 01",
+            "title": "LinkedIn Personal Branding",
+            "description": "We work with founders and leaders to turn their experience into a LinkedIn presence that sounds like them. We start with the buyers you want to reach, refine your profile and shape posts from your own stories and opinions. You review the content before it goes out under your name.",
+            "points": [
+              "Profile positioning",
+              "Content calendar",
+              "Founder-led visibility"
+            ],
+            "included": [
+              [
+                "Profile positioning",
+                "Your headline, About section and featured work explain who you help and why it matters."
+              ],
+              [
+                "Your stories and opinions",
+                "We talk through your experience to find the parts worth sharing."
+              ],
+              [
+                "Content calendar",
+                "Topics and dates are planned ahead, so posting doesn’t depend on a free evening."
+              ],
+              [
+                "Your approval",
+                "Every post comes to you before it is published under your name."
+              ]
+            ]
+          },
+          {
+            "slug": "linkedin-corporate-branding",
+            "label": "Crystal 02",
+            "title": "LinkedIn Corporate Branding",
+            "description": "A company page should help a buyer understand what you do and why it matters. We refine the page, choose themes that support your sales and hiring goals, and plan regular posts around your people and work. Employee contributions give the company a voice beyond announcements and product updates.",
+            "points": [
+              "Company page strategy",
+              "Employee advocacy",
+              "Authority content"
+            ],
+            "included": [
+              [
+                "Company page strategy",
+                "The page says what you do, who it is for and what a visitor should do next."
+              ],
+              [
+                "Authority content",
+                "Posts explain your work and answer the questions buyers ask."
+              ],
+              [
+                "Employee advocacy",
+                "Your team gets simple ways to share and add to what the company posts."
+              ],
+              [
+                "A regular schedule",
+                "Themes are planned around your sales and hiring goals."
+              ]
+            ]
+          },
+          {
+            "slug": "social-media-marketing",
+            "label": "Crystal 03",
+            "title": "Social Media Marketing",
+            "description": "We choose channels based on where your customers spend time, rather than posting the same thing everywhere. Then we plan the calendar, write the copy and design content that fits each platform. Replies, questions and enquiries help us decide what is useful enough to publish again.",
+            "points": [
+              "Platform strategy",
+              "Content creation",
+              "Community engagement"
+            ],
+            "included": [
+              [
+                "Platform strategy",
+                "We pick the channels your customers use and leave out the ones they don’t."
+              ],
+              [
+                "Content calendar",
+                "You can see what is going out, where and when."
+              ],
+              [
+                "Content creation",
+                "Copy and design are made for each platform instead of repeated across all of them."
+              ],
+              [
+                "Community engagement",
+                "Comments and messages get a reply, and enquiries reach the right person."
+              ]
+            ]
+          },
+          {
+            "slug": "newsletters",
+            "label": "Crystal 04",
+            "title": "Newsletters",
+            "description": "A newsletter gives people a reason to keep hearing from you after the first conversation. We help choose an editorial focus, turn your team’s knowledge into useful editions and set a sending schedule you can sustain. Reader replies and engagement guide what goes into the next issue.",
+            "points": [
+              "Editorial planning",
+              "Audience growth",
+              "Consistent delivery"
+            ],
+            "included": [
+              [
+                "Editorial planning",
+                "A clear focus and a list of topics for the coming issues."
+              ],
+              [
+                "Writing and design",
+                "Your team’s knowledge becomes an issue people can read in a few minutes."
+              ],
+              [
+                "Audience growth",
+                "Sign-up points on your website and profiles bring in readers who asked to hear from you."
+              ],
+              [
+                "Consistent delivery",
+                "A sending schedule your team can keep up."
+              ]
+            ]
+          },
+          {
+            "slug": "email-marketing",
+            "label": "Crystal 05",
+            "title": "Email Marketing",
+            "description": "Different customers need different follow-ups. We organise your audience into relevant groups and plan campaigns for introductions, product updates or re-engagement. Each email has a clear purpose and next step. We review responses and enquiries with you, so the next campaign reflects what customers actually found useful.",
+            "points": [
+              "Campaign design",
+              "Segmentation",
+              "Nurture sequences"
+            ],
+            "included": [
+              [
+                "Segmentation",
+                "Contacts are grouped by what they need, so people get email that applies to them."
+              ],
+              [
+                "Campaign design",
+                "Each email has one purpose, clear copy and one next step."
+              ],
+              [
+                "Nurture sequences",
+                "A short series of emails stays in touch with new enquiries until they are ready to talk."
+              ],
+              [
+                "A review of results",
+                "We look at replies and enquiries with you before planning the next campaign."
+              ]
+            ]
+          },
+          {
+            "slug": "blogging",
+            "label": "Crystal 06",
+            "title": "Blogging",
+            "description": "We build an article plan around the questions buyers ask before they commit. Your team supplies the expertise; we shape it into clear, searchable articles with practical examples. The result is a library your sales team can share when a prospect needs more detail than a short social post can offer.",
+            "points": [
+              "Topic strategy",
+              "SEO-aware writing",
+              "Evergreen authority"
+            ],
+            "included": [
+              [
+                "Topic strategy",
+                "Topics come from the questions buyers ask your sales team."
+              ],
+              [
+                "Input from your experts",
+                "We interview your team, so the articles carry first-hand detail."
+              ],
+              [
+                "SEO-aware writing",
+                "Clear titles and structure help people find the article and read to the end."
+              ],
+              [
+                "Evergreen articles",
+                "Each piece stays useful after it is published, and sales can share it with prospects."
+              ]
+            ]
+          },
+          {
+            "slug": "openai-ads",
+            "label": "Crystal 07",
+            "title": "OpenAI Ads",
+            "description": "We help you decide whether OpenAI’s advertising platform is a fit for the audience you want to reach. If it is, we shape the message, plan targeting and set up measurement around the enquiry or action you want. Reporting connects spend to that goal rather than just counting impressions.",
+            "points": [
+              "Campaign setup",
+              "Targeting",
+              "Performance reporting"
+            ],
+            "included": [
+              [
+                "A fit check",
+                "We look at whether your audience and budget suit the platform before you spend."
+              ],
+              [
+                "Campaign setup",
+                "We write the message and set up the campaign around one goal."
+              ],
+              [
+                "Targeting",
+                "Ads are planned around the people and topics that match your buyers."
+              ],
+              [
+                "Performance reporting",
+                "Spend is reported against enquiries or actions, not impressions alone."
+              ]
             ]
           }
         ]
       },
-      "contact": [
+      "doorways": [
+        {
+          "href": "/strategy",
+          "label": "Strategy",
+          "title": "The CrystalSteed Strategy Board",
+          "text": "Choose a starting point for your brand.",
+          "visual": "steps",
+          "steps": [
+            "Positioning",
+            "Messaging",
+            "Content planning"
+          ]
+        },
+        {
+          "href": "/strategy#authority-model",
+          "label": "Reach estimator",
+          "title": "What could consistent marketing bring in?",
+          "text": "Adjust your audience, posting frequency and deal size.",
+          "visual": "figure",
+          "figure": [
+            "4×",
+            "posts a week"
+          ]
+        },
+        {
+          "href": "/clients",
+          "label": "Clients",
+          "title": "In their words",
+          "text": "Read what clients say about working with us.",
+          "visual": "voices"
+        }
+      ],
+      "closing": [
         "Let’s get your business seen.",
         "Who are you trying to reach?"
       ],
-      "scopes": [
-        "Marketing Services",
-        "LinkedIn Personal Branding",
-        "LinkedIn Corporate Branding",
-        "Social Media Marketing",
-        "Newsletters",
-        "Email Marketing",
-        "Blogging",
-        "OpenAI Ads"
-      ],
-      "prompt": "We would like more visibility and trust with the right buyers. Please suggest where to start.",
       "approach": {
-        "eyebrow": "Our approach · Marketing",
         "title": "Start with your voice and your buyers.",
         "steps": [
           [
@@ -346,15 +627,18 @@
             "Publish and learn",
             "Match each story to the right channel. Use replies and qualified conversations to plan what comes next."
           ]
-        ]
+        ],
+        "note": ""
       },
-      "marquee": [
-        "LinkedIn branding",
-        "Social media",
+      "scopes": [
+        "Marketing Services",
+        "LinkedIn Personal Branding",
+        "LinkedIn Corporate Branding",
+        "Social Media Marketing",
         "Newsletters",
-        "Email marketing",
+        "Email Marketing",
         "Blogging",
-        "Paid campaigns"
+        "OpenAI Ads"
       ]
     }
   },
@@ -481,100 +765,111 @@
   ],
   "commands": [
     {
-      "action": "machine",
-      "title": "Switch to Automation Services",
-      "description": "Workflow automation, CRM, RPA and custom software",
-      "keyword": "AUTOMATION"
+      "href": "/",
+      "title": "Automation Services",
+      "description": "Workflow automation, CRM, RPA, microscripts and custom development",
+      "keyword": "AUTOMATION HOME"
     },
     {
-      "action": "mind",
-      "title": "Switch to Marketing Services",
+      "href": "/marketing",
+      "title": "Marketing Services",
       "description": "LinkedIn branding, social media, newsletters and email",
-      "keyword": "MARKETING"
+      "keyword": "MARKETING HOME"
     },
     {
-      "action": "services",
-      "title": "Our services",
-      "description": "What CrystalSteed does for your business",
+      "href": "/services",
+      "title": "All services",
+      "description": "Everything we do, with a page for each service",
       "keyword": "SERVICES"
     },
     {
-      "action": "time-estimator",
-      "title": "Time spent on routine work",
-      "description": "Estimate team hours and equivalent workdays",
-      "keyword": "TIME ESTIMATOR",
-      "track": "machine"
-    },
-    {
-      "action": "authority-model",
-      "title": "Reach estimator",
-      "description": "Estimate what consistent marketing could bring in",
-      "keyword": "ESTIMATOR",
-      "track": "mind"
-    },
-    {
-      "action": "work",
+      "href": "/work",
       "title": "Our work",
       "description": "QuoteDesk, inventory, enquiry management and TeamFlow",
-      "keyword": "WORK",
+      "keyword": "WORK BUILDS DASHBOARDS",
       "track": "machine"
     },
     {
-      "action": "testimonials",
-      "title": "What our clients say",
-      "description": "Feedback from businesses we have worked with",
-      "keyword": "CLIENTS",
+      "href": "/calculator",
+      "title": "Wasted hours calculator",
+      "description": "See how many ghost employees a daily task costs you",
+      "keyword": "GHOST EMPLOYEES TIME CALCULATOR",
       "track": "machine"
     },
     {
-      "action": "who-we-help",
+      "href": "/calculator#who-we-help",
       "title": "Is automation right for you?",
       "description": "Four questions about the work that slows you down",
       "keyword": "QUESTIONS",
       "track": "machine"
     },
     {
-      "action": "about",
+      "href": "/strategy",
+      "title": "Strategy board",
+      "description": "Positioning, messaging and content planning",
+      "keyword": "STRATEGY",
+      "track": "mind"
+    },
+    {
+      "href": "/strategy#authority-model",
+      "title": "Reach estimator",
+      "description": "Estimate what consistent marketing could bring in",
+      "keyword": "ESTIMATOR",
+      "track": "mind"
+    },
+    {
+      "href": "/clients",
+      "title": "What our clients say",
+      "description": "Client stories",
+      "keyword": "CLIENTS TESTIMONIALS"
+    },
+    {
+      "href": "/about",
       "title": "About CrystalSteed",
       "description": "Meet Ansh Rudra and Swetaa Dhuliya",
-      "keyword": "ABOUT"
+      "keyword": "ABOUT FOUNDERS"
     },
     {
-      "action": "terms",
-      "title": "Terms of engagement",
-      "description": "Client ownership, privacy and engagement terms",
-      "keyword": "TERMS"
-    },
-    {
-      "action": "practice-approach",
-      "title": "Our approach",
-      "description": "How we work in the selected service",
-      "keyword": "APPROACH"
-    },
-    {
-      "action": "mascots",
-      "title": "Meet our mascots",
+      "href": "/about#mascots",
+      "title": "Our mascots",
       "description": "Crystal guides marketing; Doctor Steed guides automation",
       "keyword": "MASCOTS"
     },
     {
-      "action": "contact",
+      "href": "/about#practice-approach",
+      "title": "Our approach",
+      "description": "How we work, for automation and for marketing",
+      "keyword": "APPROACH"
+    },
+    {
+      "href": "/faqs",
+      "title": "FAQs",
+      "description": "Short answers about our services and how we work",
+      "keyword": "QUESTIONS HELP ANSWERS"
+    },
+    {
+      "href": "/contact",
       "title": "Contact us",
       "description": "Tell us about your business; we reply within 24 hours",
       "keyword": "CONTACT"
+    },
+    {
+      "href": "/privacy-policy",
+      "title": "Privacy policy",
+      "description": "What we do with the details you send us",
+      "keyword": "PRIVACY"
+    },
+    {
+      "href": "/terms",
+      "title": "Terms of engagement",
+      "description": "Client ownership, privacy and engagement terms",
+      "keyword": "TERMS"
     },
     {
       "action": "concierge",
       "title": "Open Aira concierge",
       "description": "A quick guide to our services",
       "keyword": "AIRA"
-    },
-    {
-      "action": "marketing-questions",
-      "title": "Marketing questions",
-      "description": "Channels, content and qualified enquiries",
-      "keyword": "FAQ",
-      "track": "mind"
     }
   ],
   "founders": [
@@ -597,34 +892,127 @@
       "photo": null
     }
   ],
-  "marketingShowcase": {
-    "samples": [],
-    "testimonials": []
-  },
   "offices": [
     {
-      "brand": "CrystalSteed",
       "label": "Company headquarters",
+      "street": "",
       "city": "Asansol",
       "region": "West Bengal",
-      "country": "India",
-      "street": ""
+      "country": "India"
     },
     {
-      "brand": "CrystalSteed",
       "label": "Sales office",
+      "street": "",
       "city": "Surat",
       "region": "Gujarat",
-      "country": "India",
-      "street": ""
+      "country": "India"
+    }
+  ],
+  "testimonials": {
+    "machine": [
+      {
+        "name": "Bhagwati Travels",
+        "short": "Bhagwati Travels",
+        "initials": "BT",
+        "project": "Finance tracking application",
+        "excerpt": "The system has simplified our day-to-day financial management and reduced the need for manual tracking.",
+        "quote": "Working with CrystalSteed has made managing our finances significantly easier. The finance tracking application they developed has helped us keep track of payments, outstanding balances, and financial transactions in a much more organised manner. The system has simplified our day-to-day financial management and reduced the need for manual tracking. Their understanding of our requirements and ability to turn them into a practical solution has been impressive.",
+        "sample": true
+      },
+      {
+        "name": "Dhiraj Agarwalla, Nirmatahub",
+        "short": "Nirmatahub",
+        "initials": "NH",
+        "project": "Inventory management",
+        "excerpt": "Having our stock information accessible in one place has improved visibility and made everyday inventory management easier.",
+        "quote": "We were looking for a better way to manage our inventory and keep our stock records organised. CrystalSteed developed a solution that has made inventory tracking simpler and more efficient. Having our stock information accessible in one place has improved visibility and made everyday inventory management easier. We appreciate their approach to understanding business requirements and delivering solutions accordingly.",
+        "sample": true
+      },
+      {
+        "name": "Electrical Solution",
+        "short": "Electrical Solution",
+        "initials": "ES",
+        "project": "Inventory and billing",
+        "excerpt": "Managing stock and generating bills has become much more convenient, saving us time and reducing manual work.",
+        "quote": "CrystalSteed helped us streamline our inventory and billing operations with a software solution tailored to our business needs. Managing stock and generating bills has become much more convenient, saving us time and reducing manual work. The system has brought better organisation to our daily operations, and the overall experience of working with the CrystalSteed team has been very good.",
+        "sample": true
+      }
+    ],
+    "mind": []
+  },
+  "marketingWork": [],
+  "faqs": [
+    {
+      "topic": "General",
+      "questions": [
+        [
+          "What does CrystalSteed do?",
+          "We help growing businesses in two ways. Our automation side connects tools, takes care of repetitive work and builds custom software. Our marketing side helps the right people find you and remember you. You can start with either one."
+        ],
+        [
+          "Who will I work with?",
+          "Ansh Rudra leads systems and automation. Swetaa Dhuliya leads branding and marketing."
+        ],
+        [
+          "Where are you based?",
+          "Our company headquarters is in Asansol, West Bengal, and our sales office is in Surat, Gujarat."
+        ]
+      ]
     },
     {
-      "brand": "DigiSalts",
-      "label": "Sales office",
-      "city": "Kolkata",
-      "region": "West Bengal",
-      "country": "India",
-      "street": ""
+      "topic": "Automation",
+      "questions": [
+        [
+          "How do you decide what to automate?",
+          "We start with a task your team repeats often, follow it from start to finish and look for where time and effort are being lost. Not everything needs automation, so we only suggest what makes sense."
+        ],
+        [
+          "Can you work with the tools we already use?",
+          "That is usually where we start. We connect the tools your team already uses. When older software cannot connect directly, a software bot can carry out the steps on screen."
+        ],
+        [
+          "Do you only build business software?",
+          "No. We handle all kinds of custom development, including software, websites, mobile apps and web applications."
+        ],
+        [
+          "Who owns what you build?",
+          "You do. The code, data and workflows we create for you belong to you. The details are in our terms of engagement."
+        ]
+      ]
+    },
+    {
+      "topic": "Marketing",
+      "questions": [
+        [
+          "Do I need to write my own LinkedIn posts?",
+          "Your experience supplies the ideas. We help shape them into posts, and you review the words before anything is published in your name."
+        ],
+        [
+          "Do we need to be on every channel?",
+          "No. We choose the channels your buyers use and a posting rhythm your team can maintain."
+        ],
+        [
+          "How do we know what is working?",
+          "We look at replies, relevant conversations and enquiries alongside reach, and use what we learn to plan the next piece of content."
+        ]
+      ]
+    },
+    {
+      "topic": "Getting started",
+      "questions": [
+        [
+          "How do we get started?",
+          "Send us an enquiry about the task that takes too long or the people you want to reach. We reply within 24 hours."
+        ],
+        [
+          "How is ongoing work billed?",
+          "Monthly or quarterly, as set out in the brief we agree with you. Either side can end a monthly retainer with 30 days’ written notice."
+        ],
+        [
+          "What happens to our data?",
+          "It stays under your control. We keep client data separate and never use confidential records to train public AI models."
+        ]
+      ]
     }
   ]
 }

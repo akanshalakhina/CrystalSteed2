@@ -1,45 +1,33 @@
-// Logo motion is a CSS timeline. JavaScript sets the brands when the service
-// changes; scroll and pointer updates only touch separate decorative elements.
+// Logo motion is a CSS timeline; scroll and pointer updates only touch separate
+// decorative elements. Pages without the homepage opening use only the scroll
+// and entrance parts.
 function setupStudioMotion() {
   const root = document.documentElement;
   const hero = $('#hero');
-  const nodes = all('.orbit-node');
   const rail = $('.scroll-progress');
   const marquee = $('.capability-marquee');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   let systemReduced = media.matches;
   const visibleSections = new Set();
-  const entrances = new Set();
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const revealSelectors = [
     '.section-heading', '.switcher', '.case-browser', '.voice-feature', '.need',
     '.savings-lab', '.calculator > *', '.service-list details', '.group-title', '.thirds article',
     '.aside-row', '#contact .columns > *', '.page-lead', '.profiles article', '.founder-header',
-    '.clause', '.mascot-card', '.practice-steps > li', '.related a', '.footer-grid > div'
+    '.clause', '.mascot-card', '.practice-steps > li', '.related a', '.footer-grid > div',
+    '.service-card', '.included article', '.service-links', '.entry-list article', '.subscribe',
+    '.doorway', '.closing .wrap > *'
   ].join(',');
   const enabled = () => !systemReduced;
 
   const heroDepth = $('.hero-depth');
-  const heroLayers = [heroDepth, $('.hero-copy'), $('.deck'), $('.scroll-cue')];
+  const heroLayers = [heroDepth, $('.hero-copy'), $('.deck'), $('.scroll-cue')].filter(Boolean);
   let heroVisible = false;
   let scrollFrame = 0;
   let pointerFrame = 0;
   let pointerX = 0;
   let pointerY = 0;
   let lastHeroProgress;
-
-  function setBrands() {
-    const keys = content.tracks[track].orbit;
-    nodes.forEach((node, index) => {
-      const key = keys[index];
-      if (node.dataset.logo === key) return;
-      const brand = content.logos[key];
-      node.dataset.logo = key;
-      node.style.setProperty('--brand', brand.color);
-      node.querySelector('.node-logo').setAttribute('href', `#logo-${key}`);
-      node.querySelector('.node-name').textContent = brand.name;
-    });
-  }
 
   function updateScroll() {
     scrollFrame = 0;
@@ -137,7 +125,7 @@ function setupStudioMotion() {
     }
     invalidate();
   }, { rootMargin: '40px 0px' });
-  [hero, marquee, ...all('.chapter')].forEach(element => sectionObserver.observe(element));
+  [hero, marquee, ...all('.chapter')].filter(Boolean).forEach(element => sectionObserver.observe(element));
   const readingObserver = new IntersectionObserver(entries => {
     for (const entry of entries) entry.target.toggleAttribute('data-reading', entry.isIntersecting);
   }, { rootMargin: '-5% 0px -12% 0px' });
@@ -149,7 +137,6 @@ function setupStudioMotion() {
     if (!live) {
       cancelAnimationFrame(pointerFrame);
       pointerFrame = 0;
-      entrances.forEach(animation => animation.cancel());
     } else {
       all('[data-reveal]:not(.is-visible)').forEach(element => revealObserver.observe(element));
     }
@@ -159,27 +146,11 @@ function setupStudioMotion() {
     systemReduced = event.matches;
     sync();
   });
-  document.addEventListener('studio:navigate', event => {
-    entrances.forEach(animation => animation.cancel());
-    if (event.detail.trackChanged) setBrands();
-    if (event.detail.trackChanged && activePage === 'home' && enabled()) {
-      ['#hero-label', '#hero-title', '#hero-description', '.hero-copy .actions', '.deck'].forEach((selector, index) => {
-        const animation = $(selector).animate([
-          { opacity: .12, translate: '0 16px' }, { opacity: 1, translate: '0 0' }
-        ], { duration: 540, delay: index * 45, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' });
-        entrances.add(animation);
-        animation.onfinish = animation.oncancel = () => entrances.delete(animation);
-      });
-    }
-    invalidate();
-  });
   const dynamicContent = new MutationObserver(records => {
     new Set(records.map(record => record.target)).forEach(mark);
     invalidate();
   });
-  ['#metrics', '#pillar', '#service-groups', '#practice-steps'].forEach(selector => {
-    dynamicContent.observe($(selector), { childList: true });
-  });
+  all('#pillar').forEach(element => dynamicContent.observe(element, { childList: true }));
   new ResizeObserver(invalidate).observe($('#main'));
   addEventListener('scroll', invalidate, { passive: true });
   addEventListener('resize', invalidate, { passive: true });
@@ -192,18 +163,17 @@ function setupStudioMotion() {
     } else invalidate();
   }
   document.addEventListener('visibilitychange', tabVisibility);
-  hero.addEventListener('pointermove', event => {
+  hero?.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
     pointerX = event.clientX;
     pointerY = event.clientY;
     updatePointer();
   });
-  hero.addEventListener('pointerleave', () => {
+  hero?.addEventListener('pointerleave', () => {
     pointerX = pointerY = null;
     updatePointer();
   });
   tabVisibility();
-  setBrands();
   root.classList.add('js-motion');
   mark(document);
   sync();

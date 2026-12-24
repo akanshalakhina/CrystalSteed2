@@ -1,104 +1,106 @@
-
-// Build-time only. Drafts and their contents never enter the public shell.
-const esc = input => String(input ?? '').replace(/[&<>"']/g, c => ({
+// Build-time only: which pages exist, which of them are public, and the sitemap.
+export const esc = input => String(input ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-})[c]);
+})[character]);
+
+export const practices = {
+  machine: { name: 'Automation', home: '/' },
+  mind: { name: 'Marketing', home: '/marketing' }
+};
+
 const titleOf = label => `${label} | CrystalSteed`;
-const entry = (id, path, title, description, track = 'machine') => ({ id, path, title, description, track });
+const slugPattern = /^[a-z][a-z0-9-]*$/;
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const hasContent = value => typeof value === 'string' && value.trim().length > 0;
 
-function httpsLink(raw) {
+export function httpsLink(raw) {
   const url = new URL(raw);
   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Provide a public HTTPS content link.');
-  return esc(url.href);
+  return url.href;
 }
 
-export function planPublication(config, content) {
+// A search description made from the first sentences of a service's own copy.
+function summarise(copy) {
+  let summary = '';
+  for (const sentence of copy.split(/(?<=[.?!])\s+/)) {
+    if (summary && (summary.length > 80 || summary.length + sentence.length > 200)) break;
+    summary = summary ? `${summary} ${sentence}` : sentence;
+  }
+  return summary;
+}
+
+function approvedEntries(resource) {
+  const entries = (resource.entries ?? []).filter(item => item.published === true);
+  for (const item of entries) {
+    const complete = slugPattern.test(item.slug ?? '') && datePattern.test(item.date ?? '') &&
+      hasContent(item.title) && hasContent(item.summary) &&
+      Array.isArray(item.paragraphs) && item.paragraphs.length > 0 && item.paragraphs.every(hasContent) &&
+      (item.topics === undefined || (Array.isArray(item.topics) && item.topics.every(hasContent)));
+    if (!complete) throw new Error(`${resource.slug} has an incomplete entry. It needs a slug, date, title, summary and paragraphs.`);
+  }
+  if (new Set(entries.map(item => item.slug)).size !== entries.length) throw new Error(`${resource.slug} repeats an entry slug.`);
+  return entries.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function planSite(config, content) {
   const origin = new URL(config.origin).origin;
   if (!origin.startsWith('https://')) throw new Error('Use the production HTTPS origin for canonical URLs.');
-  const live = [
-    entry('machine', '/', titleOf('Business Automation & Custom Development'), content.tracks.machine.description),
-    entry('mind', '/marketing', titleOf('Marketing & Brand Authority'), content.tracks.mind.description, 'mind'),
-    entry('about', '/about', titleOf('Founders, Mascots & Our Approach'), 'Meet the people and mascots behind CrystalSteed’s automation and marketing practices.'),
-    entry('terms', '/terms', titleOf('Terms of Engagement'), 'Read the CrystalSteed engagement terms for ownership, service levels, payment and privacy.')
+
+  const page = (path, title, description, options) => ({
+    path, title: titleOf(title), description, track: 'machine', shared: false, hidden: false, ...options
+  });
+  // Shared pages keep the colours of the practice the visitor was reading.
+  const shared = (path, title, description, view) => page(path, title, description, { view, shared: true });
+  const { machine, mind } = content.tracks;
+
+  const pages = [
+    page('/', 'Business Automation & Custom Development', machine.description, { view: 'home' }),
+    page('/marketing', 'Marketing & Brand Authority', mind.description, { view: 'home', track: 'mind' }),
+    shared('/services', 'Automation & Marketing Services', 'Workflow automation, CRM, RPA, microscripts and custom development, plus LinkedIn branding, social media, email and content.', 'services'),
+    ...Object.entries(content.tracks).flatMap(([track, practice]) => practice.services.items.map(service =>
+      page(`/services/${service.slug}`, service.title, summarise(service.description), { view: 'service', track, service })
+    )),
+    page('/work', 'Our Work', 'A few solutions CrystalSteed has built: QuoteDesk, Inventory & Production, Enquiry Management and TeamFlow.', { view: 'work' }),
+    page('/calculator', 'Wasted Hours Calculator', 'How many ghost employees are you paying? See how much working time one daily task takes from your team.', { view: 'calculator' }),
+    page('/strategy', 'Strategy Board & Reach Estimator', 'Choose a starting point for your brand and estimate what consistent marketing could bring in.', { view: 'strategy', track: 'mind' }),
+    // Marketing's own samples get a page as soon as the team supplies them.
+    ...(content.marketingWork.length ? [page('/marketing-work', 'Marketing Work', 'Samples of the marketing CrystalSteed has made for clients.', { view: 'marketing-work', track: 'mind' })] : []),
+    shared('/clients', 'Client Stories', 'What clients say about working with CrystalSteed.', 'clients'),
+    shared('/about', 'Founders, Mascots & Our Approach', 'Meet the people and mascots behind CrystalSteed’s automation and marketing practices.', 'about'),
+    shared('/faqs', 'FAQs', 'Short answers about CrystalSteed’s automation, custom development and marketing, and how we work with you.', 'faqs'),
+    shared('/contact', 'Contact', 'Tell CrystalSteed what takes too long or who you want to reach. We reply within 24 hours.', 'contact'),
+    shared('/privacy-policy', 'Privacy Policy', 'What CrystalSteed collects through this website, how it is used and how to have it deleted.', 'privacy-policy'),
+    shared('/terms', 'Terms of Engagement', 'Read the CrystalSteed engagement terms for ownership, service levels, payment and privacy.', 'terms')
   ];
-  const reserved = new Set(['machine', 'mind', 'home', 'index', 'marketing', 'about', 'terms', 'bright', 'api']);
-  const resources = [];
-  for (const page of config.resources) {
-    if (!/^[a-z][a-z0-9-]*$/.test(page.slug) || reserved.has(page.slug)) throw new Error('Invalid or duplicate resource slug.');
-    reserved.add(page.slug);
-    if (page.published !== true) continue;
-    const items = (page.entries || []).filter(item => item.published === true);
-    if (!['journal', 'cases', 'newsletter'].includes(page.kind)) throw new Error(`Unknown page kind for ${page.slug}.`);
-    if (page.kind !== 'newsletter' && !items.length) throw new Error(`${page.slug} needs approved entries before publication.`);
-    for (const item of items) {
-      if (!hasContent(item.title) || !Array.isArray(item.paragraphs) || !item.paragraphs.length || !item.paragraphs.every(hasContent)) {
-        throw new Error(`${page.slug} has an incomplete public entry.`);
-      }
+
+  // Perspectives, blog, newsletter and case studies are always built. Until one
+  // is published nothing links to it and search engines are told to skip it.
+  const taken = new Set([...pages.map(item => item.path.split('/')[1]), 'index', 'home', 'bright', 'api', 'assets']);
+  const links = [];
+  for (const resource of config.resources) {
+    if (!slugPattern.test(resource.slug) || taken.has(resource.slug)) throw new Error('Invalid or duplicate resource slug.');
+    if (!['journal', 'cases', 'newsletter'].includes(resource.kind)) throw new Error(`Unknown page kind for ${resource.slug}.`);
+    taken.add(resource.slug);
+    const published = resource.published === true;
+    const entries = approvedEntries(resource);
+    if (published && resource.kind !== 'newsletter' && !entries.length) {
+      throw new Error(`${resource.slug} needs approved entries before publication.`);
     }
-    const subscribe = page.kind === 'newsletter' ? httpsLink(page.subscribeUrl) : '';
-    const listing = items.map(item => `<article class="resource-entry">
-      ${item.label ? `<span class="eyebrow">${esc(item.label)}</span>` : ''}<h2>${esc(item.title)}</h2>
-      ${item.paragraphs.map(text => `<p>${esc(text)}</p>`).join('\n')}
-    </article>`).join('\n');
-    resources.push({
-      id: page.slug,
-      label: page.label,
-      html: `<article id="${page.slug}" data-page class="wrap document" hidden>
-        <div class="spread page-bar"><a class="text-link" href="#hero">← Back to home</a><span class="eyebrow">${esc(page.label)}</span></div>
-        <header class="page-lead"><span class="tag">CrystalSteed</span><h1>${esc(page.title)}</h1><p>${esc(page.intro)}</p></header>
-        ${subscribe ? `<a class="btn" href="${subscribe}" target="_blank" rel="noopener">Subscribe by email ↗</a>` : ''}
-        ${listing}</article>`
-    });
-    live.push(entry(page.slug, `/${page.slug}`, titleOf(page.label), page.intro));
+    if (resource.subscribeUrl) httpsLink(resource.subscribeUrl);
+    const options = { view: 'resource', shared: true, hidden: !published, resource, entries };
+    pages.push(page(`/${resource.slug}`, resource.label, resource.intro, options));
+    for (const entry of entries) {
+      pages.push(page(`/${resource.slug}/${entry.slug}`, entry.title, entry.summary, { ...options, view: 'entry', entry }));
+    }
+    if (published) links.push({ href: `/${resource.slug}`, label: resource.label, nav: resource.nav === true });
   }
+
+  const paths = pages.map(item => item.path);
+  if (new Set(paths).size !== paths.length) throw new Error('Two pages share the same address.');
+  const listed = pages.filter(item => !item.hidden);
   return {
-    origin, live, resources,
-    pageMeta: Object.fromEntries(live.map(page => [page.id, { title: page.title, description: page.description }])),
-    publishedPages: Object.fromEntries(resources.map(page => [page.id, titleOf(page.label)])),
-    resourceLinks: resources.map(page => `<a href="#${page.id}">${esc(page.label)}</a>`).join('\n'),
-    sitemap: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${live.map(page => `  <url><loc>${esc(origin + page.path)}</loc></url>`).join('\n')}\n</urlset>\n`,
+    origin, pages, links,
+    sitemap: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(item => `  <url><loc>${esc(origin + item.path)}</loc></url>`).join('\n')}\n</urlset>\n`,
     robots: `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`
   };
-}
-
-export function founderCards(founders, imageData) {
-  return founders.map(person => {
-    const photo = person.photo ? `<img class="avatar" alt="${esc(person.name)}" src="${imageData(person.photo)}" width="76" height="76" loading="lazy">` : '';
-    return `<article>${photo}<span class="eyebrow">${esc(person.discipline)}</span><h3>${esc(person.name)}</h3>
-      <h4>${esc(person.role)}</h4><small>${esc(person.location)}</small><p>${esc(person.bio)}</p>
-      <a class="text-link" href="#services" data-mode="${esc(person.mode)}">Explore ${person.mode === 'mind' ? 'marketing' : 'automation'} →</a></article>`;
-  }).join('\n');
-}
-
-export function officeAddresses(offices, compact = false) {
-  const places = compact ? offices.filter(office => office.brand === 'CrystalSteed') : offices;
-  return `<div class="office-addresses${compact ? ' compact-offices' : ''}">${places.map(office => {
-    const where = [office.street, office.city, office.region, office.country].filter(Boolean).map(esc).join(', ');
-    return `<div><strong>${esc(office.brand)} · ${esc(office.label)}</strong><address>${where}</address></div>`;
-  }).join('')}</div>`;
-}
-
-export function marketingProof(proof) {
-  const samples = proof.samples.filter(item => item.published === true);
-  const testimonials = proof.testimonials.filter(item => item.published === true);
-  const sections = [];
-  const links = [];
-  const commands = [];
-  function add(id, title, body) {
-    sections.push(`<section id="${id}" class="chapter" data-tracks="mind" hidden><div class="wrap">
-      <header class="section-heading"><span class="tag">Marketing</span><h2>${title}</h2></header>
-      <div class="thirds">${body}</div></div></section>`);
-    links.push(`<a href="#${id}" data-tracks="mind" hidden>${title}</a>`);
-    commands.push({ action: id, title, description: 'From our marketing practice', keyword: 'MARKETING', track: 'mind' });
-  }
-  if (samples.length) add('marketing-work', 'Marketing samples', samples.map(item => {
-    if (!hasContent(item.title) || !hasContent(item.description)) throw new Error('Marketing samples require a title and description.');
-    return `<article><h3>${esc(item.title)}</h3><p>${esc(item.description)}</p>${item.url ? `<a class="text-link" href="${httpsLink(item.url)}" target="_blank" rel="noopener">View work ↗</a>` : ''}</article>`;
-  }).join(''));
-  if (testimonials.length) add('marketing-stories', 'Marketing client stories', testimonials.map(item => {
-    if (!hasContent(item.quote) || !hasContent(item.attribution)) throw new Error('Marketing testimonials need an approved quote and attribution.');
-    return `<article><blockquote>${esc(item.quote)}</blockquote><p>${esc(item.attribution)}</p></article>`;
-  }).join(''));
-  return { sections: sections.join('\n'), links: links.join('\n'), commands };
 }
