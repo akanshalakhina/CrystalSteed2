@@ -1,16 +1,12 @@
-// Only the bundled editorial copy is interpolated as markup. Visitor and API
-// text is assigned to value or textContent.
+// Shared by every page. Only the bundled editorial copy is interpolated as
+// markup; visitor and API text is assigned to value or textContent.
+const content = __CS_CONTENT__;
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
-const content = JSON.parse($('#studio-data').textContent);
 const email = 'anshrudra@crystalsteed.in';
-const icon = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
-const chips = items => `<ul class="tags">${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
 const pairs = entries => entries.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('');
-const heading = ([label, title, description]) => `<span class="tag">${label}</span><h2>${title}</h2>${description ? `<p>${description}</p>` : ''}`;
 const setPressed = (button, selected) => button.setAttribute('aria-pressed', String(selected));
-let track;
-let activePage;
+let track = document.documentElement.dataset.track;
 let notificationTimer;
 
 function notify(message) {
@@ -42,98 +38,220 @@ async function copy(text) {
   }
 }
 
-// Service lists, hero shortcuts and orbit logos come from the editable content file.
-function serviceGroups(groups) {
-  return groups.map(group => `
-    ${group.title ? `<h3 class="group-title">${group.title}</h3>` : ''}
-    <div class="service-list">${group.items.map((item, i) => `
-      <details ${i ? '' : 'open'}>
-        <summary><span class="eyebrow">${item.label}</span><span>${item.title}</span></summary>
-        <div class="answer">
-          <p>${item.description}</p>
-          ${chips(item.points)}
-        </div>
-      </details>`).join('')}
-    </div>`).join('');
-}
+// Every page is a document of its own. A copy opened from disk has no other
+// pages beside it, so its links lead to the live site.
+const siteOrigin = new URL($('link[rel="canonical"]').href).origin;
+const hosted = /^https?:$/.test(location.protocol);
+const siteHref = path => (hosted ? '' : siteOrigin) + path;
+const homePaths = { machine: '/', mind: '/marketing' };
 
-// Mobile browser chrome follows the service, not a saved light/dark theme.
-function syncThemeColor() {
+// Shared pages follow the practice the visitor was reading. The colours and the
+// practice's own parts are right from the first paint; this updates the links.
+function showPractice(mode) {
+  track = mode;
+  document.documentElement.dataset.track = mode;
+  try { sessionStorage.setItem('cs.track', mode); } catch { /* Storage is optional. */ }
+  all('.choose-track a').forEach(link => {
+    if (link.dataset.mode === mode) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+  all('[data-practice]').forEach(button => setPressed(button, button.dataset.practice === mode));
+  all('[data-home]').forEach(link => { link.href = siteHref(homePaths[mode]); });
+  // Mobile browser chrome follows the service, not a saved light/dark theme.
   const tone = getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
   if (tone) $('meta[name="theme-color"]').content = tone;
 }
+all('[data-practice]').forEach(button => {
+  button.addEventListener('click', () => showPractice(button.dataset.practice));
+});
 
-function renderTrack(mode) {
-  if (!Object.hasOwn(content.tracks, mode) || mode === track) return;
-  const data = content.tracks[mode];
-  const previous = content.tracks[track];
-  track = mode;
-  document.documentElement.dataset.track = mode;
-  const names = data.orbit.map(key => content.logos[key].name);
-  const kind = mode === 'mind' ? 'social channels' : 'automation tools';
-  $('.orbit').setAttribute('aria-label', `Examples of ${kind}: ${names.join(', ')}`);
-  all('.choose-track button').forEach(button => setPressed(button, button.dataset.mode === mode));
-  all('[data-tracks]').forEach(section => {
-    section.hidden = !section.dataset.tracks.split(' ').includes(mode);
-  });
+const header = $('.site-header');
+const toggle = $('#menu-toggle');
+function menu(open) {
+  header.classList.toggle('expanded', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.querySelector('use').setAttribute('href', open ? '#cross' : '#menu');
+}
+toggle.addEventListener('click', () => menu(!header.classList.contains('expanded')));
+const scrollHeader = () => header.classList.toggle('compact', window.scrollY > 30);
+window.addEventListener('scroll', scrollHeader, { passive: true });
+window.addEventListener('resize', () => menu(false));
 
-  all('.marquee-lap').forEach(lap => {
-    [...lap.children].forEach((word, i) => { word.textContent = data.marquee[i]; });
+// Scroll to a section of this page, keeping its address clean.
+function goTo(section, instant = false) {
+  const target = document.getElementById(section);
+  if (!target) return false;
+  menu(false);
+  document.querySelector('dialog[open]')?.close();
+  const behavior = instant || document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth';
+  target.scrollIntoView({ block: 'start', behavior });
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  return true;
+}
+function visit(path) {
+  const url = new URL(siteHref(path), location.href);
+  if (url.hash && url.pathname === location.pathname && goTo(url.hash.slice(1))) return;
+  location.assign(url);
+}
+document.addEventListener('click', event => {
+  if (!event.target.closest('.bar')) menu(false);
+  if (event.target.closest('[data-close]')) event.target.closest('dialog').close();
+  const link = event.target.closest('a[href*="#"]');
+  if (!link || link.target || link.hash === '#main' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const samePage = link.href.split('#')[0] === location.href.split('#')[0];
+  if (samePage && goTo(link.hash.slice(1))) event.preventDefault();
+});
+all('dialog').forEach(dialog => {
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
-  $('#hero-label').textContent = data.label;
-  $('#hero-title').innerHTML = `<strong>${data.title[0]}</strong> <span>${data.title[1]}</span>`;
-  $('#hero-description').textContent = data.description;
-  $('#primary').href = '#' + data.primaryTarget;
-  $('#primary').innerHTML = `${data.primary} ${icon('arrow')}`;
-  $('#secondary').innerHTML = `${data.secondary} ${icon('diagonal')}`;
-  $('#overview').textContent = data.overview;
-  $('#core-title').textContent = data.core;
-  $('#core-summary').textContent = data.summary;
-  all('.ghost-card').forEach((card, index) => { card.dataset.title = data.specs[index][0]; });
-  $('#shortcuts').innerHTML = data.shortcuts.map(([label, target]) =>
-    `<a href="#${target}">${label} ${icon('diagonal')}</a>`).join('');
-  $('#metrics').innerHTML = data.metrics.map((item, i) => `
-    <button class="metric" data-metric="${i}" aria-label="${item.value} ${item.label}" aria-haspopup="dialog">
-      <strong>${item.value}</strong>${item.label}
-    </button>`).join('');
-  $('#services .section-heading').innerHTML = heading(data.services.heading);
-  $('#service-groups').innerHTML = serviceGroups(data.services.groups);
-  $('#approach-label').textContent = data.approach.eyebrow;
-  $('#promise-title').textContent = data.approach.title;
-  $('#practice-steps').innerHTML = data.approach.steps.map(([title, description], i) => `
-    <li><span class="eyebrow">0${i + 1}</span><h3>${title}</h3><p>${description}</p></li>`).join('');
-  $('#contact h2').textContent = data.contact[0];
-  $('#contact .section-heading p').textContent = data.contact[1];
-  const scope = $('#scope');
-  const selection = scope.value;
-  scope.replaceChildren(...data.scopes.map(item => new Option(item, item)));
-  if (data.scopes.includes(selection)) scope.value = selection;
-  else scope.selectedIndex = 0;
-  if (!previous || $('#brief').value === previous.prompt) $('#brief').value = data.prompt;
-  $('#intake-feedback').replaceChildren();
-  syncThemeColor();
+});
+$('#share-terms')?.addEventListener('click', async () => {
+  const url = siteOrigin + '/terms';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  copy(url);
+});
+
+// An enquiry can start on one page and finish on Contact. The draft stays in
+// this browser tab until the enquiry is received or the tab is closed.
+const draftKey = 'cs.enquiry';
+const briefLimit = 2000;
+function readDraft() {
+  try { return JSON.parse(sessionStorage.getItem(draftKey)) ?? {}; } catch { return {}; }
+}
+function saveDraft(draft) {
+  try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* Storage is optional. */ }
+}
+function startEnquiry(text, serviceScope, isEstimate) {
+  const draft = readDraft();
+  let note = (draft.projectBrief ?? '').trim();
+  // A new estimate replaces the last one and leaves the visitor's own words alone.
+  if (isEstimate && draft.estimate) note = note.replace(draft.estimate, '').replace(/\n{3,}/g, '\n\n').trim();
+  const projectBrief = note.includes(text) ? note : [note, text].filter(Boolean).join('\n\n');
+  if (projectBrief.length > briefLimit) {
+    notify('Your enquiry is full. Please shorten it on the Contact page first.');
+    return;
+  }
+  saveDraft({ ...draft, projectBrief, serviceScope, estimate: isEstimate ? text : draft.estimate });
+  location.assign(siteHref('/contact'));
 }
 
-function showDetails(label, title, html) {
-  $('#detail-label').textContent = label;
-  $('#detail-title').textContent = title;
-  $('#description').innerHTML = html;
-  $('#detail').showModal();
+// Nothing is reported as delivered without a positive server acknowledgement.
+function offerDraft(data, feedback) {
+  const subject = `${data.serviceScope} — ${data.name}`;
+  const text = `${data.name}\n${data.contact}\n\n${data.projectBrief}`;
+  const link = document.createElement('a');
+  link.textContent = 'Open email draft ↗';
+  link.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+  feedback.replaceChildren('Not sent. You can email us instead: ', link);
+}
+async function deliver(form, feedback, data, thanks) {
+  if (!hosted) return offerDraft(data, feedback);
+  let received = false;
+  const send = form.querySelector('[type="submit"]');
+  send.disabled = true;
+  feedback.textContent = 'Sending…';
+  try {
+    const response = await fetch('/api/advisory', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data), signal: AbortSignal.timeout(12000)
+    });
+    received = response.ok && (await response.json()).success === true;
+  } catch { /* An email draft is offered instead. */ }
+  send.disabled = false;
+  if (received) feedback.textContent = thanks;
+  else offerDraft(data, feedback);
+  return received;
 }
 
-$('#open-core').addEventListener('click', () => {
-  const data = content.tracks[track];
-  showDetails(data.status, data.core,
-    `<p>${data.summary}</p><dl class="measurements">${pairs(data.specs)}</dl>
-     <div class="actions">${data.shortcuts.map(([text, target]) =>
-       `<a class="text-link" href="#${target}">${text} ↗</a>`).join('')}</div>`);
-});
-$('#metrics').addEventListener('click', event => {
-  const button = event.target.closest('[data-metric]');
-  if (!button) return;
-  const metric = content.tracks[track].metrics[button.dataset.metric];
-  showDetails('At a glance', `${metric.value} ${metric.label}`, `<p>${metric.detail}</p>`);
-});
+function setupEnquiry(service) {
+  const form = $('#intake');
+  const feedback = $('#intake-feedback');
+  const names = ['name', 'contact', 'serviceScope', 'projectBrief'];
+  const scope = form.elements.serviceScope;
+  const brief = form.elements.projectBrief;
+  const draft = readDraft();
+  const offered = title => [...scope.options].some(option => option.value === title);
+  for (const name of names) {
+    if (draft[name] && (name !== 'serviceScope' || offered(draft[name]))) form.elements[name].value = draft[name];
+  }
+  if (service) scope.value = service.title;
+  else if (!draft.serviceScope) scope.value = scope.querySelector(`optgroup[data-mode="${track}"] option`).value;
+  const showEstimate = () => { $('#attached').hidden = !draft.estimate || !brief.value.includes(draft.estimate); };
+  showEstimate();
+  form.addEventListener('input', event => {
+    event.target.setCustomValidity('');
+    feedback.replaceChildren();
+    showEstimate();
+    saveDraft({ ...Object.fromEntries(names.map(name => [name, form.elements[name].value])), estimate: draft.estimate });
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const data = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+    if (data.trapField) return;
+    const invalid = (key, message) => {
+      form.elements[key].setCustomValidity(message);
+      form.elements[key].reportValidity();
+    };
+    if (data.name.length < 2) return invalid('name', 'Please provide a valid name or organization.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact) && !/^(https?:\/\/)?([a-z]+\.)?linkedin\.com\/(in|company)\/\S+$/i.test(data.contact)) {
+      return invalid('contact', 'Please provide a valid email or LinkedIn profile URL.');
+    }
+    if (data.projectBrief.length < 10) return invalid('projectBrief', 'Please describe what you would like to improve in at least 10 characters.');
+    const activeMode = scope.selectedOptions[0].parentElement.dataset.mode;
+    if (await deliver(form, feedback, { ...data, activeMode }, 'Enquiry received. Thank you for contacting CrystalSteed.')) saveDraft({});
+  });
+}
+
+function setupSubscribe() {
+  const form = $('#subscribe');
+  const feedback = $('#subscribe-feedback');
+  form.addEventListener('input', () => feedback.replaceChildren());
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    deliver(form, feedback, {
+      name: 'Newsletter subscriber', contact: form.elements.contact.value.trim(), serviceScope: 'Newsletter',
+      projectBrief: 'Please add me to the CrystalSteed newsletter.', activeMode: 'mind', trapField: ''
+    }, 'Thank you. We have received your request.');
+  });
+}
+
+function setupTopics() {
+  $('#topics').addEventListener('click', event => {
+    const button = event.target.closest('[data-topic]');
+    if (!button) return;
+    const { topic } = button.dataset;
+    all('#topics button').forEach(item => setPressed(item, item === button));
+    all('.entry-list > article').forEach(card => { card.hidden = Boolean(topic) && !card.dataset.topics.split('|').includes(topic); });
+  });
+}
+
+function setupHome() {
+  const { opening } = content;
+  const showDetails = (label, title, html) => {
+    $('#detail-label').textContent = label;
+    $('#detail-title').textContent = title;
+    $('#description').innerHTML = html;
+    $('#detail').showModal();
+  };
+  $('#open-core').addEventListener('click', () => showDetails(opening.status, opening.core,
+    `<p>${opening.summary}</p><dl class="measurements">${pairs(opening.specs)}</dl>
+     <div class="actions">${opening.shortcuts.map(([label, path]) => `<a class="text-link" href="${siteHref(path)}">${label} ↗</a>`).join('')}</div>`));
+  $('#metrics').addEventListener('click', event => {
+    const metric = opening.metrics[event.target.closest('[data-metric]')?.dataset.metric];
+    if (metric) showDetails('At a glance', `${metric.value} ${metric.label}`, `<p>${metric.detail}</p>`);
+  });
+}
 
 function renderPillar(index) {
   const data = content.strategy[index];
@@ -148,182 +266,66 @@ function renderPillar(index) {
       </article>`).join('')}
     </div>`;
 }
-content.strategy.forEach((item, i) => {
-  const button = document.createElement('button');
-  button.textContent = item.tab;
-  button.addEventListener('click', () => renderPillar(i));
-  $('#pillar-options').append(button);
-});
-renderPillar(0);
-
-// Use native History entries for pages. A local single-file copy uses a query
-// parameter, and can still open incoming links such as #services or #about.
-const titles = {
-  home: document.title,
-  about: 'About CrystalSteed | Business Growth Practice Built for Clarity & Endurance',
-  terms: 'Terms of Engagement | CrystalSteed',
-  ...content.publishedPages
-};
-const canonicalOrigin = new URL($('link[rel="canonical"]').href).origin;
-const homePaths = { machine: '/', mind: '/marketing' };
-const entryPath = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/$/, '');
-const cleanRoutes = /^https?:$/.test(location.protocol) && (
-  ['', '/marketing', '/about', '/terms'].includes(entryPath) || Object.hasOwn(content.publishedPages, entryPath.slice(1))
-);
-const header = $('.site-header');
-const toggle = $('#menu-toggle');
-function menu(open) {
-  header.classList.toggle('expanded', open);
-  toggle.setAttribute('aria-expanded', String(open));
-  toggle.querySelector('use').setAttribute('href', open ? '#cross' : '#menu');
-}
-toggle.addEventListener('click', () => menu(!header.classList.contains('expanded')));
-const scrollHeader = () => header.classList.toggle('compact', window.scrollY > 30);
-window.addEventListener('scroll', scrollHeader, { passive: true });
-window.addEventListener('resize', () => menu(false));
-
-function remember(destination, push) {
-  const path = activePage === 'home' ? homePaths[track] : '/' + activePage;
-  const url = new URL(location.href);
-  url.hash = '';
-  url.searchParams.delete('mode');
-  url.searchParams.delete('theme'); // Ignore obsolete appearance links.
-  url.searchParams.delete('page');
-  if (cleanRoutes) url.pathname = path;
-  else {
-    if (track === 'mind') url.searchParams.set('mode', 'mind');
-    if (activePage !== 'home') url.searchParams.set('page', activePage);
-  }
-  const method = push && url.href !== location.href ? 'pushState' : 'replaceState';
-  history[method]({ destination, track }, '', url);
-}
-
-function navigate(destination, mode = track, { restore = false, initial = false } = {}) {
-  menu(false);
-  document.querySelector('dialog[open]')?.close();
-  let target = document.getElementById(destination);
-  const clause = target?.matches('#terms .clause');
-  const aboutSection = target?.matches('#about > section[id]');
-  const page = clause ? 'terms' : aboutSection ? 'about' : Object.hasOwn(titles, destination) ? destination : 'home';
-  if (page === 'home' && !target?.matches('#home > section')) target = $('#hero');
-  const validTracks = target?.dataset.tracks?.split(' ');
-  if (validTracks && !validTracks.includes(mode)) {
-    // A stale automation anchor must never expose software work on Marketing.
-    target = $('#services');
-    destination = 'services';
-  }
-  const trackChanged = track !== mode;
-  renderTrack(mode);
-  const changePage = activePage !== page;
-  activePage = page;
-  for (const container of all('[data-page]')) container.hidden = container.id !== page;
-  for (const link of all('#pages a')) {
-    if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
-  const meta = content.pageMeta[page === 'home' ? track : page];
-  document.title = meta.title;
-  $('meta[name="description"]').content = meta.description;
-  $('meta[property="og:title"]').content = meta.title;
-  $('meta[property="og:description"]').content = meta.description;
-  const canonical = new URL(page === 'home' ? homePaths[track] : '/' + page, canonicalOrigin).href;
-  $('link[rel="canonical"]').href = canonical;
-  $('meta[property="og:url"]').content = canonical;
-  if (!restore || location.hash) remember(destination, !restore && !initial && (changePage || trackChanged));
-  const top = (!clause && !aboutSection && page !== 'home') || target === $('#hero');
-  const behavior = initial || restore || changePage || document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth';
-  if (top) window.scrollTo({ top: 0, behavior });
-  else target.scrollIntoView({ block: 'start', behavior });
-  if (!initial && (changePage || !top)) {
-    const focusTarget = top ? $('#main') : target;
-    focusTarget.tabIndex = -1;
-    focusTarget.focus({ preventScroll: true });
-  }
-  document.dispatchEvent(new CustomEvent('studio:navigate', { detail: { trackChanged } }));
-}
-
-function loadLocation(initial) {
-  const params = new URLSearchParams(location.search);
-  const segment = cleanRoutes ? location.pathname.split('/').filter(Boolean).pop()?.replace(/\.html$/, '') : '';
-  let path = location.hash.slice(1) || params.get('page') || history.state?.destination || segment;
-  if (['how-it-works', 'automation-basics', 'approach'].includes(path)) path = 'services';
-  if (path === 'roi-arbitrage') path = 'time-estimator';
-  const bakedMode = document.documentElement.dataset.track;
-  const requested = params.get('mode') || (segment === 'marketing' ? 'mind' : history.state?.track) || (initial ? bakedMode : 'machine');
-  const mode = Object.hasOwn(content.tracks, requested) ? requested : 'machine';
-  navigate(path || 'hero', mode, { initial, restore: !initial });
-}
-
-window.addEventListener('popstate', () => loadLocation(false));
-document.addEventListener('click', event => {
-  if (!event.target.closest('.bar')) menu(false);
-  if (event.target.closest('[data-close]')) event.target.closest('dialog').close();
-  const link = event.target.closest('a[href^="#"], .choose-track button');
-  if (!link || link.hash === '#main' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  const destination = link.hash?.slice(1) || (activePage === 'about' ? 'about' : 'hero');
-  navigate(destination, link.dataset.mode || track);
-});
-all('dialog').forEach(dialog => {
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+function setupStrategy() {
+  content.strategy.forEach((item, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = item.tab;
+    button.addEventListener('click', () => renderPillar(i));
+    $('#pillar-options').append(button);
   });
-});
-$('#share-terms').addEventListener('click', async () => {
-  const url = cleanRoutes ? location.href : canonicalOrigin + '/terms';
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: document.title, url });
-      return;
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-    }
-  }
-  copy(url);
-});
+  renderPillar(0);
+}
 
-// Value models. Keep full precision until formatting the displayed amounts.
-const integer = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-const count = number => integer.format(number);
-const usd = number => money.format(number);
-const out = (key, value) => { $(`output[for="${key}"]`).value = value; };
-const timeForm = $('#labor');
-const authority = $('#authority');
-
-const timeUnits = new Intl.NumberFormat('en-US', { maximumFractionDigits: 5 });
+// The wasted hours calculator follows the team's own example: five people losing
+// two hours a day is 10 hours a day, 220 a month and more than 27 working days.
 const WORKDAYS_PER_MONTH = 22;
 const HOURS_PER_WORKDAY = 8;
-function timeModel() {
-  const people = timeForm.elements.operators.valueAsNumber;
-  const perPerson = timeForm.elements.hours.valueAsNumber;
-  const daily = people * perPerson;
+const upTo = digits => {
+  const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: digits });
+  return number => format.format(number);
+};
+const count = upTo(0);
+const oneDecimal = upTo(1);
+const twoDecimals = upTo(2);
+const plural = (number, one, many) => `${oneDecimal(number)} ${number === 1 ? one : many}`;
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const usd = number => money.format(number);
+const out = (key, value) => { $(`output[for="${key}"]`).value = value; };
+
+function timeModel(form) {
+  const people = form.elements.operators.valueAsNumber;
+  const hours = form.elements.hours.valueAsNumber;
+  const daily = people * hours;
   const monthly = daily * WORKDAYS_PER_MONTH;
   const days = monthly / HOURS_PER_WORKDAY;
-  const equivalent = daily / HOURS_PER_WORKDAY;
-  const fmt = n => timeUnits.format(n);
-  const peopleLabel = `${people} ${people === 1 ? 'person' : 'people'}`;
-  const hourLabel = `${fmt(perPerson)} ${perPerson === 1 ? 'hour' : 'hours'}`;
-  out('operators', peopleLabel);
-  out('hours', hourLabel);
-  timeForm.elements.operators.setAttribute('aria-valuetext', peopleLabel);
-  timeForm.elements.hours.setAttribute('aria-valuetext', hourLabel + ' per person per day');
-  $('#monthly-hours').textContent = fmt(monthly);
-  $('#daily-hours').textContent = fmt(daily);
-  $('#monthly-days').textContent = fmt(days);
-  const share = perPerson / HOURS_PER_WORKDAY;
-  $('.time-meter i').style.transform = `scaleX(${share})`;
-  $('#day-share').textContent = `${fmt(share * 100)}%`;
-  const units = Number(equivalent.toFixed(2));
-  const capacity = `${units !== equivalent ? 'approximately ' : ''}${fmt(units)}`;
-  $('#capacity-story').textContent = daily === 0 ? 'No time is allocated to this task.'
-    : `That’s ${capacity} “ghost ${units === 1 ? 'employee' : 'employees'}”: the full-time capacity this task uses, not a headcount reduction.`;
-  return `Time estimate: ${peopleLabel}, ${hourLabel} per person per day.
-• Team time on this task: ${fmt(daily)} hours/day and ${fmt(monthly)} hours/month.
-• Equivalent to ${fmt(days)} eight-hour workdays per month, or ${capacity} full-time people.
-• Based on ${WORKDAYS_PER_MONTH} working days/month. This estimates time consumed, not guaranteed savings.`;
+  const ghosts = daily / HOURS_PER_WORKDAY;
+
+  const team = plural(people, 'person', 'people');
+  const time = plural(hours, 'hour', 'hours');
+  for (const [key, label] of [['operators', team], ['hours', time]]) {
+    out(key, label);
+    form.elements[key].setAttribute('aria-valuetext', label);
+  }
+  $('#ghost-employees').textContent = twoDecimals(ghosts);
+  $('#daily-hours').textContent = oneDecimal(daily);
+  $('#monthly-hours').textContent = count(monthly);
+  $('#monthly-days').textContent = oneDecimal(days);
+
+  const spare = days % 1;
+  const nearest = spare > .5 ? Math.ceil(days) : Math.floor(days);
+  const roughly = spare === 0 ? '' : spare > .5 ? 'almost ' : 'over ';
+  const workdays = `${roughly}${plural(nearest, 'working day', 'working days')}`;
+  const months = Math.floor(ghosts);
+  const worth = months === 0 ? `${count(ghosts * 100)}% of a month’s worth of working time`
+    : months === 1 ? 'an entire month’s worth of working time'
+    : `${ghosts > months ? 'over ' : ''}${months} entire months’ worth of working time, every month`;
+  $('#time-story').innerHTML = `That’s ${plural(daily, 'hour', 'hours')} every single day and approximately ${count(monthly)} working hours a month: ${workdays} of employee time. <strong>You’re paying for ${worth}.</strong>`;
+  return `Wasted hours estimate: ${team}, ${time} per person per day.
+• Wasted hours: ${oneDecimal(daily)} a day, approximately ${count(monthly)} a month
+• Employee time: ${oneDecimal(days)} working days a month
+• Ghost employees paid: ${twoDecimals(ghosts)}
+• Based on an ${HOURS_PER_WORKDAY}-hour day and ${WORKDAYS_PER_MONTH} working days a month`;
 }
 
 const cadence = {
@@ -331,7 +333,7 @@ const cadence = {
   '4x/week': { posts: 17, factor: .36, intent: .0018 },
   Daily: { posts: 26, factor: .44, intent: .0022 }
 };
-function authorityModel() {
+function authorityModel(authority) {
   const { reach, pace, deal } = Object.fromEntries(new FormData(authority));
   const { posts, factor, intent } = cadence[pace];
   const impressions = Math.round(reach * factor * posts);
@@ -355,81 +357,25 @@ function authorityModel() {
 • Pipeline value per quarter: ${usd(pipeline)}`;
 }
 
-const brief = $('#brief');
-let attached = '';
-function attachBrief(summary, scope) {
-  let note = brief.value.trim();
-  if (note === content.tracks[track].prompt) note = '';
-  if (attached && note.endsWith(attached)) note = note.slice(0, -attached.length).trim();
-  const result = [note, summary].filter(Boolean).join('\n\n');
-  if (result.length > brief.maxLength) {
-    notify('Please shorten your note before adding this estimate.');
-    return;
-  }
-  brief.value = result;
-  attached = summary;
-  $('#attached').hidden = false;
-  $('#intake-feedback').replaceChildren();
-  $('#scope').value = scope;
-  navigate('contact');
-}
-brief.addEventListener('input', () => { $('#attached').hidden = !attached || !brief.value.includes(attached); });
-for (const [form, update, scope] of [[timeForm, timeModel, 'Automation Services'], [authority, authorityModel, 'Marketing Services']]) {
-  form.addEventListener('input', update);
+function setupEstimator(form, model, scope) {
+  form.addEventListener('input', () => model(form));
   form.addEventListener('submit', event => {
     event.preventDefault();
-    attachBrief(update(), scope);
+    startEnquiry(model(form), scope, true);
   });
-  update();
+  model(form);
 }
 
-// No submission is reported as delivered without a positive server acknowledgment.
-const intake = $('#intake');
-const feedback = $('#intake-feedback');
-function offerDraft(data) {
-  const subject = `${data.serviceScope} — ${data.name}`;
-  const text = `${data.name}\n${data.contact}\n\n${data.projectBrief}`;
-  const link = document.createElement('a');
-  link.textContent = 'Open email draft ↗';
-  link.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-  feedback.replaceChildren('Not sent. You can email your enquiry instead: ', link);
+function setupQuestions() {
+  $('#who-we-help').addEventListener('click', event => {
+    const button = event.target.closest('[data-need-scope]');
+    if (!button) return;
+    const question = button.closest('details').querySelector('summary span').textContent;
+    startEnquiry(`I’d like to discuss: ${question}`, button.dataset.needScope, false);
+  });
 }
-intake.addEventListener('input', event => {
-  event.target.setCustomValidity('');
-  feedback.replaceChildren();
-});
-intake.addEventListener('submit', async event => {
-  event.preventDefault();
-  const data = Object.fromEntries([...new FormData(intake)].map(([key, value]) => [key, value.trim()]));
-  if (data.trapField) return;
-  const invalid = (key, message) => {
-    intake.elements[key].setCustomValidity(message);
-    intake.elements[key].reportValidity();
-  };
-  if (data.name.length < 2) return invalid('name', 'Please provide a valid name or organization.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact) && !/^(https?:\/\/)?([a-z]+\.)?linkedin\.com\/(in|company)\/\S+$/i.test(data.contact)) {
-    return invalid('contact', 'Please provide a valid email or LinkedIn profile URL.');
-  }
-  if (data.projectBrief.length < 10) return invalid('projectBrief', 'Please describe what you would like to improve in at least 10 characters.');
-  if (location.protocol === 'file:') return offerDraft(data);
-  const send = intake.querySelector('[type="submit"]');
-  send.disabled = true;
-  feedback.textContent = 'Sending enquiry…';
-  try {
-    const response = await fetch('/api/advisory', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...data, activeMode: track }), signal: AbortSignal.timeout(12000)
-    });
-    if (!response.ok || !(await response.json()).success) return offerDraft(data);
-    feedback.textContent = 'Enquiry received. Thank you for contacting CrystalSteed.';
-  } catch {
-    offerDraft(data);
-  } finally {
-    send.disabled = false;
-  }
-});
 
-// Concierge and command search share the same destinations as the masthead.
+// Concierge and command search lead to the same pages as the masthead.
 const aira = $('#aira');
 const conversation = $('#conversation');
 function greet() {
@@ -443,11 +389,9 @@ conversation.addEventListener('click', event => {
   if (!mode) return;
   if (mode === 'back') greet();
   else {
-    const data = content.tracks[mode];
-    conversation.innerHTML = `<p>${data.summary}</p>
-      <a href="#${data.primaryTarget}" data-mode="${mode}">${data.primary} →</a>
-      ${data.shortcuts.map(([label, target]) => `<a href="#${target}" data-mode="${mode}">${label} ↗</a>`).join('')}
-      <a href="#contact" data-mode="${mode}">Talk to us →</a>
+    const { summary, links } = content.guide[mode];
+    conversation.innerHTML = `<p>${summary}</p>
+      ${links.map(([label, path]) => `<a href="${siteHref(path)}">${label} →</a>`).join('')}
       <button data-guide="back">← All services</button>`;
   }
   conversation.querySelector('button, a').focus();
@@ -475,7 +419,7 @@ function selectCommand(index) {
 function searchCommands() {
   const needle = command.value.toLowerCase().trim();
   matches = content.commands.filter(item => (!item.track || item.track === track) &&
-    [item.title, item.description, item.keyword, item.action].join(' ').toLowerCase().includes(needle));
+    [item.title, item.description, item.keyword].join(' ').toLowerCase().includes(needle));
   command.removeAttribute('aria-activedescendant');
   suggestions.innerHTML = matches.map((item, i) => `
     <div role="option" data-index="${i}" id="option-${i}">${item.title}<small>${item.description}</small></div>`
@@ -483,12 +427,11 @@ function searchCommands() {
   selectCommand(0);
 }
 function runCommand(index) {
-  if (!matches[index]) return;
-  const { action } = matches[index];
+  const item = matches[index];
+  if (!item) return;
   palette.close();
-  if (Object.hasOwn(content.tracks, action)) navigate('hero', action);
-  else if (action === 'concierge') $('#concierge').click();
-  else navigate(action);
+  if (item.action === 'concierge') $('#concierge').click();
+  else visit(item.href);
 }
 function openCommands() {
   document.querySelector('dialog[open]')?.close();
@@ -523,8 +466,9 @@ document.addEventListener('keydown', event => {
     toggle.focus();
   }
   const group = event.target.closest('[role="group"]');
-  if (!group || !event.target.matches('button')) return;
-  const buttons = [...group.querySelectorAll('button')];
+  // Only sets of choices react to the arrow keys, not buttons that open something.
+  if (!group || !event.target.matches('button[aria-pressed]')) return;
+  const buttons = [...group.querySelectorAll('button[aria-pressed]')];
   const i = buttons.indexOf(event.target);
   const keys = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: buttons.length - 1 };
   if (!Object.hasOwn(keys, event.key)) return;
@@ -536,7 +480,7 @@ document.addEventListener('keydown', event => {
 
 // Each project or client story has one active panel. Navigation is manual:
 // readers can take their time, use the arrow keys, or open the native disclosures.
-function setupShowcases() {
+function setupSwitchers() {
   document.querySelectorAll('[data-switcher]').forEach(widget => {
     const tablist = widget.querySelector('[role="tablist"]');
     const tabs = [...tablist.querySelectorAll('[role="tab"]')];
@@ -566,7 +510,10 @@ function setupShowcases() {
       button.addEventListener('click', () => select(selected + Number(button.dataset.step)));
     });
   });
+}
 
+// Our work: open a dashboard at full size.
+function setupViewer() {
   const viewer = $('#project-viewer');
   const canvas = $('#viewer-canvas');
   const image = $('#viewer-image');
@@ -592,23 +539,56 @@ function setupShowcases() {
   });
   zoom.addEventListener('click', () => setZoom(!viewer.classList.contains('actual-size')));
   viewer.addEventListener('close', () => { image.removeAttribute('src'); });
-
-  $('#who-we-help').addEventListener('click', event => {
-    const button = event.target.closest('[data-need-scope]');
-    if (!button) return;
-    const question = button.closest('details').querySelector('summary span').textContent;
-    const field = $('#brief');
-    const note = field.value.trim() === content.tracks[track].prompt ? '' : field.value.trim();
-    const topic = `I’d like to discuss: ${question}`;
-    const combined = [note, topic].filter(Boolean).join('\n\n');
-    if (!note.includes(topic) && combined.length <= field.maxLength) field.value = combined;
-    const scope = $('#scope');
-    if ([...scope.options].some(option => option.value === button.dataset.needScope)) scope.value = button.dataset.needScope;
-    navigate('contact');
-  });
 }
 
-setupShowcases();
-loadLocation(true);
+// Homepage sections that are pages now. Older links still arrive at the right one.
+const moved = {
+  work: '/work', testimonials: '/clients', contact: '/contact', about: '/about', terms: '/terms',
+  'time-estimator': '/calculator', 'roi-arbitrage': '/calculator', 'who-we-help': '/calculator#who-we-help',
+  'strategy-board': '/strategy', 'authority-model': '/strategy#authority-model',
+  'how-it-works': '/services', 'automation-basics': '/services', approach: '/about#practice-approach'
+};
+function openSection(section, instant) {
+  if ($('#home') && Object.hasOwn(moved, section)) location.replace(siteHref(moved[section]));
+  else goTo(section, instant);
+}
+window.addEventListener('hashchange', () => {
+  if (location.hash.length < 2) return;
+  const section = location.hash.slice(1);
+  if (hosted) history.replaceState(history.state, '', location.pathname + location.search);
+  openSection(section);
+});
+
+function start() {
+  const url = new URL(location.href);
+  const mode = url.searchParams.get('mode');
+  const other = Object.hasOwn(homePaths, mode ?? '') && mode !== track;
+  // A service page opens Contact with its service already chosen.
+  const service = content.services?.[url.searchParams.get('service')];
+  const shared = document.documentElement.hasAttribute('data-shared');
+  showPractice(service?.track ?? (shared && other ? mode : track));
+  if ($('#home') && other) return location.replace(siteHref(homePaths[mode]));
+
+  if ($('#home')) setupHome();
+  if ($('#labor')) setupEstimator($('#labor'), timeModel, 'Automation Services');
+  if ($('#authority')) setupEstimator($('#authority'), authorityModel, 'Marketing Services');
+  if ($('#pillar')) setupStrategy();
+  if ($('#who-we-help')) setupQuestions();
+  if ($('#intake')) setupEnquiry(service);
+  if ($('#subscribe')) setupSubscribe();
+  if ($('#topics')) setupTopics();
+  if ($('#project-viewer')) setupViewer();
+  setupSwitchers();
+
+  const section = url.hash.slice(1);
+  if (hosted) {
+    ['mode', 'theme', 'motion', 'page', 'service'].forEach(key => url.searchParams.delete(key));
+    url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+  if (section) openSection(section, true);
+}
+
+start();
 scrollHeader();
 setupStudioMotion();
