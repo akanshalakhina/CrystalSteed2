@@ -5,6 +5,12 @@ const arrow = '<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>';
 const tags = points => `<ul class="tags">${points.map(point => `<li>${esc(point)}</li>`).join('')}</ul>`;
 const twoDigits = number => String(number).padStart(2, '0');
 
+// Photographs rest in black and white and take their colour on hover.
+export function photograph(picture, imageUrl, { className = 'photo', eager = false } = {}) {
+  return `<span class="${className}"><img class="bw-photo" src="${imageUrl(picture.src)}" alt="${esc(picture.alt)}" width="960" height="640" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></span>`;
+}
+export const collage = (pictures, imageUrl) => `<div class="collage">${pictures.map(picture => photograph(picture, imageUrl, { eager: true })).join('')}</div>`;
+
 function pageBar(back, label, attributes = '') {
   return `<div class="spread page-bar"><a class="text-link" ${back.home ? 'data-home ' : ''}href="${back.href}">← ${back.text}</a><span class="eyebrow"${attributes}>${esc(label)}</span></div>`;
 }
@@ -19,7 +25,7 @@ export const metrics = items => items.map((item, index) => `
 // The homepage leads to the other pages instead of containing them.
 export function doorways(items, voices, imageUrl) {
   const visuals = {
-    image: item => `<img src="${imageUrl(item.image)}" alt="" loading="lazy" decoding="async">`,
+    image: item => `<img class="bw-photo" src="${imageUrl(item.image)}" alt="" loading="lazy" decoding="async">`,
     figure: item => `<span class="doorway-figure"><strong>${esc(item.figure[0])}</strong>${esc(item.figure[1])}</span>`,
     steps: item => `<span class="doorway-steps">${item.steps.map(step => `<span>${esc(step)}</span>`).join('')}</span>`,
     voices: () => `<span class="doorway-voices"><span class="doorway-quote">“</span>${voices.map(voice => `<span class="voice-initials">${esc(voice.initials)}</span>`).join('')}</span>`
@@ -32,24 +38,26 @@ export function doorways(items, voices, imageUrl) {
             </a>`).join('');
 }
 
-export function serviceList(items) {
+export function serviceList(items, imageUrl) {
   return `<div class="service-list">${items.map((service, index) => `
     <details${index ? '' : ' open'}><summary><span class="eyebrow">${esc(service.label)}</span><span>${esc(service.title)}</span></summary>
-      <div class="answer"><p>${esc(service.description)}</p>${tags(service.points)}
-        <a class="text-link service-more" href="/services/${service.slug}" aria-label="See what’s included in ${esc(service.title)}">See what’s included →</a></div>
+      <div class="answer">${photograph(service.photo, imageUrl)}
+        <div><p>${esc(service.description)}</p>${tags(service.points)}
+          <a class="text-link service-more" href="/services/${service.slug}" aria-label="See what’s included in ${esc(service.title)}">See what’s included →</a></div></div>
     </details>`).join('')}</div>`;
 }
 
-export function servicesPage(tracks) {
+export function servicesPage(tracks, imageUrl) {
   const sections = Object.entries(tracks).map(([mode, practice]) => {
     const id = practices[mode].name.toLowerCase();
     return `<section id="${id}" aria-labelledby="${id}-title">
         <header class="founder-header"><span class="tag">${practices[mode].name}</span><h2 id="${id}-title">${esc(practice.services.heading[1])}</h2></header>
         <div class="service-cards">${practice.services.items.map(service => `
-          <article class="service-card"><span class="eyebrow">${esc(service.label)}</span>
-            <h3><a href="/services/${service.slug}">${esc(service.title)}</a></h3>
-            <p>${esc(service.description)}</p>${tags(service.points)}
-            <a class="text-link" href="/services/${service.slug}" aria-label="See what’s included in ${esc(service.title)}">See what’s included →</a>
+          <article class="service-card with-photo"><a class="photo-link" href="/services/${service.slug}" tabindex="-1" aria-hidden="true">${photograph({ ...service.photo, alt: '' }, imageUrl)}</a>
+            <div class="service-copy"><span class="eyebrow">${esc(service.label)}</span>
+              <h3><a href="/services/${service.slug}">${esc(service.title)}</a></h3>
+              <p>${esc(service.description)}</p>${tags(service.points)}
+              <a class="text-link" href="/services/${service.slug}" aria-label="See what’s included in ${esc(service.title)}">See what’s included →</a></div>
           </article>`).join('')}
         </div>
       </section>`;
@@ -75,15 +83,16 @@ export function approachPanels(tracks) {
         ${approachSteps(approach, 4)}</div>`).join('\n        ');
 }
 
-export function servicePage({ service, track }, tracks) {
+export function servicePage({ service, track }, tracks, imageUrl) {
   const practice = tracks[track];
   const { name } = practices[track];
   const others = practice.services.items.filter(item => item !== service);
   return `<article id="service-page" class="wrap document">
       ${pageBar({ href: `/services#${name.toLowerCase()}`, text: 'All services' }, service.label)}
-      <header class="page-lead"><span class="tag">${name} service</span><h1>${esc(service.title)}</h1>
+      <header class="page-lead with-media"><div><span class="tag">${name} service</span><h1>${esc(service.title)}</h1>
         <p>${esc(service.description)}</p>
-        <div class="actions"><a class="btn" href="/contact?service=${service.slug}">Talk to us about this ${arrow}</a>${track === 'machine' ? '<a class="text-link" href="/work">See our work →</a>' : ''}</div>
+        <div class="actions"><a class="btn" href="/contact?service=${service.slug}">Talk to us about this ${arrow}</a>${track === 'machine' ? '<a class="text-link" href="/work">See our work →</a>' : ''}</div></div>
+        ${photograph(service.photo, imageUrl, { eager: true })}
       </header>
       <section aria-labelledby="included-title">
         <header class="founder-header"><span class="tag">${esc(service.title)}</span><h2 id="included-title">What’s included.</h2></header>
@@ -109,7 +118,7 @@ export function founderCards(founders, imageUrl) {
   return founders.map(person => {
     const initials = person.name.split(' ').map(word => word[0]).join('');
     const portrait = person.photo
-      ? `<img class="avatar" alt="${esc(person.name)}" src="${imageUrl(person.photo)}" width="76" height="76" loading="lazy">`
+      ? `<img class="avatar bw-photo" alt="${esc(person.name)}" src="${imageUrl(person.photo)}" width="76" height="76" loading="lazy">`
       : `<span class="avatar" aria-hidden="true">${esc(initials)}</span>`;
     const { name, home } = practices[person.mode];
     return `<article>${portrait}<span class="eyebrow">${esc(person.discipline)}</span><h3>${esc(person.name)}</h3>
@@ -166,7 +175,7 @@ export function clientsPage({ machine, mind }) {
 }
 
 // Marketing work gets this page once the team supplies samples.
-export function marketingWorkPage(samples) {
+export function marketingWorkPage(samples, imageUrl) {
   return `<article id="marketing-work-page" class="wrap document">
       ${pageBar(backHome, 'Our work')}
       <header class="page-lead"><span class="tag">Selected work</span><h1>Marketing we have made.</h1></header>
@@ -174,7 +183,7 @@ export function marketingWorkPage(samples) {
         <div class="service-cards">${samples.map(sample => {
           if (!sample.title || !sample.description) throw new Error('Marketing samples need a title and a description.');
           return `
-          <article class="service-card"><h3>${esc(sample.title)}</h3><p>${esc(sample.description)}</p>${sample.url ? `<a class="text-link" href="${esc(httpsLink(sample.url))}" target="_blank" rel="noopener">View work ↗</a>` : ''}</article>`;
+          <article class="service-card${sample.photo ? ' with-photo' : ''}">${sample.photo ? photograph({ src: sample.photo, alt: sample.title }, imageUrl) : ''}<div class="service-copy"><h3>${esc(sample.title)}</h3><p>${esc(sample.description)}</p>${sample.url ? `<a class="text-link" href="${esc(httpsLink(sample.url))}" target="_blank" rel="noopener">View work ↗</a>` : ''}</div></article>`;
         }).join('')}
         </div>
       </section>
@@ -204,11 +213,13 @@ const longDate = date => new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', t
 const readingTime = entry => `${Math.max(1, Math.round(entry.paragraphs.join(' ').split(/\s+/).length / 200))} min read`;
 const byline = entry => `<span class="eyebrow"><time datetime="${entry.date}">${longDate(entry.date)}</time> · ${readingTime(entry)}</span>`;
 
-function entryCard(resource, entry, level) {
+function entryCard(resource, entry, level, imageUrl) {
   const href = `/${resource.slug}/${entry.slug}`;
-  return `<article class="service-card" data-topics="${esc((entry.topics ?? []).join('|'))}">${byline(entry)}
-            <h${level}><a href="${href}">${esc(entry.title)}</a></h${level}><p>${esc(entry.summary)}</p>${entry.topics?.length ? tags(entry.topics) : ''}
-            <a class="text-link" href="${href}" aria-label="Read ${esc(entry.title)}">Read more →</a>
+  const picture = entry.photo ? `<a class="photo-link" href="${href}" tabindex="-1" aria-hidden="true">${photograph({ src: entry.photo, alt: '' }, imageUrl)}</a>` : '';
+  return `<article class="service-card${picture ? ' with-photo' : ''}" data-topics="${esc((entry.topics ?? []).join('|'))}">${picture}
+            <div class="service-copy">${byline(entry)}
+              <h${level}><a href="${href}">${esc(entry.title)}</a></h${level}><p>${esc(entry.summary)}</p>${entry.topics?.length ? tags(entry.topics) : ''}
+              <a class="text-link" href="${href}" aria-label="Read ${esc(entry.title)}">Read more →</a></div>
           </article>`;
 }
 
@@ -223,7 +234,7 @@ function subscribeForm(resource) {
         </form>`;
 }
 
-export function resourcePage({ resource, entries }) {
+export function resourcePage({ resource, entries }, imageUrl) {
   const topics = [...new Set(entries.flatMap(entry => entry.topics ?? []))];
   const filter = topics.length > 1
     ? `<div class="choices" id="topics" role="group" aria-label="Filter by topic"><button type="button" data-topic="" aria-pressed="true">All</button>${topics.map(topic =>
@@ -231,7 +242,7 @@ export function resourcePage({ resource, entries }) {
     : '';
   const list = entries.length
     ? `${filter}<div class="service-cards entry-list">
-          ${entries.map(entry => entryCard(resource, entry, 2)).join('\n          ')}
+          ${entries.map(entry => entryCard(resource, entry, 2, imageUrl)).join('\n          ')}
         </div>`
     : `<p class="empty-note">${esc(resource.empty)}</p>`;
   return `<article id="resource-page" class="wrap document">
@@ -245,7 +256,7 @@ export function resourcePage({ resource, entries }) {
 
 // A paragraph that starts with "## " becomes a subheading.
 const prose = paragraph => paragraph.startsWith('## ') ? `<h2>${esc(paragraph.slice(3))}</h2>` : `<p>${esc(paragraph)}</p>`;
-export function entryPage({ resource, entry, entries }) {
+export function entryPage({ resource, entry, entries }, imageUrl) {
   const others = entries.filter(item => item !== entry).slice(0, 2);
   return `<article id="entry-page" class="wrap document">
       ${pageBar({ href: `/${resource.slug}`, text: resource.label }, readingTime(entry))}
@@ -255,7 +266,7 @@ export function entryPage({ resource, entry, entries }) {
       </section>
       ${others.length ? `<section aria-labelledby="more-title">
         <header class="founder-header"><span class="tag">${esc(resource.label)}</span><h2 id="more-title">Read next.</h2></header>
-        <div class="service-cards">${others.map(item => entryCard(resource, item, 3)).join('')}</div>
+        <div class="service-cards">${others.map(item => entryCard(resource, item, 3, imageUrl)).join('')}</div>
       </section>` : ''}
     </article>`;
 }

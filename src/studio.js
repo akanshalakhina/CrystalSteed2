@@ -1,11 +1,12 @@
 // Shared by every page. Only the bundled editorial copy is interpolated as
 // markup; visitor and API text is assigned to value or textContent.
-const content = __CS_CONTENT__;
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const email = 'anshrudra@crystalsteed.in';
 const pairs = entries => entries.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('');
 const setPressed = (button, selected) => button.setAttribute('aria-pressed', String(selected));
+const pageData = () => JSON.parse($('#page-data').textContent);
+let content = pageData();
 let track = document.documentElement.dataset.track;
 let notificationTimer;
 
@@ -38,8 +39,8 @@ async function copy(text) {
   }
 }
 
-// Every page is a document of its own. A copy opened from disk has no other
-// pages beside it, so its links lead to the live site.
+// Every page is a document of its own with its own address. A copy opened from
+// disk has no other pages beside it, so its links lead to the live site.
 const siteOrigin = new URL($('link[rel="canonical"]').href).origin;
 const hosted = /^https?:$/.test(location.protocol);
 const siteHref = path => (hosted ? '' : siteOrigin) + path;
@@ -61,10 +62,6 @@ function showPractice(mode) {
   const tone = getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
   if (tone) $('meta[name="theme-color"]').content = tone;
 }
-all('[data-practice]').forEach(button => {
-  button.addEventListener('click', () => showPractice(button.dataset.practice));
-});
-
 const header = $('.site-header');
 const toggle = $('#menu-toggle');
 function menu(open) {
@@ -89,38 +86,199 @@ function goTo(section, instant = false) {
   target.focus({ preventScroll: true });
   return true;
 }
+const samePage = url => url.pathname === location.pathname && url.search === location.search;
 function visit(path) {
   const url = new URL(siteHref(path), location.href);
   if (url.hash && url.pathname === location.pathname && goTo(url.hash.slice(1))) return;
-  location.assign(url);
+  if (hosted) travel(url);
+  else location.assign(url);
 }
-document.addEventListener('click', event => {
-  if (!event.target.closest('.bar')) menu(false);
-  if (event.target.closest('[data-close]')) event.target.closest('dialog').close();
-  const link = event.target.closest('a[href*="#"]');
-  if (!link || link.target || link.hash === '#main' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  const samePage = link.href.split('#')[0] === location.href.split('#')[0];
-  if (samePage && goTo(link.hash.slice(1))) event.preventDefault();
-});
-all('dialog').forEach(dialog => {
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+
+// The line under the current item glides from one menu item to the next.
+const tabLine = $('.tab-line');
+function currentTab(path) {
+  const mode = Object.keys(homePaths).find(key => homePaths[key] === path);
+  if (mode) return $(`.choose-track [data-mode="${mode}"]`);
+  return all('#pages a').find(link => {
+    const { pathname } = new URL(link.href);
+    return path === pathname || path.startsWith(`${pathname}/`);
   });
-});
-$('#share-terms')?.addEventListener('click', async () => {
-  const url = siteOrigin + '/terms';
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: document.title, url });
-      return;
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-    }
+}
+function moveTabLine(path = location.pathname, instant = false) {
+  if (!hosted) return;
+  const tab = currentTab(path);
+  all('#pages a').forEach(link => {
+    if (link !== tab) link.removeAttribute('aria-current');
+    else link.setAttribute('aria-current', new URL(link.href).pathname === path ? 'page' : 'true');
+  });
+  const box = tab?.getBoundingClientRect();
+  const shown = Boolean(box?.width);
+  const jump = instant || !tabLine.classList.contains('is-shown');
+  if (shown) {
+    const left = box.left - tabLine.parentElement.getBoundingClientRect().left;
+    tabLine.classList.toggle('no-glide', jump);
+    tabLine.style.transform = `translateX(${left.toFixed(2)}px) scaleX(${(box.width / 100).toFixed(4)})`;
+    if (jump) tabLine.getBoundingClientRect(); // Apply the jump before gliding is allowed again.
+    tabLine.classList.remove('no-glide');
   }
-  copy(url);
+  tabLine.classList.toggle('is-shown', shown);
+}
+window.addEventListener('resize', () => moveTabLine(location.pathname, true));
+document.fonts?.ready.then(() => moveTabLine(location.pathname, true));
+
+// Page changes follow the DigiSalts site: the page fades out while it rises 8px,
+// then the next one fades in from 12px below, each over 360ms on the same curve.
+const pageMotion = { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' };
+// The site's own style and script files, named after their contents.
+const filesOf = page => [...page.querySelectorAll('link[href^="/assets/studio"], script[src^="/assets/studio"]')]
+  .map(file => file.getAttribute('href') ?? file.getAttribute('src')).join();
+const loadedFiles = filesOf(document);
+const requests = new Map();
+function requestPage(path) {
+  if (!requests.has(path)) {
+    const request = fetch(path).then(response => {
+      if (!response.ok) throw new Error(`${path} answered ${response.status}.`);
+      return response.text();
+    }).then(source => {
+      // Have the photographs at the top of that page ready before it fades in.
+      for (const [tag] of source.matchAll(/<img [^>]*fetchpriority="high"[^>]*>/g)) new Image().src = tag.match(/src="([^"]+)"/)[1];
+      return source;
+    });
+    request.catch(() => requests.delete(path));
+    requests.set(path, request);
+  }
+  return requests.get(path);
+}
+
+let trip = 0;
+let leaving = null;
+const rememberScroll = () => history.replaceState({ ...history.state, y: Math.round(window.scrollY) }, '');
+async function travel(address, { push = true, y = 0 } = {}) {
+  const url = new URL(address, location.href);
+  const turn = ++trip;
+  const main = $('#main');
+  menu(false);
+  all('dialog[open]').forEach(dialog => dialog.close());
+  if (push) rememberScroll();
+  const request = requestPage(url.pathname);
+  moveTabLine(url.pathname);
+  if (document.documentElement.dataset.motion === 'on') {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    leaving ??= main.animate([
+      { opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }
+    ], pageMotion);
+  }
+  // On a slow connection the line at the top shows that the page is on its way.
+  const waiting = setTimeout(() => document.documentElement.toggleAttribute('data-loading', true), 500);
+  let next;
+  try {
+    const faded = leaving && Promise.race([leaving.finished, new Promise(resolve => setTimeout(resolve, 800))]);
+    const [source] = await Promise.all([request, faded]);
+    next = new DOMParser().parseFromString(source, 'text/html');
+    // After a new release the files differ: open the page afresh.
+    if (filesOf(next) !== loadedFiles) throw new Error('The website has been updated.');
+  } catch {
+    if (turn === trip) location.assign(url);
+    return;
+  } finally {
+    clearTimeout(waiting);
+  }
+  if (turn !== trip) return; // The visitor has already chosen another page.
+  document.documentElement.removeAttribute('data-loading');
+  if (push) history.pushState(null, '', url);
+  showPage(next);
+  openPage({ y });
+  const left = leaving;
+  leaving = null;
+  if (document.documentElement.dataset.motion !== 'on') return left?.cancel();
+  const entering = main.animate([
+    { opacity: .001, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }
+  ], pageMotion);
+  left?.cancel();
+  entering.finished.then(() => entering.cancel(), () => { /* Another page took over. */ });
+}
+
+// Put the next document's page between the header and footer that stay.
+function showPage(next) {
+  const root = document.documentElement;
+  document.title = next.title;
+  for (const selector of ['meta[name="description"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]']) {
+    $(selector).content = next.querySelector(selector).content;
+  }
+  $('link[rel="canonical"]').setAttribute('href', next.querySelector('link[rel="canonical"]').getAttribute('href'));
+  $('meta[name="robots"]')?.remove();
+  const robots = next.querySelector('meta[name="robots"]');
+  if (robots) document.head.append(robots);
+  const shared = next.documentElement.hasAttribute('data-shared');
+  root.toggleAttribute('data-shared', shared);
+  if (!shared) track = next.documentElement.dataset.track;
+  root.dataset.track = track;
+  $('#page-data').textContent = next.getElementById('page-data').textContent;
+  content = pageData();
+  $('#page-dialogs').replaceChildren(...next.getElementById('page-dialogs').childNodes);
+  $('#main').replaceChildren(...next.getElementById('main').childNodes);
+  $('#main').focus({ preventScroll: true });
+  $('#route-status').textContent = document.title;
+}
+
+document.addEventListener('click', event => {
+  const { target } = event;
+  if (!target.closest('.bar')) menu(false);
+  if (target.closest('[data-close]')) target.closest('dialog').close();
+  if (target.matches('dialog')) {
+    const rect = target.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) target.close();
+  }
+  const practice = target.closest('[data-practice]');
+  if (practice) showPractice(practice.dataset.practice);
+  const link = target.closest('a[href]');
+  if (!link || event.defaultPrevented || link.target || link.hash === '#main') return;
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const url = new URL(link.href);
+  if (samePage(url) && url.hash) {
+    if (goTo(url.hash.slice(1))) event.preventDefault();
+  } else if (hosted && url.origin === location.origin) {
+    event.preventDefault();
+    if (samePage(url)) window.scrollTo({ top: 0, behavior: document.documentElement.dataset.motion === 'on' ? 'smooth' : 'instant' });
+    else travel(url);
+  }
 });
+if (hosted) {
+  // Fetch a page while the visitor points at its link, so it is ready on the click.
+  const prepare = event => {
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.target || navigator.connection?.saveData) return;
+    const url = new URL(link.href);
+    if (url.origin === location.origin && url.pathname !== location.pathname) requestPage(url.pathname).catch(() => {});
+  };
+  for (const type of ['pointerover', 'focusin', 'touchstart']) document.addEventListener(type, prepare, { passive: true });
+
+  history.scrollRestoration = 'manual';
+  window.addEventListener('popstate', event => {
+    if (location.hash) return; // Someone edited the address; see hashchange below.
+    travel(location.href, { push: false, y: event.state?.y ?? 0 });
+  });
+  let settled;
+  window.addEventListener('scroll', () => {
+    clearTimeout(settled);
+    settled = setTimeout(() => { if (!leaving) rememberScroll(); }, 160);
+  }, { passive: true });
+}
+
+function setupShare() {
+  $('#share-terms').addEventListener('click', async () => {
+    const url = siteOrigin + '/terms';
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    copy(url);
+  });
+}
 
 // An enquiry can start on one page and finish on Contact. The draft stays in
 // this browser tab until the enquiry is received or the tab is closed.
@@ -143,7 +301,7 @@ function startEnquiry(text, serviceScope, isEstimate) {
     return;
   }
   saveDraft({ ...draft, projectBrief, serviceScope, estimate: isEstimate ? text : draft.estimate });
-  location.assign(siteHref('/contact'));
+  visit('/contact');
 }
 
 // Nothing is reported as delivered without a positive server acknowledgement.
@@ -559,7 +717,9 @@ window.addEventListener('hashchange', () => {
   openSection(section);
 });
 
-function start() {
+const motion = setupStudioMotion();
+// Start the page that is on screen: on the first visit and after every page change.
+function openPage({ y = 0, shownAlready = false } = {}) {
   const url = new URL(location.href);
   const mode = url.searchParams.get('mode');
   const other = Object.hasOwn(homePaths, mode ?? '') && mode !== track;
@@ -578,7 +738,9 @@ function start() {
   if ($('#subscribe')) setupSubscribe();
   if ($('#topics')) setupTopics();
   if ($('#project-viewer')) setupViewer();
+  if ($('#share-terms')) setupShare();
   setupSwitchers();
+  motion.mount({ shownAlready });
 
   const section = url.hash.slice(1);
   if (hosted) {
@@ -587,8 +749,11 @@ function start() {
     if (url.href !== location.href) history.replaceState(history.state, '', url);
   }
   if (section) openSection(section, true);
+  else window.scrollTo({ top: y, behavior: 'instant' });
+  scrollHeader();
+  moveTabLine(location.pathname, shownAlready);
 }
 
-start();
-scrollHeader();
-setupStudioMotion();
+// If the page was on screen well before this script, leave what is visible alone.
+const painted = performance.getEntriesByName('first-contentful-paint')[0]?.startTime;
+openPage({ y: history.state?.y ?? 0, shownAlready: painted !== undefined && performance.now() - painted > 250 });
