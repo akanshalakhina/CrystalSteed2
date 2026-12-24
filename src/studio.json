@@ -82,6 +82,10 @@
             "slug": "workflow-automation",
             "label": "Service 01",
             "title": "Workflow Automation",
+            "photo": {
+              "src": "art/photos/workflow-automation.webp",
+              "alt": "Two people mapping out work on paper beside their laptops"
+            },
             "description": "An enquiry should not need three people to copy it from an inbox to a spreadsheet and then into a CRM. We map the handoffs, connect the tools your team already uses, and build in reminders and approval steps so the right person knows what to do next.",
             "points": [
               "Enquiry recorded",
@@ -111,6 +115,10 @@
             "slug": "crm-marketing-automation",
             "label": "Service 02",
             "title": "CRM & Marketing Automation",
+            "photo": {
+              "src": "art/photos/crm-marketing-automation.webp",
+              "alt": "A hand holding a phone in front of an open laptop"
+            },
             "description": "Customer conversations often get scattered across forms, email and sales notes. We bring those details into one CRM, assign each enquiry to an owner and set up reminders or messages based on what the customer does. Your team can see who needs a reply without hunting through separate lists.",
             "points": [
               "Customer records",
@@ -140,6 +148,10 @@
             "slug": "robotic-process-automation",
             "label": "Service 03",
             "title": "Robotic Process Automation (RPA)",
+            "photo": {
+              "src": "art/photos/robotic-process-automation.webp",
+              "alt": "Hands typing on a laptop keyboard"
+            },
             "description": "Some repetitive jobs happen in older software that cannot connect directly to other tools. We build software bots to carry out agreed, rule-based actions such as entering records or transferring figures between screens. When a record is incomplete or an exception needs judgement, it goes back to a person for review.",
             "points": [
               "Repetitive tasks",
@@ -169,6 +181,10 @@
             "slug": "microscripts",
             "label": "Service 04",
             "title": "Microscripts",
+            "photo": {
+              "src": "art/photos/microscripts.webp",
+              "alt": "Lines of code on a dark screen"
+            },
             "description": "Not every bottleneck calls for a new application. A small script can clean up a weekly spreadsheet, rename a batch of files or turn an export into the format another tool expects. We focus on one job, check the result against your examples and show your team how to run it.",
             "points": [
               "Small and focused",
@@ -198,6 +214,10 @@
             "slug": "custom-software-development",
             "label": "Service 05",
             "title": "Custom Software Development",
+            "photo": {
+              "src": "art/photos/custom-software-development.webp",
+              "alt": "A developer working on code at a large screen"
+            },
             "description": "We build custom software, websites, mobile apps and web applications around the people who will use them. That might mean a customer portal, a public website, an internal tool or a product you want to launch. We work with you on the requirements, interface, integrations and testing before handing it over.",
             "points": [
               "Software",
@@ -375,6 +395,10 @@
             "slug": "linkedin-personal-branding",
             "label": "Crystal 01",
             "title": "LinkedIn Personal Branding",
+            "photo": {
+              "src": "art/photos/linkedin-personal-branding.webp",
+              "alt": "A professional in a blazer adjusting a cuff"
+            },
             "description": "We work with founders and leaders to turn their experience into a LinkedIn presence that sounds like them. We start with the buyers you want to reach, refine your profile and shape posts from your own stories and opinions. You review the content before it goes out under your name.",
             "points": [
               "Profile positioning",
@@ -404,6 +428,10 @@
             "slug": "linkedin-corporate-branding",
             "label": "Crystal 02",
             "title": "LinkedIn Corporate Branding",
+            "photo": {
+              "src": "art/photos/linkedin-corporate-branding.webp",
+              "alt": "A team bumping fists over a desk"
+            },
             "description": "A company page should help a buyer understand what you do and why it matters. We refine the page, choose themes that support your sales and hiring goals, and plan regular posts around your people and work. Employee contributions give the company a voice beyond announcements and product updates.",
             "points": [
               "Company page strategy",
@@ -433,6 +461,10 @@
             "slug": "social-media-marketing",
             "label": "Crystal 03",
             "title": "Social Media Marketing",
+            "photo": {
+              "src": "art/photos/social-media-marketing.webp",
+              "alt": "Hands scrolling through a photo feed on a phone"
+            },
             "description": "We choose channels based on where your customers spend time, rather than posting the same thing everywhere. Then we plan the calendar, write the copy and design content that fits each platform. Replies, questions and enquiries help us decide what is useful enough to publish again.",
             "points": [
               "Platform strategy",
@@ -462,6 +494,10 @@
             "slug": "newsletters",
             "label": "Crystal 04",
             "title": "Newsletters",
+            "photo": {
+              "src": "art/photos/newsletters.webp",
+              "alt": "A person reading a business newspaper in an office"
+            },
             "description": "A newsletter gives people a reason to keep hearing from you after the first conversation. We help choose an editorial focus, turn your team’s knowledge into useful editions and set a sending schedule you can sustain. Reader replies and engagement guide what goes into the next issue.",
             "points": [
               "Editorial planning",
@@ -491,6 +527,10 @@
             "slug": "email-marketing",
             "label": "Crystal 05",
             "title": "Email Marketing",
+            "photo": {
+              "src": "art/photos/email-marketing.webp",
+              "alt": "A person typing on a laptop next to an orange briefcase"
+            },
             "description": "Different customers need different follow-ups. We organise your audience into relevant groups and plan campaigns for introductions, product updates or re-engagement. Each email has a clear purpose and next step. We review responses and enquiries with you, so the next campaign reflects what customers actually found useful.",
             "points": [
               "Campaign design",
@@ -520,6 +560,10 @@
             "slug": "blogging",
             "label": "Crystal 06",
             "title": "Blogging",
+            "photo": {
+              "src": "art/photos/blogging.webp",
+              "alt": "Hands writing in an open journal beside a cup of coffee"
+            },
             "description": "We build an article plan around the questions buyers ask before they commit. Your team supplies the expertise; we shape it into clear, searchable articles with practical examples. The result is a library your sales team can share when a prospect needs more detail than a short social post can offer.",
             "points": [
               "Topic strategy",
@@ -549,6 +593,10 @@
             "slug": "openai-ads",
             "label": "Crystal 07",
             "title": "OpenAI Ads",
+            "photo": {
+              "src": "art/photos/openai-ads.webp",
+              "alt": "A man looking at a street full of bright billboards"
+            },
             "description": "We help you decide whether OpenAI’s advertising platform is a fit for the audience you want to reach. If it is, we shape the message, plan targeting and set up measurement around the enquiry or action you want. Reporting connects spend to that goal rather than just counting impressions.",
             "points": [
               "Campaign setup",
@@ -890,6 +938,24 @@
       "location": "Surat, Gujarat",
       "bio": "Swetaa brings more than a decade of experience across operations consulting, HR and digital marketing to her work with B2B founders. She draws out the stories behind their expertise and helps them build a recognisable voice on LinkedIn.",
       "photo": null
+    }
+  ],
+  "aboutPhotos": [
+    {
+      "src": "art/photos/studio-desk.webp",
+      "alt": "A person working at a long desk in an open office"
+    },
+    {
+      "src": "art/photos/studio-meeting.webp",
+      "alt": "Hands around a wooden table with notes, phones and coffee"
+    },
+    {
+      "src": "art/photos/studio-screens.webp",
+      "alt": "A workstation with code on two screens"
+    },
+    {
+      "src": "art/photos/studio-lounge.webp",
+      "alt": "A bright shared workspace with plants and yellow cushions"
     }
   ],
   "offices": [

@@ -65,8 +65,10 @@ def homepages(page):
         expect(find("#home > section")).to_have_count(4)
         expect(find("#work, #testimonials, #time-estimator, #contact, #marketing-questions, #workbench, #sandbox")).to_have_count(0)
         expect(find(".service-list details")).to_have_count(services)
-        for description in find(".service-list .answer > p").all_text_contents():
-            assert 45 <= len(description.split()) <= 60, description
+        descriptions = find(".service-list .answer p").all_text_contents()
+        assert len(descriptions) == services
+        assert all(45 <= len(description.split()) <= 60 for description in descriptions), descriptions
+        expect(find(".service-list .answer .bw-photo")).to_have_count(services)
         shown = find(".node-logo").evaluate_all("nodes => nodes.map(el => el.getAttribute('href'))")
         assert shown == [f"#logo-{name}" for name in logos]
         assert all(find(reference).count() == 1 for reference in shown)
@@ -79,10 +81,9 @@ def homepages(page):
         page.keyboard.press("Escape")
         find(".metric").first.press("ArrowRight")
         expect(find("#detail")).to_be_hidden()
-    descriptions = {}
     visit(page, "")
     find(".service-list summary").last.click()
-    descriptions = find(".service-list .answer > p").all_text_contents()
+    descriptions = find(".service-list .answer p").all_text_contents()
     assert all(word in descriptions[-1] for word in ["software", "websites", "mobile apps", "web applications"])
     # Each doorway opens the page it names.
     for index, target in enumerate(["work", "calculator", "clients"]):
@@ -238,8 +239,9 @@ def services(page):
     visit(page, "services")
     expect(find("#automation .service-card")).to_have_count(5)
     expect(find("#marketing .service-card")).to_have_count(7)
-    for description in find(".service-card > p").all_text_contents():
-        assert 45 <= len(description.split()) <= 60, description
+    descriptions = find(".service-copy > p").all_text_contents()
+    assert len(descriptions) == 12
+    assert all(45 <= len(description.split()) <= 60 for description in descriptions), descriptions
     for address in find(".service-card h3 a").evaluate_all("links => links.map(link => link.getAttribute('href'))"):
         visit(page, address.lstrip("/"))
         expect(find("#service-page h1")).to_be_visible()
@@ -479,6 +481,130 @@ def motion(page):
     page.set_viewport_size({"width": 1440, "height": 900})
 
 
+def page_changes(page):
+    """The change between pages follows the DigiSalts site: same distances, timing and curve."""
+    find = page.locator
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.emulate_media(reduced_motion="no-preference")
+    visit(page, "about")
+    page.evaluate("""() => {
+        const original = Element.prototype.animate;
+        window.kept = document.querySelector('.site-header');
+        window.steps = [];
+        Element.prototype.animate = function (frames, options) {
+            if (this.id === 'main') window.steps.push({frames, options});
+            return original.apply(this, arguments);
+        };
+    }""")
+    page.evaluate("window.scrollTo({top: 700, behavior: 'instant'})")
+    page.wait_for_timeout(300)
+
+    def line_is_under(link):
+        page.wait_for_function("""selector => {
+            const line = document.querySelector('.tab-line').getBoundingClientRect();
+            const tab = document.querySelector(selector).getBoundingClientRect();
+            return Math.abs(line.left - tab.left) < 1 && Math.abs(line.width - tab.width) < 1;
+        }""", arg=link)
+
+    line_is_under('#pages a[href="/about"]')
+    find('#pages a[href="/services"]').click()
+    page.wait_for_url(f"{SITE}/services")
+    expect(find("#main h1")).to_have_text("Services.")
+    assert page.title() == "Automation & Marketing Services | CrystalSteed"
+    expect(find('link[rel="canonical"]')).to_have_attribute("href", "https://crystalsteed2.vercel.app/services")
+    assert page.evaluate("window.kept === document.querySelector('.site-header')"), "The header must stay in place"
+    leave, enter = page.evaluate("window.steps")
+    curve = {"duration": 360, "easing": "cubic-bezier(0.16, 1, 0.3, 1)", "fill": "both"}
+    assert leave == {"frames": [{"opacity": 1, "transform": "none"}, {"opacity": 0, "transform": "translateY(-8px)"}], "options": curve}
+    assert enter == {"frames": [{"opacity": 0.001, "transform": "translateY(12px)"}, {"opacity": 1, "transform": "none"}], "options": curve}
+    line_is_under('#pages a[href="/services"]')
+    page.wait_for_function("document.querySelector('#main').getAnimations().length === 0")
+    assert find("#main").evaluate("el => getComputedStyle(el).opacity + getComputedStyle(el).transform") == "1none"
+
+    # Back returns to the place on the page the visitor left.
+    page.go_back()
+    page.wait_for_url(f"{SITE}/about")
+    expect(find("#main h1")).to_have_text("Two partners, one practice.")
+    page.wait_for_function("Math.abs(scrollY - 700) < 3")
+    page.go_forward()
+    expect(find("#main h1")).to_have_text("Services.")
+
+    # Several quick clicks end on the last choice, once.
+    find('#pages a[href="/work"]').click()
+    find('#pages a[href="/clients"]').click()
+    find('#pages a[href="/faqs"]').click()
+    page.wait_for_url(f"{SITE}/faqs")
+    expect(find("#main h1")).to_have_text("FAQs.")
+    line_is_under('#pages a[href="/faqs"]')
+    page.wait_for_timeout(500)
+    expect(find("#main h1")).to_have_text("FAQs.")
+    find('.choose-track [data-mode="mind"]').click()
+    page.wait_for_url(f"{SITE}/marketing")
+    expect(find("html")).to_have_attribute("data-track", "mind")
+    line_is_under('.choose-track [data-mode="mind"]')
+    assert find("#hero").get_attribute("data-in-view") == ""
+    find(".advisory").click()
+    page.wait_for_url(f"{SITE}/contact")
+    expect(find(".tab-line")).not_to_have_class("tab-line is-shown")
+    assert page.evaluate("window.kept === document.querySelector('.site-header')")
+
+    # A slow answer shows on the line at the top until the page is there.
+    held = []
+    page.route(f"{SITE}/privacy-policy", lambda route: held.append(route))
+    find('.site-footer a[href="/privacy-policy"]').last.click()
+    page.wait_for_function("document.documentElement.hasAttribute('data-loading')")
+    for route in held:
+        respond(route)
+    page.wait_for_url(f"{SITE}/privacy-policy")
+    expect(find("#main h1")).to_have_text("Privacy policy.")
+    assert not page.evaluate("document.documentElement.hasAttribute('data-loading')")
+    page.unroute(f"{SITE}/privacy-policy")
+
+    # A page that cannot be fetched, or a newer release, simply opens normally.
+    page.route(f"{SITE}/terms", lambda route: route.fulfill(
+        body=(DIST / "terms.html").read_text(encoding="utf-8").replace("/assets/studio.", "/assets/newer.", 1), content_type="text/html"
+    ) if route.request.resource_type == "fetch" else respond(route))
+    find('.site-footer a[href="/terms"]').last.click()
+    page.wait_for_url(f"{SITE}/terms")
+    expect(find("#main h1")).to_have_text("Terms of engagement.")
+    assert page.evaluate("window.kept === undefined"), "A newer release needs a fresh page"
+    page.unroute(f"{SITE}/terms")
+    page.emulate_media(reduced_motion="reduce")
+
+
+def photographs(browser):
+    """Black and white when idle, in colour when pointed at or, on touch screens, in view."""
+    filters = "el => getComputedStyle(el).filter"
+    context = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="no-preference")
+    page = context.new_page()
+    page.route("https://**/*", respond)
+    for address, surface, photo in [
+        ("services", ".service-card", ".service-card .bw-photo"), ("about", ".mascot-card", ".mascot-card .bw-photo"),
+        ("services/blogging", ".with-media > .photo", ".with-media .bw-photo"), ("work", ".screen-open", ".screen-open .bw-photo"),
+    ]:
+        visit(page, address)
+        image = page.locator(photo).first
+        image.scroll_into_view_if_needed()
+        page.mouse.move(2, 2)
+        page.wait_for_timeout(600)
+        assert image.evaluate(filters).startswith("grayscale(1)"), address
+        assert image.evaluate("el => getComputedStyle(el).transitionDuration") == "0.45s, 0.6s"
+        page.locator(surface).first.hover()
+        page.wait_for_function("selector => getComputedStyle(document.querySelector(selector)).filter.startsWith('grayscale(0)')", arg=photo)
+        page.locator(photo).first.evaluate("el => el.decode()")
+    context.close()
+
+    context = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    page.route("https://**/*", respond)
+    visit(page, "services")
+    image = page.locator(".service-card .bw-photo").nth(2)
+    assert image.evaluate(filters).startswith("grayscale(1)")
+    image.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
+    page.wait_for_function("getComputedStyle(document.querySelectorAll('.service-card .bw-photo')[2]).filter.startsWith('grayscale(0)')")
+    context.close()
+
+
 def navigation(page):
     find = page.locator
     for width, height in [(1440, 900), (1366, 768), (1271, 720), (1171, 760), (820, 920), (390, 844), (320, 680)]:
@@ -543,12 +669,13 @@ if __name__ == "__main__":
         page.route("https://**/*", respond)
         checks = (
             homepages, calculator, strategy, work, clients, services, contact, practices, faqs,
-            hidden_pages, controls, motion, navigation, from_disk,
+            hidden_pages, controls, motion, page_changes, navigation, from_disk,
         )
         for check in checks:
             check(page)
             assert not errors, errors
             print(f"{check.__name__}: passed", flush=True)
-        without_script(browser)
-        print("without_script: passed", flush=True)
+        for check in (photographs, without_script):
+            check(browser)
+            print(f"{check.__name__}: passed", flush=True)
         browser.close()

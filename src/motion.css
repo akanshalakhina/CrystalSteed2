@@ -17,6 +17,8 @@
   background: linear-gradient(90deg, var(--ice), var(--light), var(--iris), var(--pink));
   box-shadow: 0 0 14px rgba(var(--halo-a), .8);
 }
+@keyframes page-loading { from { transform: scaleX(0); } 60%, to { transform: scaleX(.9); } }
+[data-loading] .scroll-progress span { animation: page-loading 3s var(--glide) both; }
 .hero-depth {
   position: absolute;
   inset: 0;
@@ -206,19 +208,24 @@
   background: linear-gradient(120deg, var(--ice), var(--iris));
 }
 
-/* Scroll entrance and section progress */
+/* The first page fades in the way every later one does (see travel in studio.js). */
+@keyframes page-enter { from { opacity: 0; transform: translateY(12px); } }
+[data-motion="on"] #main { animation: page-enter .36s var(--glide) backwards; }
+
+/* Scroll entrance and section progress. Parts of a page rise 26px, 80ms apart. */
 .js-motion [data-reveal] {
   opacity: 0;
-  translate: 0 46px;
-  scale: .985;
-  transition: opacity .78s var(--ease), translate .9s var(--ease), scale .9s var(--ease);
-  transition-delay: calc(var(--reveal-order, 0) * 70ms);
+  translate: 0 26px;
+  --wait: calc(var(--reveal-order, 0) * 80ms);
+  transition: opacity .65s var(--glide) var(--wait), translate .65s var(--glide) var(--wait), scale .65s var(--glide) var(--wait),
+    transform .45s var(--ease), border-color .25s, box-shadow .35s, background-color .25s;
 }
-.js-motion [data-reveal="left"] { translate: -52px 0; }
-.js-motion [data-reveal="right"] { translate: 52px 0; }
-.js-motion [data-reveal="zoom"] { translate: 0 32px; scale: .94; }
+.js-motion .page-lead[data-reveal] { translate: 0 18px; }
+.js-motion [data-reveal="left"] { translate: -40px 0; }
+.js-motion [data-reveal="right"] { translate: 40px 0; }
+.js-motion [data-reveal="zoom"] { translate: 0 26px; scale: .96; }
 .js-motion [data-reveal].is-visible { opacity: 1; translate: 0 0; scale: 1; filter: none; }
-.js-motion [data-reveal]:focus-within { transition: none; opacity: 1; translate: 0 0; scale: 1; filter: none; }
+.js-motion [data-reveal]:focus-within { opacity: 1; translate: 0 0; scale: 1; filter: none; }
 .chapter, .document section { position: relative; isolation: isolate; }
 .chapter { overflow-x: hidden; overflow-x: clip; }
 .chapter::before {

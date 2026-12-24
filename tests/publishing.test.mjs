@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { clientsPage, entryPage, founderCards, marketingWorkPage, officeAddresses, resourcePage } from '../src/pages.mjs';
 import { planSite } from '../src/publishing.mjs';
 
@@ -12,7 +12,7 @@ const plan = planSite(settings(), content);
 const builtFile = path => `dist/${path === '/' ? 'index' : path.slice(1)}.html`;
 const html = new Map(plan.pages.map(page => [page.path, load(builtFile(page.path))]));
 // Page markup without the inline script, whose templates also contain links.
-const markup = path => html.get(path).replace(/<script[\s\S]*?<\/script>/g, '');
+const markup = path => html.get(path).replace(/<script[^>]*>[\s\S]*?<\/script>/g, '');
 const links = path => [...markup(path).matchAll(/<a [^>]*href="([^"]+)"/g)].map(match => match[1].replaceAll('&amp;', '&'));
 const post = {
   published: true, slug: 'first-post', date: '2026-12-28', title: 'A first post',
@@ -93,6 +93,34 @@ test('every internal link and file leads somewhere, and nothing links to a hidde
   }
 });
 
+test('photographs rest in black and white, describe themselves and are credited', () => {
+  const credits = load('art/photos/CREDITS.md');
+  for (const file of readdirSync(at('art/photos')).filter(name => name.endsWith('.webp'))) assert.ok(credits.includes(`\`${file}\``), file);
+  for (const track of Object.values(content.tracks)) {
+    for (const { slug, photo } of track.services.items) {
+      assert.ok(existsSync(at(photo.src)), photo.src);
+      assert.ok(photo.alt.length > 15, slug);
+      for (const path of ['/services', `/services/${slug}`]) assert.match(markup(path), new RegExp(`class="bw-photo" src="/assets/${slug}\\.`), path);
+    }
+  }
+  for (const page of plan.pages) {
+    for (const [image] of markup(page.path).matchAll(/<img [^>]*src="[^"]+"[^>]*>/g)) {
+      assert.ok(image.includes('bw-photo') && image.includes(' alt="'), `${page.path}: ${image}`);
+    }
+  }
+});
+
+test('pages share one script and one stylesheet, and carry only their own data', () => {
+  const files = new Set(plan.pages.map(page => [...html.get(page.path).matchAll(/"(\/assets\/studio\.[^"]+)"/g)].map(match => match[1]).join()));
+  assert.equal(files.size, 1);
+  for (const page of plan.pages) {
+    const data = JSON.parse(html.get(page.path).match(/id="page-data">([\s\S]*?)<\/script>/)[1]);
+    assert.equal('strategy' in data, page.path === '/strategy', page.path);
+    assert.equal('services' in data, page.path === '/contact', page.path);
+    assert.ok(html.get(page.path).length < 90000, page.path);
+  }
+});
+
 test('requested wording and removals hold on every page', () => {
   for (const track of Object.values(content.tracks)) {
     for (const service of track.services.items) {
@@ -160,7 +188,7 @@ test('team material replaces the placeholders when it arrives', () => {
   const [ansh, swetaa] = content.founders;
   const cards = founderCards([ansh, { ...swetaa, photo: 'art/founders/swetaa.webp' }], path => `/${path}`);
   assert.match(cards, /<span class="avatar" aria-hidden="true">AR<\/span>/);
-  assert.match(cards, /<img class="avatar" alt="Swetaa Dhuliya" src="\/art\/founders\/swetaa.webp"/);
+  assert.match(cards, /<img class="avatar bw-photo" alt="Swetaa Dhuliya" src="\/art\/founders\/swetaa.webp"/);
 
   const { machine } = content.testimonials;
   const shared = clientsPage({ machine, mind: [] });
@@ -176,8 +204,10 @@ test('team material replaces the placeholders when it arrives', () => {
   const samples = [{ title: 'A sample', description: 'Example.', url: 'https://example.org/work' }];
   const withSamples = planSite(settings(), { ...content, marketingWork: samples });
   assert.equal(withSamples.pages.find(page => page.path === '/marketing-work').track, 'mind');
-  assert.ok(marketingWorkPage(samples).includes('href="https://example.org/work"'));
-  assert.throws(() => marketingWorkPage([{ title: 'A sample' }]), /description/);
+  const imageUrl = path => `/${path}`;
+  assert.ok(marketingWorkPage(samples, imageUrl).includes('href="https://example.org/work"'));
+  assert.ok(marketingWorkPage([{ ...samples[0], photo: 'art/photos/blogging.webp' }], imageUrl).includes('class="bw-photo"'));
+  assert.throws(() => marketingWorkPage([{ title: 'A sample' }], imageUrl), /description/);
   assert.ok(officeAddresses([{ label: 'Sales office', street: '1 Example Road', city: 'Surat', region: 'Gujarat', country: 'India' }])
     .includes('<address>1 Example Road, Surat, Gujarat, India</address>'));
 });

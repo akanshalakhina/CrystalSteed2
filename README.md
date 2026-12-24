@@ -4,7 +4,7 @@
 
 The CrystalSteed website is a multi-page site with two practices. Automation uses the blue identity and the software portfolio. Marketing uses its own plum and coral identity and never leads to the software builds.
 
-![The CrystalSteed homepage, the wasted hours calculator and a service page](.github/studio-preview.webp)
+![The CrystalSteed homepage, the services page with one photo in colour, and the About page](.github/studio-preview.webp)
 
 ## Pages
 
@@ -32,12 +32,18 @@ To look at the whole site locally, build it and run `npx serve dist`. `index.htm
 
 `src/publishing.mjs` decides which pages exist, `src/pages.mjs` writes the pages made from content, `src/studio.js` and `src/motion.js` run in the browser, and `src/studio.css` and `src/motion.css` style it. The logo orbit is a CSS animation that is independent of scrolling, and motion follows the visitor's system preference.
 
+## Page changes and photographs
+
+Every page has its own address and works on its own. When a visitor follows a link, the header stays in place and the next page is fetched and swapped in with the same movement as the DigiSalts site: the old page fades out while rising 8px, the new one fades in from 12px below, each over 360ms on `cubic-bezier(0.16, 1, 0.3, 1)`, and the line under the menu springs to the new item. `travel` in `src/studio.js` does this. Back and Forward return to the same place on the page. If a page cannot be fetched, or a new release is out, the link simply opens normally.
+
+Photographs are black and white when idle and turn to colour on hover (on touch screens, as they pass the middle of the screen). Give any image the class `bw-photo` for this. The photos in `art/photos/` are placeholders, free to use under CC0 and credited in `art/photos/CREDITS.md`. To swap one for a team photo, save a 960 x 640 WebP under the same name and update its `alt` in `src/studio.json`.
+
 ## Material still to come from the team
 
 - **Founders:** put approved photos in `art/`, set each founder's `photo` to the file path and replace `bio`. Initials hold the place until then.
 - **Approach:** replace the steps under `approach` for `machine` (Automation) or `mind` (Marketing). Any number of steps works. The Automation steps come from the team's presentation; the Marketing steps are a draft.
 - **Marketing testimonials:** add them to `testimonials.mind`. Until then Marketing shows the same stories as Automation. Entries with `"sample": true` are labelled as samples on the page.
-- **Marketing work samples:** add `title`, `description` and an optional HTTPS `url` to `marketingWork`. A Marketing work page and its menu link then appear.
+- **Marketing work samples:** add `title`, `description` and an optional HTTPS `url` and `photo` to `marketingWork`. A Marketing work page and its menu link then appear.
 - **Offices:** `street` is empty because only the cities have been confirmed.
 
 ## Showing a hidden section
@@ -54,11 +60,12 @@ Perspectives, Blog and Case studies also need at least one entry with `"publishe
   "title": "Title of the post",
   "summary": "One or two sentences for the list.",
   "topics": ["Automation"],
+  "photo": "art/photos/workflow-automation.webp",
   "paragraphs": ["First paragraph.", "## A subheading", "Next paragraph."]
 }
 ```
 
-Each entry gets its own page. Topics become filters once there is more than one. This repository is public, so keep confidential drafts out of it. The newsletter form sends sign-ups to the same receiver as enquiries; set `subscribeUrl` to link to a newsletter provider instead.
+Each entry gets its own page. `topics` and `photo` are optional; topics become filters once there is more than one. This repository is public, so keep confidential drafts out of it. The newsletter form sends sign-ups to the same receiver as enquiries; set `subscribeUrl` to link to a newsletter provider instead.
 
 ## Wasted hours calculator
 

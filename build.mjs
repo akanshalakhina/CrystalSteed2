@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  approachPanels, clientsPage, doorways, entryPage, faqsPage, founderCards, marketingWorkPage, metrics, officeAddresses,
+  approachPanels, clientsPage, collage, doorways, entryPage, faqsPage, founderCards, marketingWorkPage, metrics, officeAddresses,
   resourcePage, scopeOptions, serviceList, servicePage, servicesPage, shortcuts
 } from './src/pages.mjs';
 import { esc, planSite, practices } from './src/publishing.mjs';
@@ -26,7 +26,7 @@ if (!font || !mark || !favicon) throw new Error('Missing original CrystalSteed a
 const content = JSON.parse(load('src/studio.json'));
 const site = planSite(JSON.parse(load('src/publishing.json')), content);
 const css = `${font}\n${load('src/studio.css')}\n${load('src/motion.css')}`.replace('{{CS_MARK}}', () => mark);
-const js = ['src/motion.js', 'src/studio.js'].map(load).join('\n');
+const js = `(() => {\n'use strict';\n${['src/motion.js', 'src/studio.js'].map(load).join('\n')}\n})();\n`;
 if (/<\/script/i.test(js) || /<\/style/i.test(css)) throw new Error('Unsafe inline closing tag.');
 
 // Published files carry a hash of their contents, so browsers can keep them.
@@ -50,6 +50,7 @@ function embeddedImage(relative) {
   return `data:image/${type};base64,${readImage(relative).toString('base64')}`;
 }
 const stylesheet = publish('studio.css', css);
+const script = publish('studio.js', js);
 const hostedIcon = publish('favicon.png', Buffer.from(favicon.split(',')[1], 'base64'));
 
 // Six fixed slots share one browser animation. They enter the same 120-degree
@@ -84,13 +85,13 @@ const frame = template
   .replace(/(<main[^>]*>\n)[\s\S]*(\s{2}<\/main>)/, '$1<!--CS_MAIN-->$2')
   .replace(/<!--VIEW home-dialogs-->[\s\S]*<!--END work-dialogs-->\n/, '<!--CS_DIALOGS-->');
 const generated = {
-  services: () => servicesPage(content.tracks),
-  service: page => servicePage(page, content.tracks),
+  services: () => servicesPage(content.tracks, hostedImage),
+  service: page => servicePage(page, content.tracks, hostedImage),
   clients: () => clientsPage(content.testimonials),
   faqs: () => faqsPage(content.faqs),
-  'marketing-work': () => marketingWorkPage(content.marketingWork),
-  resource: resourcePage,
-  entry: entryPage
+  'marketing-work': () => marketingWorkPage(content.marketingWork, hostedImage),
+  resource: page => resourcePage(page, hostedImage),
+  entry: page => entryPage(page, hostedImage)
 };
 const body = page => generated[page.view] ? `    ${generated[page.view](page)}\n` : view(page.view);
 const dialogs = { home: 'home-dialogs', work: 'work-dialogs' };
@@ -140,7 +141,9 @@ function render(page, { standalone = false } = {}) {
     CS_MARQUEE: practice.marquee.map(word => `<span>${esc(word)}</span>`).join(''),
     CS_SHORTCUTS: shortcuts(practice.shortcuts),
     CS_METRICS: metrics(practice.metrics),
-    CS_SERVICES: serviceList(practice.services.items),
+    CS_SERVICES: page.view === 'home' ? serviceList(practice.services.items, image) : '',
+    CS_COLLAGE: page.view === 'about' ? collage(content.aboutPhotos, image) : '',
+    CS_DATA: JSON.stringify(runtimeContent(page)).replaceAll('<', '\\u003c'),
     CS_DOORWAYS: page.view === 'home' ? doorways(practice.doorways, content.testimonials.machine, image) : '',
     CS_FOUNDERS: page.view === 'about' ? founderCards(content.founders, image) : '',
     CS_APPROACHES: approachPanels(content.tracks)
@@ -150,7 +153,7 @@ function render(page, { standalone = false } = {}) {
     .replace('<!--CS_DIALOGS-->', () => dialogs[page.view] ? view(dialogs[page.view]) : '')
     .replace(/<!--(CS_\w+)-->|\{\{(CS_\w+)\}\}/g, (marker, comment, value) => {
       const key = comment ?? value;
-      if (key === 'CS_STYLES') return marker;
+      if (key === 'CS_STYLES' || key === 'CS_RUNTIME') return marker;
       if (!Object.hasOwn(slots, key)) throw new Error(`Nothing to put in ${marker}.`);
       return slots[key];
     })
@@ -166,12 +169,11 @@ function render(page, { standalone = false } = {}) {
     .replace(/src="(art\/[^"]+)"/g, (_, relative) => `src="${image(relative)}"`);
   // A copy opened from disk has no other pages beside it, so it links to the live ones.
   if (standalone) html = html.replace(/href="\/(?!\/)/g, `href="${site.origin}/`);
-  const leftover = html.replace('<!--CS_STYLES-->', '').match(/<!--(?:CS_|VIEW|END)[^>]*>|\{\{[^}]*\}\}/);
+  const leftover = html.replace(/<!--CS_(?:STYLES|RUNTIME)-->/g, '').match(/<!--(?:CS_|VIEW|END)[^>]*>|\{\{[^}]*\}\}/);
   if (leftover) throw new Error(`${page.path} still contains ${leftover[0]}.`);
-  const data = JSON.stringify(runtimeContent(page)).replaceAll('<', '\\u003c');
   return html
-    .replace('<!--CS_STYLES-->', () => standalone ? `<style>\n${css}\n  </style>` : `<link rel="stylesheet" href="${stylesheet}">`)
-    .replace('/* CS_RUNTIME */', () => `(() => {\n'use strict';\n${js.replace('__CS_CONTENT__', () => data)}\n})();`);
+    .replace('<!--CS_STYLES-->', () => standalone ? `<style>\n${css}\n  </style>` : `<link rel="stylesheet" href="${stylesheet}">\n  <script src="${script}" defer></script>`)
+    .replace('<!--CS_RUNTIME-->', () => standalone ? `<script>\n${js}</script>` : '');
 }
 
 for (const page of site.pages) {

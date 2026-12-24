@@ -72,6 +72,7 @@
           <svg class="icon" aria-hidden="true"><use href="#menu"/></svg>
         </button>
       </div>
+      <span class="tab-line" aria-hidden="true"></span>
     </div>
   </header>
 
@@ -224,7 +225,7 @@
           <div id="case-inventory-production" class="case-panel" role="tabpanel" aria-labelledby="case-tab-inventory-production">
             <div class="screen-bar"><i aria-hidden="true"></i><span>Dashboard preview</span><span>01 / 04</span></div>
             <button class="screen-open" type="button" aria-haspopup="dialog" aria-label="Open full Inventory &amp; Production dashboard">
-              <img src="art/work/inventory-production.webp" alt="Full inventory and production dashboard, including stock totals, low-stock alerts and recent production runs" width="1672" height="941" loading="lazy" decoding="async">
+              <img class="bw-photo" src="art/work/inventory-production.webp" alt="Full inventory and production dashboard, including stock totals, low-stock alerts and recent production runs" width="1672" height="941" loading="lazy" decoding="async">
               <span class="expand-screen" aria-hidden="true"><svg class="icon"><use href="#diagonal"/></svg></span>
             </button>
             <div class="case-caption"><div><h3>Inventory &amp; Production</h3><p>See stock levels, batch runs and reorder alerts in one place.</p></div><button type="button" class="text-link open-preview" aria-haspopup="dialog">View full dashboard ↗</button></div>
@@ -232,7 +233,7 @@
           <div id="case-quotedesk" class="case-panel" role="tabpanel" aria-labelledby="case-tab-quotedesk" hidden>
             <div class="screen-bar"><i aria-hidden="true"></i><span>Dashboard preview</span><span>02 / 04</span></div>
             <button class="screen-open" type="button" aria-haspopup="dialog" aria-label="Open full QuoteDesk dashboard">
-              <img src="art/work/quotedesk.webp" alt="Full QuoteDesk billing overview, including quotations, invoices and payments" width="1200" height="676" loading="lazy" decoding="async">
+              <img class="bw-photo" src="art/work/quotedesk.webp" alt="Full QuoteDesk billing overview, including quotations, invoices and payments" width="1200" height="676" loading="lazy" decoding="async">
               <span class="expand-screen" aria-hidden="true"><svg class="icon"><use href="#diagonal"/></svg></span>
             </button>
             <div class="case-caption"><div><h3>QuoteDesk</h3><p>Create quotations, send bills and track UPI payments.</p></div><button type="button" class="text-link open-preview" aria-haspopup="dialog">View full dashboard ↗</button></div>
@@ -240,7 +241,7 @@
           <div id="case-enquiry-management" class="case-panel" role="tabpanel" aria-labelledby="case-tab-enquiry-management" hidden>
             <div class="screen-bar"><i aria-hidden="true"></i><span>Dashboard preview</span><span>03 / 04</span></div>
             <button class="screen-open" type="button" aria-haspopup="dialog" aria-label="Open full Enquiry Management dashboard">
-              <img src="art/work/enquiry-management.webp" alt="Full sample enquiry dashboard with business filters, status totals and the complete enquiry table" width="1672" height="941" loading="lazy" decoding="async">
+              <img class="bw-photo" src="art/work/enquiry-management.webp" alt="Full sample enquiry dashboard with business filters, status totals and the complete enquiry table" width="1672" height="941" loading="lazy" decoding="async">
               <span class="expand-screen" aria-hidden="true"><svg class="icon"><use href="#diagonal"/></svg></span>
             </button>
             <div class="case-caption"><div><h3>Enquiry Management</h3><p>Follow every enquiry across businesses from a single inbox.</p></div><button type="button" class="text-link open-preview" aria-haspopup="dialog">View full dashboard ↗</button></div>
@@ -248,7 +249,7 @@
           <div id="case-teamflow" class="case-panel" role="tabpanel" aria-labelledby="case-tab-teamflow" hidden>
             <div class="screen-bar"><i aria-hidden="true"></i><span>Dashboard preview</span><span>04 / 04</span></div>
             <button class="screen-open" type="button" aria-haspopup="dialog" aria-label="Open full TeamFlow dashboard">
-              <img src="art/work/teamflow.webp" alt="Full TeamFlow workspace showing projects, task status, overdue work and time logged" width="1200" height="675" loading="lazy" decoding="async">
+              <img class="bw-photo" src="art/work/teamflow.webp" alt="Full TeamFlow workspace showing projects, task status, overdue work and time logged" width="1200" height="675" loading="lazy" decoding="async">
               <span class="expand-screen" aria-hidden="true"><svg class="icon"><use href="#diagonal"/></svg></span>
             </button>
             <div class="case-caption"><div><h3>TeamFlow</h3><p>Keep projects, tasks and timesheets together.</p></div><button type="button" class="text-link open-preview" aria-haspopup="dialog">View full dashboard ↗</button></div>
@@ -412,9 +413,10 @@
 <!--VIEW about-->
     <article id="about" class="wrap document">
       <div class="spread page-bar"><a class="text-link" data-home href="/">← Back to home</a><span class="eyebrow">About the practice</span></div>
-      <header class="page-lead">
+      <header class="page-lead with-media"><div>
         <span class="tag">CrystalSteed</span><h1>Two partners, one practice.</h1>
-        <p>We help growing businesses attract customers and keep up with the work that follows.</p>
+        <p>We help growing businesses attract customers and keep up with the work that follows.</p></div>
+        <!--CS_COLLAGE-->
       </header>
       <section aria-labelledby="founders-title" class="founders-section">
         <header class="founder-header"><span class="tag">People</span><h2 id="founders-title">Meet the founders.</h2></header>
@@ -434,14 +436,14 @@
               <p>Crystal helps your business get noticed. Her side of the studio starts with the people you want to reach and the story they should remember.</p>
               <a class="text-link" href="/marketing">Meet the marketing practice →</a>
             </div>
-            <img src="art/crystal.webp" width="608" height="932" alt="Crystal, the studio’s illustrated marketing guide" loading="lazy" decoding="async">
+            <img class="bw-photo" src="art/crystal.webp" width="608" height="932" alt="Crystal, the studio’s illustrated marketing guide" loading="lazy" decoding="async">
           </article>
           <article class="mascot-card steed">
             <div class="mascot-copy"><span class="eyebrow">Automation guide</span><h3>Doctor Steed</h3>
               <p>Doctor Steed keeps things moving. His side of the studio connects the steps between an enquiry, a reply and the work that follows.</p>
               <a class="text-link" href="/">Meet the automation practice →</a>
             </div>
-            <img src="art/steed.webp" width="568" height="932" alt="Doctor Steed, the horse mascot who guides the automation practice" loading="lazy" decoding="async">
+            <img class="bw-photo" src="art/steed.webp" width="568" height="932" alt="Doctor Steed, the horse mascot who guides the automation practice" loading="lazy" decoding="async">
           </article>
         </div>
       </section>
@@ -636,6 +638,7 @@
     </div>
     <div id="conversation" aria-live="polite"></div>
   </dialog>
+  <div id="page-dialogs">
 <!--VIEW home-dialogs-->
   <dialog id="detail" aria-labelledby="detail-title">
     <div class="spread">
@@ -655,6 +658,7 @@
     <div id="viewer-canvas" class="viewer-canvas" role="region" aria-label="Dashboard image" tabindex="0"><img id="viewer-image" alt=""></div>
   </dialog>
 <!--END work-dialogs-->
+  </div>
   <dialog id="palette" aria-label="CrystalSteed Command">
     <div class="inline-field">
       <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
@@ -666,9 +670,8 @@
   </dialog>
   <div role="status" id="notification"></div>
   <noscript>For interactive tools, turn on JavaScript. Contact us at anshrudra@crystalsteed.in.</noscript>
-  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
-  <script>
-    /* CS_RUNTIME */
-  </script>
+  <p id="route-status" class="visually-hidden" role="status"></p>
+  <script type="application/json" id="page-data"><!--CS_DATA--></script>
+  <!--CS_RUNTIME-->
 </body>
 </html>
