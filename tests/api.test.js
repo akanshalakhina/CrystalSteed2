@@ -35,7 +35,7 @@ test('unconfigured or invalid briefs never leave the handler', async t => {
   assert.equal((await call(advisory, 'GET', {})).code, 405);
   assert.equal((await call(advisory, 'POST', { body: payload })).code, 503);
   process.env.ADVISORY_WEBHOOK_URL = 'https://receiver.example/';
-  for (const invalid of [{ trapField: 'bot' }, { contact: 'not an email' }, { projectBrief: 'short' }]) {
+  for (const invalid of [{ trapField: 'bot' }, { contact: 'not an email' }, { projectBrief: 'short' }, { activeMode: 'hybrid' }]) {
     const body = { ...payload, ...invalid };
     assert.equal((await call(advisory, 'POST', { body })).code, 400);
   }

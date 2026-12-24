@@ -70,13 +70,16 @@ function renderTrack(mode) {
   track = mode;
   document.documentElement.dataset.track = mode;
   const names = data.orbit.map(key => content.logos[key].name);
-  const kind = mode === 'mind' ? 'social channels' : mode === 'hybrid' ? 'tools and channels' : 'automation tools';
+  const kind = mode === 'mind' ? 'social channels' : 'automation tools';
   $('.orbit').setAttribute('aria-label', `Examples of ${kind}: ${names.join(', ')}`);
   all('.choose-track button').forEach(button => setPressed(button, button.dataset.mode === mode));
   all('[data-tracks]').forEach(section => {
     section.hidden = !section.dataset.tracks.split(' ').includes(mode);
   });
 
+  all('.marquee-lap').forEach(lap => {
+    [...lap.children].forEach((word, i) => { word.textContent = data.marquee[i]; });
+  });
   $('#hero-label').textContent = data.label;
   $('#hero-title').innerHTML = `<strong>${data.title[0]}</strong> <span>${data.title[1]}</span>`;
   $('#hero-description').textContent = data.description;
@@ -95,6 +98,10 @@ function renderTrack(mode) {
     </button>`).join('');
   $('#services .section-heading').innerHTML = heading(data.services.heading);
   $('#service-groups').innerHTML = serviceGroups(data.services.groups);
+  $('#approach-label').textContent = data.approach.eyebrow;
+  $('#promise-title').textContent = data.approach.title;
+  $('#practice-steps').innerHTML = data.approach.steps.map(([title, description], i) => `
+    <li><span class="eyebrow">0${i + 1}</span><h3>${title}</h3><p>${description}</p></li>`).join('');
   $('#contact h2').textContent = data.contact[0];
   $('#contact .section-heading p').textContent = data.contact[1];
   const scope = $('#scope');
@@ -154,9 +161,15 @@ renderPillar(0);
 const titles = {
   home: document.title,
   about: 'About CrystalSteed | Business Growth Practice Built for Clarity & Endurance',
-  terms: 'Terms of Engagement | CrystalSteed'
+  terms: 'Terms of Engagement | CrystalSteed',
+  ...content.publishedPages
 };
-const cleanRoutes = location.protocol !== 'file:' && /^\/(?:index\.html|about|terms)?\/?$/.test(location.pathname);
+const canonicalOrigin = new URL($('link[rel="canonical"]').href).origin;
+const homePaths = { machine: '/', mind: '/marketing' };
+const entryPath = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '').replace(/\/$/, '');
+const cleanRoutes = /^https?:$/.test(location.protocol) && (
+  ['', '/marketing', '/about', '/terms'].includes(entryPath) || Object.hasOwn(content.publishedPages, entryPath.slice(1))
+);
 const header = $('.site-header');
 const toggle = $('#menu-toggle');
 function menu(open) {
@@ -170,14 +183,17 @@ window.addEventListener('scroll', scrollHeader, { passive: true });
 window.addEventListener('resize', () => menu(false));
 
 function remember(destination, push) {
-  const path = activePage === 'home' ? '' : activePage;
+  const path = activePage === 'home' ? homePaths[track] : '/' + activePage;
   const url = new URL(location.href);
   url.hash = '';
   url.searchParams.delete('mode');
   url.searchParams.delete('theme'); // Ignore obsolete appearance links.
   url.searchParams.delete('page');
-  if (cleanRoutes) url.pathname = '/' + path;
-  else if (path) url.searchParams.set('page', activePage);
+  if (cleanRoutes) url.pathname = path;
+  else {
+    if (track === 'mind') url.searchParams.set('mode', 'mind');
+    if (activePage !== 'home') url.searchParams.set('page', activePage);
+  }
   const method = push && url.href !== location.href ? 'pushState' : 'replaceState';
   history[method]({ destination, track }, '', url);
 }
@@ -187,11 +203,15 @@ function navigate(destination, mode = track, { restore = false, initial = false 
   document.querySelector('dialog[open]')?.close();
   let target = document.getElementById(destination);
   const clause = target?.matches('#terms .clause');
-  const page = clause ? 'terms' : Object.hasOwn(titles, destination) ? destination : 'home';
+  const aboutSection = target?.matches('#about > section[id]');
+  const page = clause ? 'terms' : aboutSection ? 'about' : Object.hasOwn(titles, destination) ? destination : 'home';
   if (page === 'home' && !target?.matches('#home > section')) target = $('#hero');
-  if (destination === 'roi-arbitrage' && mode === 'mind') target = $('#authority-model');
   const validTracks = target?.dataset.tracks?.split(' ');
-  if (validTracks && !validTracks.includes(mode)) mode = validTracks[0];
+  if (validTracks && !validTracks.includes(mode)) {
+    // A stale automation anchor must never expose software work on Marketing.
+    target = $('#services');
+    destination = 'services';
+  }
   const trackChanged = track !== mode;
   renderTrack(mode);
   const changePage = activePage !== page;
@@ -201,9 +221,16 @@ function navigate(destination, mode = track, { restore = false, initial = false 
     if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  document.title = titles[page];
-  if (!restore || location.hash) remember(destination, !restore && !initial && changePage);
-  const top = (!clause && page !== 'home') || target === $('#hero');
+  const meta = content.pageMeta[page === 'home' ? track : page];
+  document.title = meta.title;
+  $('meta[name="description"]').content = meta.description;
+  $('meta[property="og:title"]').content = meta.title;
+  $('meta[property="og:description"]').content = meta.description;
+  const canonical = new URL(page === 'home' ? homePaths[track] : '/' + page, canonicalOrigin).href;
+  $('link[rel="canonical"]').href = canonical;
+  $('meta[property="og:url"]').content = canonical;
+  if (!restore || location.hash) remember(destination, !restore && !initial && (changePage || trackChanged));
+  const top = (!clause && !aboutSection && page !== 'home') || target === $('#hero');
   const behavior = initial || restore || changePage || document.documentElement.dataset.motion === 'off' ? 'instant' : 'smooth';
   if (top) window.scrollTo({ top: 0, behavior });
   else target.scrollIntoView({ block: 'start', behavior });
@@ -217,10 +244,12 @@ function navigate(destination, mode = track, { restore = false, initial = false 
 
 function loadLocation(initial) {
   const params = new URLSearchParams(location.search);
-  const segment = cleanRoutes ? location.pathname.split('/').filter(Boolean).pop() : '';
+  const segment = cleanRoutes ? location.pathname.split('/').filter(Boolean).pop()?.replace(/\.html$/, '') : '';
   let path = location.hash.slice(1) || params.get('page') || history.state?.destination || segment;
   if (['how-it-works', 'automation-basics', 'approach'].includes(path)) path = 'services';
-  const requested = params.get('mode') || history.state?.track;
+  if (path === 'roi-arbitrage') path = 'time-estimator';
+  const bakedMode = document.documentElement.dataset.track;
+  const requested = params.get('mode') || (segment === 'marketing' ? 'mind' : history.state?.track) || (initial ? bakedMode : 'machine');
   const mode = Object.hasOwn(content.tracks, requested) ? requested : 'machine';
   navigate(path || 'hero', mode, { initial, restore: !initial });
 }
@@ -232,7 +261,8 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"], .choose-track button');
   if (!link || link.hash === '#main' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  navigate(link.hash?.slice(1) || 'hero', link.dataset.mode || track);
+  const destination = link.hash?.slice(1) || (activePage === 'about' ? 'about' : 'hero');
+  navigate(destination, link.dataset.mode || track);
 });
 all('dialog').forEach(dialog => {
   dialog.addEventListener('click', event => {
@@ -242,7 +272,7 @@ all('dialog').forEach(dialog => {
   });
 });
 $('#share-terms').addEventListener('click', async () => {
-  const url = cleanRoutes ? location.href : 'https://crystalsteed.in/terms';
+  const url = cleanRoutes ? location.href : canonicalOrigin + '/terms';
   if (navigator.share) {
     try {
       await navigator.share({ title: document.title, url });
@@ -260,49 +290,40 @@ const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD
 const count = number => integer.format(number);
 const usd = number => money.format(number);
 const out = (key, value) => { $(`output[for="${key}"]`).value = value; };
-const labor = $('#labor');
+const timeForm = $('#labor');
 const authority = $('#authority');
 
-function laborModel() {
-  const values = Object.fromEntries(new FormData(labor));
-  const { operators, hours, rate, share, build, support } = Object.fromEntries(
-    Object.entries(values).map(([name, value]) => [name, Number(value)])
-  );
-  const manual = operators * hours * rate * 52;
-  const gross = manual * share / 100;
-  const investment = build + 12 * support;
-  const after = manual - gross + investment;
-  const net = manual - after;
-  const weeklyGain = (gross - 12 * support) / 52;
-  const roi = investment > 0 ? `${count(net / investment * 100)}%` : 'No outlay';
-  let payback = 'Immediate';
-  if (weeklyGain <= 0) payback = 'Not recovered';
-  else if (build > 0) {
-    const weeks = build / weeklyGain;
-    payback = weeks <= 1 ? '1 week' : weeks < 8 ? `${weeks.toFixed(1)} weeks` : `${(weeks * 12 / 52).toFixed(1)} months`;
-  }
-  const labels = {
-    operators: `${operators} ${operators === 1 ? 'person' : 'people'}`,
-    hours: `${hours} ${hours === 1 ? 'hour' : 'hours'}`,
-    rate: `${usd(rate)}/hr`, share: `${share}%`, build: usd(build), support: `${usd(support)}/mo`
-  };
-  for (const [key, label] of Object.entries(labels)) {
-    out(key, label);
-    labor.elements[key].setAttribute('aria-valuetext', label);
-  }
-  const peak = Math.max(1, manual, after);
-  $('#manual-bar').style.transform = `scaleX(${manual / peak})`;
-  $('#after-bar').style.transform = `scaleX(${after / peak})`;
-  $('#annual-manual').textContent = usd(manual);
-  $('#annual-after').textContent = usd(after);
-  $('#net-saving').textContent = `${net > 0 ? '+' : ''}${usd(net)}`;
-  $('#net-saving').classList.toggle('negative', net < 0);
-  $('#payback').innerHTML = pairs([['Return', roi], ['Payback', payback]]);
-  return `Savings estimate:
-• ${operators} ${operators === 1 ? 'person spends' : 'people spend'} ${hours} hrs/week each at ${usd(rate)}/hr (${usd(manual)} a year)
-• Automating ${share}% could save ${usd(gross)} a year before costs
-• Setup: ${usd(build)}; support: ${usd(support)} / month
-• First-year net savings: ${usd(net)}; payback: ${payback}`;
+const timeUnits = new Intl.NumberFormat('en-US', { maximumFractionDigits: 5 });
+const WORKDAYS_PER_MONTH = 22;
+const HOURS_PER_WORKDAY = 8;
+function timeModel() {
+  const people = timeForm.elements.operators.valueAsNumber;
+  const perPerson = timeForm.elements.hours.valueAsNumber;
+  const daily = people * perPerson;
+  const monthly = daily * WORKDAYS_PER_MONTH;
+  const days = monthly / HOURS_PER_WORKDAY;
+  const equivalent = daily / HOURS_PER_WORKDAY;
+  const fmt = n => timeUnits.format(n);
+  const peopleLabel = `${people} ${people === 1 ? 'person' : 'people'}`;
+  const hourLabel = `${fmt(perPerson)} ${perPerson === 1 ? 'hour' : 'hours'}`;
+  out('operators', peopleLabel);
+  out('hours', hourLabel);
+  timeForm.elements.operators.setAttribute('aria-valuetext', peopleLabel);
+  timeForm.elements.hours.setAttribute('aria-valuetext', hourLabel + ' per person per day');
+  $('#monthly-hours').textContent = fmt(monthly);
+  $('#daily-hours').textContent = fmt(daily);
+  $('#monthly-days').textContent = fmt(days);
+  const share = perPerson / HOURS_PER_WORKDAY;
+  $('.time-meter i').style.transform = `scaleX(${share})`;
+  $('#day-share').textContent = `${fmt(share * 100)}%`;
+  const units = Number(equivalent.toFixed(2));
+  const capacity = `${units !== equivalent ? 'approximately ' : ''}${fmt(units)}`;
+  $('#capacity-story').textContent = daily === 0 ? 'No time is allocated to this task.'
+    : `That’s ${capacity} “ghost ${units === 1 ? 'employee' : 'employees'}”: the full-time capacity this task uses, not a headcount reduction.`;
+  return `Time estimate: ${peopleLabel}, ${hourLabel} per person per day.
+• Team time on this task: ${fmt(daily)} hours/day and ${fmt(monthly)} hours/month.
+• Equivalent to ${fmt(days)} eight-hour workdays per month, or ${capacity} full-time people.
+• Based on ${WORKDAYS_PER_MONTH} working days/month. This estimates time consumed, not guaranteed savings.`;
 }
 
 const cadence = {
@@ -353,7 +374,7 @@ function attachBrief(summary, scope) {
   navigate('contact');
 }
 brief.addEventListener('input', () => { $('#attached').hidden = !attached || !brief.value.includes(attached); });
-for (const [form, update, scope] of [[labor, laborModel, 'Automation Services'], [authority, authorityModel, 'Marketing Services']]) {
+for (const [form, update, scope] of [[timeForm, timeModel, 'Automation Services'], [authority, authorityModel, 'Marketing Services']]) {
   form.addEventListener('input', update);
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -415,8 +436,7 @@ function greet() {
   conversation.innerHTML = `
     <p>Welcome to CrystalSteed. Choose a service to see how we can help.</p>
     <button data-guide="machine">Automation Services →</button>
-    <button data-guide="mind">Marketing Services →</button>
-    <button data-guide="hybrid">Hybrid →</button>`;
+    <button data-guide="mind">Marketing Services →</button>`;
 }
 conversation.addEventListener('click', event => {
   const mode = event.target.closest('button')?.dataset.guide;
@@ -454,7 +474,8 @@ function selectCommand(index) {
 }
 function searchCommands() {
   const needle = command.value.toLowerCase().trim();
-  matches = content.commands.filter(item => Object.values(item).join(' ').toLowerCase().includes(needle));
+  matches = content.commands.filter(item => (!item.track || item.track === track) &&
+    [item.title, item.description, item.keyword, item.action].join(' ').toLowerCase().includes(needle));
   command.removeAttribute('aria-activedescendant');
   suggestions.innerHTML = matches.map((item, i) => `
     <div role="option" data-index="${i}" id="option-${i}">${item.title}<small>${item.description}</small></div>`

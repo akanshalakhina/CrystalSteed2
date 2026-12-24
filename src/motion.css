@@ -324,7 +324,7 @@
 [data-motion="on"] .case-panel:not([hidden]) { animation: case-enter .32s var(--ease); }
 [data-motion="on"] .voice-panel:not([hidden]) { animation: voice-enter .32s var(--ease); }
 [data-motion="on"] .need[open] .need-answer, [data-motion="on"] .quote-more[open] p { animation: answer-enter .24s var(--ease); }
-[data-motion="on"] .cost-track i { transition: transform .16s ease-out; }
+[data-motion="on"] .time-meter i { transition: transform .16s ease-out; }
 .js-motion[data-motion="on"] .partner-line path { stroke-dashoffset: 1; transition: stroke-dashoffset .85s var(--ease); }
 .js-motion[data-motion="on"] .founders-section[data-reading] .partner-line path { stroke-dashoffset: 0; }
 .js-motion[data-motion="on"] .clause > .eyebrow::before { transform-origin: 50% 0; transform: scaleY(.22); transition: transform .48s var(--ease), background .48s; }

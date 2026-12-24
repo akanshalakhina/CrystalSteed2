@@ -1,0 +1,33 @@
+{
+  "origin": "https://crystalsteed2.vercel.app",
+  "resources": [
+    {
+      "slug": "blog",
+      "kind": "journal",
+      "label": "Blog",
+      "title": "From the studio",
+      "intro": "Notes from our work in marketing and automation.",
+      "published": false,
+      "entries": []
+    },
+    {
+      "slug": "newsletter",
+      "kind": "newsletter",
+      "label": "Newsletter",
+      "title": "Studio letters",
+      "intro": "Subscribe to receive new issues by email.",
+      "published": false,
+      "subscribeUrl": null,
+      "entries": []
+    },
+    {
+      "slug": "case-studies",
+      "kind": "cases",
+      "label": "Case studies",
+      "title": "Client case studies",
+      "intro": "The problem, the work and the outcome behind each engagement.",
+      "published": false,
+      "entries": []
+    }
+  ]
+}

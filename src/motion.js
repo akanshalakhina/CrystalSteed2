@@ -6,7 +6,6 @@ function setupStudioMotion() {
   const nodes = all('.orbit-node');
   const rail = $('.scroll-progress');
   const marquee = $('.capability-marquee');
-  const button = $('#motion-toggle');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   let systemReduced = media.matches;
   const visibleSections = new Set();
@@ -16,13 +15,9 @@ function setupStudioMotion() {
     '.section-heading', '.switcher', '.case-browser', '.voice-feature', '.need',
     '.savings-lab', '.calculator > *', '.service-list details', '.group-title', '.thirds article',
     '.aside-row', '#contact .columns > *', '.page-lead', '.profiles article', '.founder-header',
-    '.clause', '.related a', '.footer-grid > div'
+    '.clause', '.mascot-card', '.practice-steps > li', '.related a', '.footer-grid > div'
   ].join(',');
-  let choice = new URLSearchParams(location.search).get('motion');
-  if (!['on', 'off'].includes(choice)) {
-    try { choice = localStorage.getItem('cs.motion'); } catch { choice = null; }
-  }
-  const enabled = () => ['on', 'off'].includes(choice) ? choice === 'on' : !systemReduced;
+  const enabled = () => !systemReduced;
 
   const heroDepth = $('.hero-depth');
   const heroLayers = [heroDepth, $('.hero-copy'), $('.deck'), $('.scroll-cue')];
@@ -151,9 +146,6 @@ function setupStudioMotion() {
   function sync() {
     const live = enabled();
     root.dataset.motion = live ? 'on' : 'off';
-    button.textContent = live ? 'Pause motion' : 'Play motion';
-    button.setAttribute('aria-label', live ? 'Pause background motion' : 'Play background motion');
-    button.hidden = false;
     if (!live) {
       cancelAnimationFrame(pointerFrame);
       pointerFrame = 0;
@@ -163,16 +155,6 @@ function setupStudioMotion() {
     }
     invalidate();
   }
-  button.addEventListener('click', () => {
-    choice = enabled() ? 'off' : 'on';
-    try { localStorage.setItem('cs.motion', choice); } catch { /* Optional preference. */ }
-    const url = new URL(location.href);
-    if (url.searchParams.has('motion')) {
-      url.searchParams.delete('motion');
-      history.replaceState(history.state, '', url);
-    }
-    sync();
-  });
   media.addEventListener('change', event => {
     systemReduced = event.matches;
     sync();
@@ -195,7 +177,7 @@ function setupStudioMotion() {
     new Set(records.map(record => record.target)).forEach(mark);
     invalidate();
   });
-  ['#metrics', '#pillar', '#service-groups'].forEach(selector => {
+  ['#metrics', '#pillar', '#service-groups', '#practice-steps'].forEach(selector => {
     dynamicContent.observe($(selector), { childList: true });
   });
   new ResizeObserver(invalidate).observe($('#main'));
