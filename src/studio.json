@@ -927,7 +927,16 @@
       "discipline": "Systems & automation",
       "mode": "machine",
       "location": "Asansol, West Bengal",
-      "bio": "Ansh has a BCA in Cloud and Security and builds tools for the work that happens between systems. His projects range from managing incoming enquiries to keeping inventory, payments and project records in order.",
+      "bio": [
+        "I’ve been coding for 5 years and building automations for about 3. I turn manual work like lead generation, daily data records, website analysis and spreadsheet upkeep into systems that run on their own.",
+        "BCA graduate in Cloud and Security, certified in ethical hacking (IIT Madras Pravartak) and agile marketing.",
+        "I won’t build anything that breaks the law or a platform’s terms. If it only works through a loophole, it won’t last."
+      ],
+      "focus": [
+        "Workflow Automation",
+        "CRM Architecture",
+        "System Integration"
+      ],
       "photo": null
     },
     {
@@ -936,7 +945,16 @@
       "discipline": "Branding & marketing",
       "mode": "mind",
       "location": "Surat, Gujarat",
-      "bio": "Swetaa brings more than a decade of experience across operations consulting, HR and digital marketing to her work with B2B founders. She draws out the stories behind their expertise and helps them build a recognisable voice on LinkedIn.",
+      "bio": [
+        "I help established B2B founders build authentic personal brands on LinkedIn, not through daily posting or viral tactics, but through deep psychological understanding and strategic clarity.",
+        "After 10+ years across operations consulting, HR, and digital marketing, I found my calling at the intersection of business psychology and personal expression.",
+        "My approach is simple but uncommon: I don’t create your personal brand. I reveal it."
+      ],
+      "focus": [
+        "Digital Marketing",
+        "Brand Positioning",
+        "Funnel Strategy"
+      ],
       "photo": null
     }
   ],
@@ -1021,7 +1039,7 @@
         ],
         [
           "Where are you based?",
-          "Our company headquarters is in Asansol, West Bengal, and our sales office is in Surat, Gujarat."
+          "Our company headquarters is in Asansol, West Bengal, and our sales office is in Surat, Gujarat. We work with businesses worldwide."
         ]
       ]
     },

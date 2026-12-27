@@ -42,11 +42,11 @@ Photographs are black and white when idle and turn to colour on hover (on touch 
 
 ## Material still to come from the team
 
-- **Founders:** put approved photos in `art/`, set each founder's `photo` to the file path and replace `bio`. Initials hold the place until then.
+- **Founders:** put approved photos in `art/` and set each founder's `photo` to the file path. Initials hold the place until then. The bios are the founders' own words from the company's official site; each entry in `bio` is a paragraph.
 - **Approach:** replace the steps under `approach` for `machine` (Automation) or `mind` (Marketing). Any number of steps works. The Automation steps come from the team's presentation; the Marketing steps are a draft.
 - **Marketing testimonials:** add them to `testimonials.mind`. Until then Marketing shows the same stories as Automation. Entries with `"sample": true` are labelled as samples on the page.
 - **Marketing work samples:** add `title`, `description` and an optional HTTPS `url` and `photo` to `marketingWork`. A Marketing work page and its menu link then appear.
-- **Offices:** `street` is empty because only the cities have been confirmed.
+- **Offices:** `street` is empty because the official site names only the cities. Once filled in, it shows on Contact and in the footer of every page.
 
 ## Showing a hidden section
 

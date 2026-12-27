@@ -141,6 +141,9 @@ test('requested wording and removals hold on every page', () => {
     }
   }
   assert.equal(content.faqs.flatMap(group => group.questions).length, markup('/faqs').match(/<details class="faq">/g).length);
+  for (const { name, bio } of content.founders) {
+    assert.ok(markup('/about').includes(name) && markup('/about').includes(bio.at(-1)), `${name} speaks on the About page`);
+  }
   assert.match(markup('/calculator'), /Ghost employees paid[\s\S]*Wasted hours \/ day[\s\S]*entire month’s worth of working time/);
 });
 
@@ -188,6 +191,7 @@ test('team material replaces the placeholders when it arrives', () => {
   const [ansh, swetaa] = content.founders;
   const cards = founderCards([ansh, { ...swetaa, photo: 'art/founders/swetaa.webp' }], path => `/${path}`);
   assert.match(cards, /<span class="avatar" aria-hidden="true">AR<\/span>/);
+  assert.match(cards, /<blockquote><p>“I’ve been coding[^]*?<\/p><p>BCA graduate[^]*?it won’t last\.”<\/p><\/blockquote><ul class="tags">/);
   assert.match(cards, /<img class="avatar bw-photo" alt="Swetaa Dhuliya" src="\/art\/founders\/swetaa.webp"/);
 
   const { machine } = content.testimonials;

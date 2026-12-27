@@ -113,7 +113,7 @@ export function servicePage({ service, track }, tracks, imageUrl) {
     </article>`;
 }
 
-// Initials hold the place of a founder's photograph until it is supplied.
+// Founders speak for themselves. Initials hold the place of a photograph until it is supplied.
 export function founderCards(founders, imageUrl) {
   return founders.map(person => {
     const initials = person.name.split(' ').map(word => word[0]).join('');
@@ -122,7 +122,8 @@ export function founderCards(founders, imageUrl) {
       : `<span class="avatar" aria-hidden="true">${esc(initials)}</span>`;
     const { name, home } = practices[person.mode];
     return `<article>${portrait}<span class="eyebrow">${esc(person.discipline)}</span><h3>${esc(person.name)}</h3>
-            <h4>${esc(person.role)}</h4><small>${esc(person.location)}</small><p>${esc(person.bio)}</p>
+            <h4>${esc(person.role)}</h4><small>${esc(person.location)}</small>
+            <blockquote><p>“${person.bio.map(esc).join('</p><p>')}”</p></blockquote>${tags(person.focus)}
             <a class="text-link" href="${home}">Explore ${name.toLowerCase()} →</a></article>`;
   }).join('\n          ');
 }
