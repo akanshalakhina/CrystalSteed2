@@ -79,6 +79,13 @@ Set the server-only `ADVISORY_WEBHOOK_URL` to a trusted HTTPS receiver to delive
 
 After building, run `node --test tests/api.test.js tests/publishing.test.mjs`. With Python Playwright installed, `python tests/studio_smoke.py --channel msedge` checks every page in a browser. The tests never send a real enquiry.
 
+## Security
+
+- `vercel.json` sends the security headers. The Content-Security-Policy allows only the site's own script and the one inline script, named by its hash; the build stops with the new hash if that script changes. Vercel runs the tests as part of the build, so a failing test stops the release.
+- `api/advisory.js` accepts posts from this site only, up to 16 KB, 10 every 10 minutes from one address and 5 an hour for one contact. It delivers a repeated enquiry once, rests for 30 seconds after five receiver failures in a row, and writes JSON logs without personal details.
+- `server/guard.js` keeps those counts in Redis when `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or the `UPSTASH_REDIS_REST_` names) are set on the server. **Without them each running copy of the function counts alone**, so set them for production.
+- `node tests/attack.mjs` attacks a local copy and lists what is stopped. `node tests/local-server.mjs . 4173` serves the built site with its real headers and a pretend receiver.
+
 ## Assets
 
 Brand marks are from Simple Icons; versions and notices are in `vendor/NOTICES.txt`. Portfolio images are the team's development and demo dashboards. The archived mascot demo, `bright.html`, stays in Git but is not part of the site.

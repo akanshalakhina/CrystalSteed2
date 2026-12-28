@@ -136,7 +136,8 @@ const loadedFiles = filesOf(document);
 const requests = new Map();
 function requestPage(path) {
   if (!requests.has(path)) {
-    const request = fetch(path).then(response => {
+    // Built from our own origin, because a path such as //example.com names another site.
+    const request = fetch(location.origin + path).then(response => {
       if (!response.ok) throw new Error(`${path} answered ${response.status}.`);
       return response.text();
     }).then(source => {
@@ -358,16 +359,24 @@ function offerDraft(data, feedback) {
   link.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
   feedback.replaceChildren('Not sent. You can email us instead: ', link);
 }
+// One key for each enquiry, kept until its contents change: sending it again
+// after a slow or lost answer does not deliver it twice.
+let lastSent = {};
+function enquiryKey(body) {
+  if (lastSent.body !== body) lastSent = { body, key: crypto.randomUUID?.() };
+  return lastSent.key ? { 'Idempotency-Key': lastSent.key } : {};
+}
 async function deliver(form, feedback, data, thanks) {
   if (!hosted) return offerDraft(data, feedback);
   let received = false;
   const send = form.querySelector('[type="submit"]');
   send.disabled = true;
   feedback.textContent = 'Sending…';
+  const body = JSON.stringify(data);
   try {
     const response = await fetch('/api/advisory', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data), signal: AbortSignal.timeout(12000)
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...enquiryKey(body) },
+      body, signal: AbortSignal.timeout(12000)
     });
     received = response.ok && (await response.json()).success === true;
   } catch { /* An email draft is offered instead. */ }
@@ -769,7 +778,8 @@ function openPage({ y = 0, shownAlready = false } = {}) {
   const mode = url.searchParams.get('mode');
   const other = Object.hasOwn(homePaths, mode ?? '') && mode !== track;
   // A service page opens Contact with its service already chosen.
-  const service = content.services?.[url.searchParams.get('service')];
+  const requested = url.searchParams.get('service') ?? '';
+  const service = content.services && Object.hasOwn(content.services, requested) ? content.services[requested] : undefined;
   const shared = document.documentElement.hasAttribute('data-shared');
   showPractice(service?.track ?? (shared && other ? mode : track));
   if ($('#home') && other) return location.replace(siteHref(homePaths[mode]));

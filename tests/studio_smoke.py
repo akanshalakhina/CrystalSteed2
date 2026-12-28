@@ -1,7 +1,10 @@
 """Optional end-to-end checks for the built site. All HTTP responses are local."""
 
 import argparse
+import json
 import mimetypes
+import re
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -11,6 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 INDEX = Path(__file__).resolve().parents[1] / "index.html"
 DIST = INDEX.parent / "dist"
 SITE = "https://studio.test"
+RULES = json.loads((INDEX.parent / "vercel.json").read_text(encoding="utf-8"))["headers"]
 PAGES = [
     "", "marketing", "services", "services/robotic-process-automation", "services/linkedin-personal-branding",
     "work", "calculator", "strategy", "clients", "about", "faqs", "contact", "privacy-policy", "terms",
@@ -18,6 +22,11 @@ PAGES = [
 ]
 sent = []
 reply = {"success": False}
+
+
+def live_headers(path):
+    # The headers the host adds, so the pages are tested under the real security policy.
+    return {item["key"]: item["value"] for rule in RULES if re.fullmatch(rule["source"], path) for item in rule["headers"]}
 
 
 def respond(route):
@@ -34,13 +43,21 @@ def respond(route):
     for candidate in (DIST / relative, DIST / f"{relative}.html"):
         if candidate.is_file():
             content_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
-            route.fulfill(body=candidate.read_bytes(), content_type=content_type)
+            route.fulfill(body=candidate.read_bytes(), headers={**live_headers(url.path), "Content-Type": content_type})
             return
     route.fulfill(status=404, body="Not found")
 
 
 def visit(page, address):
     page.goto(f"{SITE}/{address}", wait_until="domcontentloaded")
+
+
+def until(page, expression, arg=None, seconds=30):
+    # Playwright's own wait_for_function uses eval, which the site's policy forbids.
+    deadline = time.monotonic() + seconds
+    while not page.evaluate(expression, arg):
+        assert time.monotonic() < deadline, f"Timed out waiting for {expression}"
+        page.wait_for_timeout(50)
 
 
 def at_top(locator, limit=140):
@@ -464,7 +481,7 @@ def motion(page):
     expect(root).to_have_attribute("data-motion", "off")
     mark = find(".orbit-node").first
     matrix = "el => getComputedStyle(el).transform"
-    page.wait_for_function("document.querySelector('.orbit-node').getAnimations()[0].playState === 'paused'")
+    until(page, "document.querySelector('.orbit-node').getAnimations()[0].playState === 'paused'")
     stopped = mark.evaluate(matrix)
     page.wait_for_timeout(200)
     assert stopped == mark.evaluate(matrix), "Reduced motion should hold the badge in place"
@@ -475,7 +492,7 @@ def motion(page):
     for address, last in [("services", "#marketing .service-card:last-child"), ("", ".doorway:last-child"), ("faqs", ".aside-row")]:
         visit(page, address)
         find(last).last.scroll_into_view_if_needed()
-        page.wait_for_function("selector => document.querySelector(selector).classList.contains('is-visible')", arg=last)
+        until(page, "selector => document.querySelector(selector).classList.contains('is-visible')", arg=last)
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     page.emulate_media(reduced_motion="reduce")
     page.set_viewport_size({"width": 1440, "height": 900})
@@ -500,7 +517,7 @@ def page_changes(page):
     page.wait_for_timeout(300)
 
     def line_is_under(link):
-        page.wait_for_function("""selector => {
+        until(page, """selector => {
             const line = document.querySelector('.tab-line').getBoundingClientRect();
             const tab = document.querySelector(selector).getBoundingClientRect();
             return Math.abs(line.left - tab.left) < 1 && Math.abs(line.width - tab.width) < 1;
@@ -518,14 +535,14 @@ def page_changes(page):
     assert leave == {"frames": [{"opacity": 1, "transform": "none"}, {"opacity": 0, "transform": "translateY(-8px)"}], "options": curve}
     assert enter == {"frames": [{"opacity": 0.001, "transform": "translateY(12px)"}, {"opacity": 1, "transform": "none"}], "options": curve}
     line_is_under('#pages a[href="/services"]')
-    page.wait_for_function("document.querySelector('#main').getAnimations().length === 0")
+    until(page, "document.querySelector('#main').getAnimations().length === 0")
     assert find("#main").evaluate("el => getComputedStyle(el).opacity + getComputedStyle(el).transform") == "1none"
 
     # Back returns to the place on the page the visitor left.
     page.go_back()
     page.wait_for_url(f"{SITE}/about")
     expect(find("#main h1")).to_have_text("Two partners, one practice.")
-    page.wait_for_function("Math.abs(scrollY - 700) < 3")
+    until(page, "Math.abs(scrollY - 700) < 3")
     page.go_forward()
     expect(find("#main h1")).to_have_text("Services.")
 
@@ -552,7 +569,7 @@ def page_changes(page):
     held = []
     page.route(f"{SITE}/privacy-policy", lambda route: held.append(route))
     find('.site-footer a[href="/privacy-policy"]').last.click()
-    page.wait_for_function("document.documentElement.hasAttribute('data-loading')")
+    until(page, "document.documentElement.hasAttribute('data-loading')")
     for route in held:
         respond(route)
     page.wait_for_url(f"{SITE}/privacy-policy")
@@ -622,7 +639,7 @@ def dropdowns(page):
     visit(page, "calculator")
     first, third = find(".need").nth(0), find(".need").nth(2)
     first.locator("summary").press("Enter")
-    page.wait_for_function("document.querySelector('.need').open && !document.querySelector('[data-folding]')")
+    until(page, "document.querySelector('.need').open && !document.querySelector('[data-folding]')")
     third.evaluate(press, 60)
     assert [first.evaluate(look)["moving"], third.evaluate(look)["moving"]] == ["shut", "open"]
     for item in (first, third):
@@ -654,7 +671,7 @@ def photographs(browser):
         assert image.evaluate(filters).startswith("grayscale(1)"), address
         assert image.evaluate("el => getComputedStyle(el).transitionDuration") == "0.45s, 0.6s"
         page.locator(surface).first.hover()
-        page.wait_for_function("selector => getComputedStyle(document.querySelector(selector)).filter.startsWith('grayscale(0)')", arg=photo)
+        until(page, "selector => getComputedStyle(document.querySelector(selector)).filter.startsWith('grayscale(0)')", arg=photo)
         page.locator(photo).first.evaluate("el => el.decode()")
     context.close()
 
@@ -665,7 +682,7 @@ def photographs(browser):
     image = page.locator(".service-card .bw-photo").nth(2)
     assert image.evaluate(filters).startswith("grayscale(1)")
     image.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
-    page.wait_for_function("getComputedStyle(document.querySelectorAll('.service-card .bw-photo')[2]).filter.startsWith('grayscale(0)')")
+    until(page, "getComputedStyle(document.querySelectorAll('.service-card .bw-photo')[2]).filter.startsWith('grayscale(0)')")
     context.close()
 
 
@@ -726,6 +743,7 @@ def without_script(browser):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--channel", help="Use an installed Chromium channel, e.g. msedge")
+    parser.add_argument("--only", nargs="+", help="Run only these checks, so that groups can run side by side")
     args = parser.parse_args()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=args.channel)
@@ -733,16 +751,19 @@ if __name__ == "__main__":
         page.set_default_navigation_timeout(60000)
         errors = []
         page.on("pageerror", lambda error: errors.append(error))
+        page.on("console", lambda message: errors.append(message.text) if "Content Security Policy" in message.text else None)
         page.route("https://**/*", respond)
         checks = (
             homepages, calculator, strategy, work, clients, services, contact, practices, faqs,
             hidden_pages, controls, motion, page_changes, dropdowns, navigation, from_disk,
         )
-        for check in checks:
+        chosen = lambda check: not args.only or check.__name__ in args.only
+        visit(page, "")
+        for check in filter(chosen, checks):
             check(page)
             assert not errors, errors
             print(f"{check.__name__}: passed", flush=True)
-        for check in (photographs, without_script):
+        for check in filter(chosen, (photographs, without_script)):
             check(browser)
             print(f"{check.__name__}: passed", flush=True)
         browser.close()

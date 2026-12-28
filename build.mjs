@@ -176,6 +176,11 @@ function render(page, { standalone = false } = {}) {
     .replace('<!--CS_RUNTIME-->', () => standalone ? `<script>\n${js}</script>` : '');
 }
 
+// The security policy in vercel.json names the one inline script by its contents.
+const inlineScript = template.match(/<script>([\s\S]*?)<\/script>/)[1];
+const inlineHash = `'sha256-${createHash('sha256').update(inlineScript).digest('base64')}'`;
+if (!load('vercel.json').includes(inlineHash)) throw new Error(`The inline script changed. Put ${inlineHash} in script-src in vercel.json.`);
+
 for (const page of site.pages) {
   const file = join(dist, page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`);
   mkdirSync(dirname(file), { recursive: true });
