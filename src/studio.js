@@ -464,13 +464,16 @@ function setupStack() {
   const bringForward = (next, turn = false) => {
     const front = cards.find(card => place(card) === 0);
     if (next === front) return;
-    cards.forEach(card => card.classList.remove('stepping-back'));
+    cards.forEach(card => card.classList.remove('stepping-back', 'coming'));
     if (turn) cards.forEach(card => move(card, (place(card) + cards.length - 1) % cards.length));
     else {
       move(front, place(next));
       move(next, 0);
     }
-    front.classList.add('stepping-back');
+    // Reading the size lets a swap that follows quickly start its animation again.
+    void stack.offsetWidth;
+    cards.forEach(card => { if (turn || card === next) card.classList.add('coming'); });
+    front.classList.replace('coming', 'stepping-back') || front.classList.add('stepping-back');
   };
   const restart = () => {
     clearInterval(stackTimer);
@@ -483,7 +486,7 @@ function setupStack() {
       bringForward(cards.find(card => place(card) === 1), true);
     }, 5000);
   };
-  stack.addEventListener('animationend', event => event.target.classList.remove('stepping-back'));
+  stack.addEventListener('animationend', event => event.target.classList.remove('stepping-back', 'coming'));
   stack.addEventListener('click', event => {
     if (!event.target.closest('.stack-lift')) return;
     const card = event.target.closest('.stack-card');

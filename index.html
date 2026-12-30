@@ -391,6 +391,7 @@ body:has(.document:not([hidden])) .site-header:not(.compact, .expanded) .advisor
 /* Three cards share one spot: place 0 is in front, 1 and 2 are fanned out behind it. */
 .stack-card {
   --rest: none;
+  --swap: cubic-bezier(.45, 0, .3, 1);
   grid-area: 1 / 1;
   position: relative;
   z-index: 3;
@@ -401,12 +402,12 @@ body:has(.document:not([hidden])) .site-header:not(.compact, .expanded) .advisor
   background: linear-gradient(120deg, color-mix(in srgb, var(--panel) 91%, var(--light)), var(--panel));
   transform-origin: 50% 100%;
   transform: var(--rest);
-  transition: transform .7s var(--glide), opacity .5s var(--glide), border-color .25s;
+  transition: transform 1s var(--swap), opacity 1s var(--swap), border-color .25s;
 }
 .stack-card[data-place="1"] { --rest: translate(-12%, 3%) rotate(-10deg); z-index: 2; opacity: .6; }
 .stack-card[data-place="2"] { --rest: translate(-24%, 10%) rotate(-20deg); z-index: 1; opacity: .38; }
 .stack-face { height: 100%; padding: clamp(17px, 1.4vw, 23px); }
-.stack-face > :not(.stack-title) { transition: opacity .35s var(--glide); }
+.stack-face > :not(.stack-title) { transition: opacity .7s .15s var(--swap); }
 .stack-card:not([data-place="0"]) .stack-face > :not(.stack-title) { opacity: 0; }
 .stack-card::after {
   content: '';
@@ -415,20 +416,36 @@ body:has(.document:not([hidden])) .site-header:not(.compact, .expanded) .advisor
   height: 64px;
   background: repeating-linear-gradient(transparent 0 11px, var(--line) 11px 14px);
   pointer-events: none;
-  transition: opacity .35s var(--glide);
+  transition: opacity .7s .15s var(--swap);
 }
 .stack-card[data-place="0"]::after { opacity: 0; }
 .stack-lift { position: absolute; inset: 0; width: 100%; border-radius: inherit; cursor: pointer; }
 .stack-lift:focus-visible { outline-offset: -4px; }
-/* The front card steps aside, then slips in behind the one that replaces it.
-   With reduced motion the cards still trade places, without the movement. */
-[data-motion="on"] .stack-card.stepping-back { animation: step-back .8s var(--glide); }
+/* The front card steps aside and fades, then comes back in behind the others. */
+.stack-card.stepping-back { animation: step-back 1.1s; }
 @keyframes step-back {
-  0% { transform: none; z-index: 5; opacity: 1; }
-  45% { transform: translate(var(--aside, 46%), -3%) rotate(5deg); z-index: 5; opacity: 1; }
-  46% { z-index: 1; }
+  0% { transform: none; z-index: 5; opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .7, .6); }
+  50% { transform: translate(var(--aside, 34%), -2%) rotate(4deg); z-index: 5; opacity: 0; }
+  50.1% { transform: translate(var(--aside, 34%), -2%) rotate(4deg); z-index: 1; opacity: 0; animation-timing-function: cubic-bezier(.2, .5, .3, 1); }
   100% { transform: var(--rest); z-index: 1; }
 }
+/* It keeps its words until it has faded, and only then shows its back. */
+.stepping-back .stack-face > :not(.stack-title) { animation: keep-words 1.1s step-end; }
+.stepping-back::after { animation: hide-lines 1.1s step-end; }
+@keyframes keep-words { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes hide-lines { 0% { opacity: 0; } 50% { opacity: 1; } }
+/* With reduced motion nothing travels: one card fades into the next. */
+[data-motion="off"] .stack-card.stepping-back { animation: fade-back 1s; }
+[data-motion="off"] .stack-card.coming:not([data-place="0"]) { animation: fade-in 1s; }
+[data-motion="off"] :is(.stack-card, .stack-face > *) { animation-play-state: running !important; }
+[data-motion="off"] .stack-card::after { animation-play-state: running !important; }
+@keyframes fade-back {
+  0% { transform: none; z-index: 5; opacity: 1; }
+  60% { transform: none; z-index: 5; opacity: 0; }
+  60.1% { transform: var(--rest); z-index: 1; opacity: 0; }
+  100% { transform: var(--rest); z-index: 1; }
+}
+@keyframes fade-in { from { opacity: 0; } }
 .stack-title {
   color: var(--text);
   display: flex;
@@ -2125,7 +2142,8 @@ function setupStudioMotion() {
       target.classList.add('is-visible');
       revealObserver.unobserve(target);
     });
-  }, { rootMargin: '0px 0px -7% 0px', threshold: .025 });
+  // Reaching far above the screen, so parts skipped by a fast scroll are shown too.
+  }, { rootMargin: '100000px 0px -7% 0px', threshold: .025 });
 
   const counterObserver = new IntersectionObserver(entries => {
     entries.forEach(({ target, isIntersecting }) => {
@@ -2723,13 +2741,16 @@ function setupStack() {
   const bringForward = (next, turn = false) => {
     const front = cards.find(card => place(card) === 0);
     if (next === front) return;
-    cards.forEach(card => card.classList.remove('stepping-back'));
+    cards.forEach(card => card.classList.remove('stepping-back', 'coming'));
     if (turn) cards.forEach(card => move(card, (place(card) + cards.length - 1) % cards.length));
     else {
       move(front, place(next));
       move(next, 0);
     }
-    front.classList.add('stepping-back');
+    // Reading the size lets a swap that follows quickly start its animation again.
+    void stack.offsetWidth;
+    cards.forEach(card => { if (turn || card === next) card.classList.add('coming'); });
+    front.classList.replace('coming', 'stepping-back') || front.classList.add('stepping-back');
   };
   const restart = () => {
     clearInterval(stackTimer);
@@ -2742,7 +2763,7 @@ function setupStack() {
       bringForward(cards.find(card => place(card) === 1), true);
     }, 5000);
   };
-  stack.addEventListener('animationend', event => event.target.classList.remove('stepping-back'));
+  stack.addEventListener('animationend', event => event.target.classList.remove('stepping-back', 'coming'));
   stack.addEventListener('click', event => {
     if (!event.target.closest('.stack-lift')) return;
     const card = event.target.closest('.stack-card');

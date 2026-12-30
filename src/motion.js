@@ -68,7 +68,8 @@ function setupStudioMotion() {
       target.classList.add('is-visible');
       revealObserver.unobserve(target);
     });
-  }, { rootMargin: '0px 0px -7% 0px', threshold: .025 });
+  // Reaching far above the screen, so parts skipped by a fast scroll are shown too.
+  }, { rootMargin: '100000px 0px -7% 0px', threshold: .025 });
 
   const counterObserver = new IntersectionObserver(entries => {
     entries.forEach(({ target, isIntersecting }) => {
