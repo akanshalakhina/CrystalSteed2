@@ -75,7 +75,9 @@ Hours per day are people multiplied by hours each. Ghost employees are that tota
 
 ## Enquiries and checks
 
-Set the server-only `ADVISORY_WEBHOOK_URL` to a trusted HTTPS receiver to deliver enquiries. `POST /api/advisory` accepts `name`, `contact`, `serviceScope`, `projectBrief`, `activeMode` (`machine` or `mind`) and an empty `trapField`. An enquiry counts as sent only when the receiver answers `{ "success": true }`; otherwise the visitor is offered an email draft. An unfinished enquiry stays in the visitor's browser tab, so an estimate from another page can join it.
+Set `RESEND_API_KEY` on the server (a Resend key with sending access only) to email enquiries to `contact@crystalsteed.in`. Resend must first verify the `crystalsteed.in` domain, because the email comes from `enquiries@crystalsteed.in`. `ENQUIRY_TO` and `ENQUIRY_FROM` change those addresses. Never put the key in the code or in Git.
+
+Without that key, enquiries go to `ADVISORY_WEBHOOK_URL`, a trusted HTTPS receiver. With neither, the form offers an email draft. `POST /api/advisory` accepts `name`, `contact`, `serviceScope`, `projectBrief`, `activeMode` (`machine` or `mind`) and an empty `trapField`. An enquiry counts as sent only when Resend returns an email ID, or the webhook answers `{ "success": true }`; otherwise the visitor is offered an email draft. An unfinished enquiry stays in the visitor's browser tab, so an estimate from another page can join it.
 
 After building, run `node --test tests/api.test.js tests/publishing.test.mjs`. With Python Playwright installed, `python tests/studio_smoke.py --channel msedge` checks every page in a browser. The tests never send a real enquiry.
 

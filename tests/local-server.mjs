@@ -18,6 +18,7 @@ const bodyLimit = 4.5 * 1024 * 1024;
 // The pretend receiver counts what it is given and can be told to fail.
 const received = [];
 let receiver = 'ok';
+delete process.env.RESEND_API_KEY;
 process.env.ADVISORY_WEBHOOK_URL = 'https://receiver.example/';
 globalThis.fetch = async (url, options) => {
   if (String(url) !== 'https://receiver.example/') throw new Error('Unexpected outside request.');

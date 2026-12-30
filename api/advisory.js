@@ -1,6 +1,7 @@
-// The receiver is set by the deployment owner, never by the visitor. Accept
-// CrystalSteed's existing { success: true } response contract, not generic 2xx.
-const { randomUUID } = require('node:crypto');
+// Enquiries are emailed through Resend when RESEND_API_KEY is set, and otherwise
+// posted to ADVISORY_WEBHOOK_URL. Both are set by the deployment owner, never by
+// the visitor.
+const { createHash, randomUUID } = require('node:crypto');
 const { Breaker, addressOf, claim, fromThisSite, log, withinLimit } = require('../server/guard');
 
 const maxBytes = 16 * 1024;
@@ -37,24 +38,65 @@ function readLead(body) {
 const plainText = lead => Object.fromEntries(Object.entries(lead).map(([key, value]) =>
   [key, /^[=+\-@]/.test(value) ? `'${value}` : value]));
 
-async function deliver(receiver, lead) {
+// The webhook must answer CrystalSteed's { success: true }, not just any 2xx.
+const webhook = url => ({
+  request: lead => [url, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(plainText(lead)) }],
+  accepted: answer => answer?.success === true
+});
+
+// Only a plain address may be replied to; Resend refuses the whole email otherwise.
+const plainAddress = /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d-]+(\.[a-z\d-]+)+$/i;
+const resend = apiKey => ({
+  // The same enquiry always makes the same email and key, so Resend also sends a retry only once.
+  request: (lead, id) => ['https://api.resend.com/emails', {
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'crystalsteed-website/1.0',
+      'Idempotency-Key': createHash('sha256').update(`${id}\n${JSON.stringify(lead)}`).digest('hex')
+    },
+    body: JSON.stringify({
+      from: process.env.ENQUIRY_FROM || 'CrystalSteed website <enquiries@crystalsteed.in>',
+      to: [process.env.ENQUIRY_TO || 'contact@crystalsteed.in'],
+      ...(plainAddress.test(lead.contact) ? { reply_to: lead.contact } : {}),
+      subject: `New enquiry: ${lead.name} (${lead.serviceScope})`,
+      text: [
+        `Name or business: ${lead.name}`,
+        `Contact: ${lead.contact}`,
+        `Service: ${lead.serviceScope}`,
+        '',
+        lead.projectBrief,
+        '',
+        '--',
+        'Sent from the enquiry form on the CrystalSteed website. Take care with links from people you do not know.'
+      ].join('\n')
+    })
+  }],
+  accepted: answer => typeof answer?.id === 'string'
+});
+
+function chosenReceiver() {
+  const { RESEND_API_KEY: key, ADVISORY_WEBHOOK_URL: url } = process.env;
+  if (key?.trim()) return resend(key.trim());
+  return url?.startsWith('https://') ? webhook(url) : null;
+}
+
+// The receiver's status is logged, because a refused key or an unverified domain
+// shows there. Its address, its answer and the enquiry itself never are.
+async function deliver(receiver, lead, id) {
   let response;
   try {
-    response = await fetch(receiver, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(plainText(lead)),
-      redirect: 'error',
-      signal: AbortSignal.timeout(8000)
-    });
+    const [url, options] = receiver.request(lead, id);
+    response = await fetch(url, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000), ...options });
     if (response.status >= 500) throw new Error('Receiver failed.');
   } catch {
-    // Do not expose the endpoint, its responses, or any personal information.
     receiverBreaker.failed();
-    return false;
+    return { sent: false, status: response?.status ?? 0 };
   }
   receiverBreaker.succeeded();
-  try { return response.ok && (await response.json()).success === true; } catch { return false; }
+  let sent = false;
+  try { sent = response.ok && receiver.accepted(await response.json()); } catch { /* Not the agreed answer. */ }
+  return { sent, status: response.status };
 }
 
 async function handle(req, res) {
@@ -75,14 +117,15 @@ async function handle(req, res) {
   const lead = readLead(body);
   if (!lead) return [400, 'invalid'];
 
-  const receiver = process.env.ADVISORY_WEBHOOK_URL;
-  if (!receiver?.startsWith('https://')) return [503, 'not_configured'];
+  const receiver = chosenReceiver();
+  if (!receiver) return [503, 'not_configured'];
   if (receiverBreaker.open) return [503, 'receiver_resting'];
 
   // The browser keeps one key per enquiry, so a second click or a retry is not
   // delivered again. The key only counts together with the same enquiry.
-  const id = req.headers['idempotency-key'];
-  const once = /^[\w-]{16,64}$/.test(id ?? '') ? await claim(`${id}\n${JSON.stringify(lead)}`) : null;
+  const given = req.headers['idempotency-key'];
+  const id = /^[\w-]{16,64}$/.test(given ?? '') ? given : null;
+  const once = id ? await claim(`${id}\n${JSON.stringify(lead)}`) : null;
   if (once?.state === 'done') return [200, 'repeated'];
   if (once?.state === 'pending') return [409, 'in_progress'];
 
@@ -91,9 +134,10 @@ async function handle(req, res) {
     res.setHeader('Retry-After', String(limits.contact.seconds));
     return [429, 'contact_limit'];
   }
-  if (!await deliver(receiver, lead)) {
+  const { sent, status } = await deliver(receiver, lead, id ?? randomUUID());
+  if (!sent) {
     await once?.release();
-    return [502, 'not_accepted'];
+    return [502, 'not_accepted', { receiverStatus: status }];
   }
   await once?.finish();
   return [200, 'delivered'];
@@ -106,11 +150,12 @@ module.exports = async function advisory(req, res) {
   res.setHeader('X-Request-Id', requestId);
   let code;
   let outcome;
+  let details;
   try {
-    [code, outcome] = await handle(req, res);
+    [code, outcome, details] = await handle(req, res);
   } catch {
     [code, outcome] = [500, 'unexpected'];
   }
-  log(code >= 500 ? 'error' : code >= 400 ? 'warn' : 'info', 'advisory', { requestId, code, outcome, ms: Date.now() - started });
+  log(code >= 500 ? 'error' : code >= 400 ? 'warn' : 'info', 'advisory', { requestId, code, outcome, ...details, ms: Date.now() - started });
   return res.status(code).json({ success: code === 200 });
 };
