@@ -271,7 +271,7 @@
   transform-origin: 0 50%;
   background: linear-gradient(90deg, var(--ice), var(--light), var(--iris), var(--pink));
 }
-.total, .profiles article, .related a, #intake, .thirds article, .core-card, .service-card, .doorway {
+.total, .profiles article, .related a, #intake, .thirds article, .service-card, .doorway {
   transition: transform .45s var(--ease), border-color .25s, box-shadow .35s, background-color .25s;
 }
 @media (hover:hover) {

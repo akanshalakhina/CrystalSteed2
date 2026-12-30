@@ -2,7 +2,7 @@
 // markup; visitor and API text is assigned to value or textContent.
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
-const email = 'anshrudra@crystalsteed.in';
+const email = 'contact@crystalsteed.in';
 const pairs = entries => entries.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('');
 const setPressed = (button, selected) => button.setAttribute('aria-pressed', String(selected));
 const pageData = () => JSON.parse($('#page-data').textContent);
@@ -448,7 +448,55 @@ function setupTopics() {
   });
 }
 
+// The cards beside the introduction trade places: a click brings a waiting card
+// to the front, and otherwise the next one comes forward every five seconds.
+let stackTimer;
+function setupStack() {
+  const stack = $('.card-stack');
+  const cards = all('.stack-card');
+  const canHover = matchMedia('(hover: hover)');
+  const place = card => Number(card.dataset.place);
+  const move = (card, to) => {
+    card.dataset.place = to;
+    card.querySelector('.stack-face').inert = to !== 0;
+    card.querySelector('.stack-lift').hidden = to === 0;
+  };
+  const bringForward = (next, turn = false) => {
+    const front = cards.find(card => place(card) === 0);
+    if (next === front) return;
+    cards.forEach(card => card.classList.remove('stepping-back'));
+    if (turn) cards.forEach(card => move(card, (place(card) + cards.length - 1) % cards.length));
+    else {
+      move(front, place(next));
+      move(next, 0);
+    }
+    front.classList.add('stepping-back');
+  };
+  const restart = () => {
+    clearInterval(stackTimer);
+    stackTimer = setInterval(() => {
+      if (!stack.isConnected) return clearInterval(stackTimer);
+      // Hold still for anyone pointing at the front card or tabbing through the cards.
+      const reading = canHover.matches && cards.find(card => place(card) === 0).matches(':hover');
+      if (reading || document.hidden || stack.querySelector(':focus-visible') || $('dialog[open]')
+        || !$('#hero').hasAttribute('data-in-view')) return;
+      bringForward(cards.find(card => place(card) === 1), true);
+    }, 5000);
+  };
+  stack.addEventListener('animationend', event => event.target.classList.remove('stepping-back'));
+  stack.addEventListener('click', event => {
+    if (!event.target.closest('.stack-lift')) return;
+    const card = event.target.closest('.stack-card');
+    bringForward(card);
+    card.querySelector('button, a').focus({ preventScroll: true });
+    restart();
+  });
+  cards.forEach(card => move(card, place(card)));
+  restart();
+}
+
 function setupHome() {
+  setupStack();
   const { opening } = content;
   const showDetails = (label, title, html) => {
     $('#detail-label').textContent = label;

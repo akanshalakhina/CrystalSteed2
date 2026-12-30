@@ -118,6 +118,42 @@ def homepages(page):
         page.keyboard.press("Escape")
 
 
+def card_stack(page):
+    order = "[...document.querySelectorAll('.stack-card')].sort((a, b) => a.dataset.place - b.dataset.place).map(card => card.querySelector('.stack-title').textContent.trim())"
+    find = page.locator
+    # The cards must also swap, and stay readable, for visitors who turn animations off.
+    for address, setting, (opening, second, third) in [
+        ("", "no-preference", (None, "Faster", "Simpler")), ("marketing", "reduce", (None, "Content", "LinkedIn")),
+    ]:
+        page.emulate_media(reduced_motion=setting)
+        visit(page, address)
+        opening = opening or find("#core-title").inner_text()
+        titles = [title.lower() for title in (opening, second, third)]
+        shown = lambda: [title.lower() for title in page.evaluate(order)]
+        assert shown() == titles
+        # A click swaps the waiting card with the front one; only the front card's links can be used.
+        find('.stack-card[data-place="2"] .stack-lift').dispatch_event("click")
+        assert shown() == [titles[2], titles[1], titles[0]]
+        expect(find(".stack-face:not([inert])")).to_have_count(1)
+        clicked = time.monotonic()
+        # The front card ends up on top with its text showing.
+        until(page, """() => {
+            const card = document.querySelector('.stack-card[data-place="0"]');
+            const box = card.getBoundingClientRect();
+            const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            return card.contains(top) && getComputedStyle(card.querySelector('.stack-links')).opacity === '1';
+        }""", seconds=4.5)
+        # Then the next card comes forward by itself after five seconds.
+        page.evaluate("document.activeElement.blur()")
+        page.mouse.move(5, 5)
+        while shown()[0] == titles[2]:
+            assert time.monotonic() - clicked < 12, "The cards did not swap by themselves"
+            page.wait_for_timeout(50)
+        assert time.monotonic() - clicked > 4.5, "The cards swapped too early"
+        assert shown() == [titles[1], titles[0], titles[2]]
+    page.emulate_media(reduced_motion="reduce")
+
+
 def calculator(page):
     find = page.locator
     visit(page, "calculator")
@@ -475,6 +511,7 @@ def motion(page):
     visit(page, "")
     expect(root).to_have_attribute("data-motion", "on")
     expect(find("#hero")).to_have_attribute("data-in-view", "")
+    until(page, "document.querySelector('#main').getAnimations().every(item => item.playState === 'finished')")
     check_orbit_scroll(page)
 
     page.emulate_media(reduced_motion="reduce")
@@ -754,7 +791,7 @@ if __name__ == "__main__":
         page.on("console", lambda message: errors.append(message.text) if "Content Security Policy" in message.text else None)
         page.route("https://**/*", respond)
         checks = (
-            homepages, calculator, strategy, work, clients, services, contact, practices, faqs,
+            homepages, card_stack, calculator, strategy, work, clients, services, contact, practices, faqs,
             hidden_pages, controls, motion, page_changes, dropdowns, navigation, from_disk,
         )
         chosen = lambda check: not args.only or check.__name__ in args.only

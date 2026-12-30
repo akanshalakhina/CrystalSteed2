@@ -28,6 +28,36 @@
           "Your team spends time on what matters."
         ]
       ],
+      "stack": [
+        {
+          "title": "Simpler",
+          "text": "Fewer manual steps in everyday work.",
+          "links": [
+            [
+              "All services",
+              "/services"
+            ],
+            [
+              "FAQs",
+              "/faqs"
+            ]
+          ]
+        },
+        {
+          "title": "Faster",
+          "text": "Tasks move forward without waiting on someone.",
+          "links": [
+            [
+              "Client stories",
+              "/clients"
+            ],
+            [
+              "Talk to us",
+              "/contact"
+            ]
+          ]
+        }
+      ],
       "summary": "Start with the task your team repeats most.",
       "shortcuts": [
         [
@@ -84,7 +114,7 @@
             "title": "Workflow Automation",
             "photo": {
               "src": "art/photos/workflow-automation.webp",
-              "alt": "Two people mapping out work on paper beside their laptops"
+              "alt": "A monitor showing an automated workflow that takes an enquiry through n8n to an AI reply, a message, a sheet and a CRM"
             },
             "description": "An enquiry should not need three people to copy it from an inbox to a spreadsheet and then into a CRM. We map the handoffs, connect the tools your team already uses, and build in reminders and approval steps so the right person knows what to do next.",
             "points": [
@@ -117,7 +147,7 @@
             "title": "CRM & Marketing Automation",
             "photo": {
               "src": "art/photos/crm-marketing-automation.webp",
-              "alt": "A hand holding a phone in front of an open laptop"
+              "alt": "A laptop showing an automatic marketing campaign with a welcome email, a WhatsApp offer and a thank-you note, beside a phone showing the offer"
             },
             "description": "Customer conversations often get scattered across forms, email and sales notes. We bring those details into one CRM, assign each enquiry to an owner and set up reminders or messages based on what the customer does. Your team can see who needs a reply without hunting through separate lists.",
             "points": [
@@ -150,7 +180,7 @@
             "title": "Robotic Process Automation (RPA)",
             "photo": {
               "src": "art/photos/robotic-process-automation.webp",
-              "alt": "Hands typing on a laptop keyboard"
+              "alt": "A white robot at an office desk entering paper records into a laptop"
             },
             "description": "Some repetitive jobs happen in older software that cannot connect directly to other tools. We build software bots to carry out agreed, rule-based actions such as entering records or transferring figures between screens. When a record is incomplete or an exception needs judgement, it goes back to a person for review.",
             "points": [
@@ -340,6 +370,36 @@
           "Campaigns",
           "Email marketing and OpenAI Ads."
         ]
+      ],
+      "stack": [
+        {
+          "title": "LinkedIn",
+          "text": "Personal and company branding.",
+          "links": [
+            [
+              "Personal",
+              "/services/linkedin-personal-branding"
+            ],
+            [
+              "Company",
+              "/services/linkedin-corporate-branding"
+            ]
+          ]
+        },
+        {
+          "title": "Content",
+          "text": "Social media, newsletters and blogging.",
+          "links": [
+            [
+              "Social media",
+              "/services/social-media-marketing"
+            ],
+            [
+              "Blogging",
+              "/services/blogging"
+            ]
+          ]
+        }
       ],
       "summary": "A clear message, in the places your customers already spend time.",
       "shortcuts": [

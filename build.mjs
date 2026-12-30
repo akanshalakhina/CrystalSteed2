@@ -5,7 +5,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   approachPanels, clientsPage, collage, doorways, entryPage, faqsPage, founderCards, marketingWorkPage, metrics, officeAddresses,
-  resourcePage, scopeOptions, serviceList, servicePage, servicesPage, shortcuts
+  resourcePage, scopeOptions, serviceList, servicePage, servicesPage, shortcuts, stackCards
 } from './src/pages.mjs';
 import { esc, planSite, practices } from './src/publishing.mjs';
 
@@ -140,6 +140,7 @@ function render(page, { standalone = false } = {}) {
     CS_ORBIT: orbit(practice.orbit),
     CS_MARQUEE: practice.marquee.map(word => `<span>${esc(word)}</span>`).join(''),
     CS_SHORTCUTS: shortcuts(practice.shortcuts),
+    CS_STACK_CARDS: stackCards(practice.stack),
     CS_METRICS: metrics(practice.metrics),
     CS_SERVICES: page.view === 'home' ? serviceList(practice.services.items, image) : '',
     CS_COLLAGE: page.view === 'about' ? collage(content.aboutPhotos, image) : '',

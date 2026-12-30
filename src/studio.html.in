@@ -101,15 +101,17 @@
           <div class="deck">
             <p class="eyebrow" id="overview">{{overview}}</p>
             <div class="card-stack">
-              <div class="ghost-card" data-title="{{specs.0.0}}" aria-hidden="true"></div>
-              <div class="ghost-card" data-title="{{specs.1.0}}" aria-hidden="true"></div>
-              <article class="core-card">
-                <button type="button" id="open-core" aria-haspopup="dialog">
-                  <span id="core-title">{{core}}</span>
-                  <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>
-                </button>
-                <p id="core-summary">{{summary}}</p>
-                <div id="shortcuts" class="actions"><!--CS_SHORTCUTS--></div>
+              <!--CS_STACK_CARDS-->
+              <article class="stack-card" data-place="0">
+                <div class="stack-face">
+                  <button type="button" id="open-core" class="stack-title" aria-haspopup="dialog">
+                    <span id="core-title">{{core}}</span>
+                    <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg>
+                  </button>
+                  <p id="core-summary">{{summary}}</p>
+                  <div class="actions stack-links"><!--CS_SHORTCUTS--></div>
+                </div>
+                <button type="button" class="stack-lift" aria-label="Show card: {{core}}" hidden></button>
               </article>
             </div>
           </div>
@@ -191,7 +193,7 @@
         <div class="wrap">
           <div><h2 id="closing-title">{{closing.0}}</h2><p>{{closing.1}}</p></div>
           <div class="actions"><a class="btn" href="/contact">Talk to us <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-            <a class="text-link" href="mailto:anshrudra@crystalsteed.in">anshrudra@crystalsteed.in ↗</a></div>
+            <a class="text-link" href="mailto:contact@crystalsteed.in">contact@crystalsteed.in ↗</a></div>
         </div>
       </section>
     </div>
@@ -385,7 +387,7 @@
             <h1 id="contact-title">Talk to us.</h1>
             <p>Tell us what takes too long, or who you want to reach.</p>
             <div class="direct">
-              <a href="mailto:anshrudra@crystalsteed.in">anshrudra@crystalsteed.in ↗<small>Email us</small></a>
+              <a href="mailto:contact@crystalsteed.in">contact@crystalsteed.in ↗<small>Email us</small></a>
               <a href="https://www.linkedin.com/company/crystalsteed/" target="_blank" rel="noopener">Connect on LinkedIn ↗<small>Follow CrystalSteed</small></a>
             </div>
             <!--CS_OFFICES-->
@@ -578,7 +580,7 @@
       <section class="clause" aria-labelledby="privacy-choices">
         <span class="eyebrow">Your choices</span>
         <div><h2 id="privacy-choices">Updates and deletion</h2>
-          <p>To see, correct or delete the information you have sent us, write to <a href="mailto:anshrudra@crystalsteed.in">anshrudra@crystalsteed.in</a>.</p>
+          <p>To see, correct or delete the information you have sent us, write to <a href="mailto:contact@crystalsteed.in">contact@crystalsteed.in</a>.</p>
         </div>
       </section>
     </article>
@@ -616,7 +618,7 @@
         <div>
           <span class="eyebrow">Contact</span>
           <a href="/contact">Contact us</a>
-          <a href="mailto:anshrudra@crystalsteed.in">anshrudra@crystalsteed.in</a>
+          <a href="mailto:contact@crystalsteed.in">contact@crystalsteed.in</a>
           <a href="https://www.linkedin.com/company/crystalsteed/" target="_blank" rel="noopener">CrystalSteed on LinkedIn ↗</a>
         </div>
       </div>
@@ -670,7 +672,7 @@
     <p class="note">↑↓ Navigate &nbsp; ↵ Execute &nbsp; Esc Dismiss</p>
   </dialog>
   <div role="status" id="notification"></div>
-  <noscript>For interactive tools, turn on JavaScript. Contact us at anshrudra@crystalsteed.in.</noscript>
+  <noscript>For interactive tools, turn on JavaScript. Contact us at contact@crystalsteed.in.</noscript>
   <p id="route-status" class="visually-hidden" role="status"></p>
   <script type="application/json" id="page-data"><!--CS_DATA--></script>
   <!--CS_RUNTIME-->

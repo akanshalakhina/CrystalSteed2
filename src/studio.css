@@ -349,42 +349,51 @@ body:has(.document:not([hidden])) .site-header:not(.compact, .expanded) .advisor
 #secondary { color: var(--body); }
 #secondary:hover { color: var(--accent); }
 .deck { margin-top: clamp(36px, 5.4svh, 76px); }
-.deck .eyebrow { font-size: 10px; letter-spacing: .12em; }
-.card-stack { position: relative; margin-top: 13px; }
-.core-card, .ghost-card {
+.deck .eyebrow { position: relative; z-index: 1; font-size: 10px; letter-spacing: .12em; pointer-events: none; }
+.card-stack { display: grid; isolation: isolate; width: clamp(305px, 24vw, 390px); margin-top: 13px; }
+/* Three cards share one spot: place 0 is in front, 1 and 2 are fanned out behind it. */
+.stack-card {
+  --rest: none;
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
   border-radius: 7px;
-  width: clamp(305px, 24vw, 390px);
-  padding: clamp(17px, 1.4vw, 23px);
   border: 1px solid var(--line);
   box-shadow: 0 12px 32px #02083133;
-}
-.core-card {
-  position: relative;
   background: linear-gradient(120deg, color-mix(in srgb, var(--panel) 91%, var(--light)), var(--panel));
-  transition: transform .32s var(--ease), border-color .25s;
-}
-.ghost-card {
-  position: absolute;
-  inset: 4% 0;
-  overflow: hidden;
   transform-origin: 50% 100%;
-  background: linear-gradient(115deg, color-mix(in srgb, var(--panel) 85%, var(--iris)), var(--panel));
-  opacity: .6;
-  transform: translate(-12%, 3%) rotate(-10deg);
-  pointer-events: none;
-  transition: transform .4s var(--ease);
+  transform: var(--rest);
+  transition: transform .7s var(--glide), opacity .5s var(--glide), border-color .25s;
 }
-.ghost-card:first-child { transform: translate(-24%, 10%) rotate(-20deg); opacity: .38; }
-.ghost-card::before { content: attr(data-title); color: var(--body); font-size: 13px; text-transform: uppercase; font-weight: 700; }
-.ghost-card::after {
+.stack-card[data-place="1"] { --rest: translate(-12%, 3%) rotate(-10deg); z-index: 2; opacity: .6; }
+.stack-card[data-place="2"] { --rest: translate(-24%, 10%) rotate(-20deg); z-index: 1; opacity: .38; }
+.stack-face { height: 100%; padding: clamp(17px, 1.4vw, 23px); }
+.stack-face > :not(.stack-title) { transition: opacity .35s var(--glide); }
+.stack-card:not([data-place="0"]) .stack-face > :not(.stack-title) { opacity: 0; }
+.stack-card::after {
   content: '';
-  display: block;
-  width: 80%;
+  position: absolute;
+  inset: 45% 23% auto 22px;
   height: 64px;
-  margin-top: 22px;
   background: repeating-linear-gradient(transparent 0 11px, var(--line) 11px 14px);
+  pointer-events: none;
+  transition: opacity .35s var(--glide);
 }
-#open-core {
+.stack-card[data-place="0"]::after { opacity: 0; }
+.stack-lift { position: absolute; inset: 0; width: 100%; border-radius: inherit; cursor: pointer; }
+.stack-lift:focus-visible { outline-offset: -4px; }
+/* The front card steps aside, then slips in behind the one that replaces it.
+   With reduced motion the cards still trade places, without the movement. */
+[data-motion="on"] .stack-card.stepping-back { animation: step-back .8s var(--glide); }
+@keyframes step-back {
+  0% { transform: none; z-index: 5; opacity: 1; }
+  45% { transform: translate(var(--aside, 46%), -3%) rotate(5deg); z-index: 5; opacity: 1; }
+  46% { z-index: 1; }
+  100% { transform: var(--rest); z-index: 1; }
+}
+.stack-title {
+  color: var(--text);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -398,9 +407,9 @@ body:has(.document:not([hidden])) .site-header:not(.compact, .expanded) .advisor
 }
 #open-core::after { content: ''; position: absolute; inset: 0; }
 #open-core .icon { width: 15px; color: var(--accent); }
-.core-card p { margin-block: 16px; font-size: 13px; line-height: 1.5; text-wrap: wrap; }
-#shortcuts { gap: 8px; }
-#shortcuts a {
+.stack-face p:not(.stack-title) { margin-block: 16px; font-size: 13px; line-height: 1.5; text-wrap: wrap; }
+.stack-links { gap: 8px; }
+.stack-links a {
   position: relative;
   color: var(--text);
   display: flex;
@@ -414,8 +423,8 @@ body:has(.document:not([hidden])) .site-header:not(.compact, .expanded) .advisor
   border-radius: 3px;
   background: var(--tint);
 }
-#shortcuts .icon { width: 11px; height: 11px; }
-#shortcuts a:hover { color: var(--control-text); background: var(--controls); }
+.stack-links .icon { width: 11px; height: 11px; }
+.stack-links a:hover { color: var(--control-text); background: var(--controls); }
 .orbit {
   position: absolute;
   bottom: 0;
@@ -469,9 +478,10 @@ body:has(.document:not([hidden])) .site-header:not(.compact, .expanded) .advisor
 }
 .metric:hover strong, .metric:focus-visible strong { color: var(--accent); }
 @media (hover:hover) {
-  .card-stack:hover .core-card { border-color: var(--rule); transform: translateY(-4px); }
-  .card-stack:hover .ghost-card { transform: translate(-17%, 6%) rotate(-13deg); }
-  .card-stack:hover .ghost-card:first-child { transform: translate(-33%, 16%) rotate(-26deg); }
+  .stack-card[data-place="0"]:hover { --rest: translateY(-4px); border-color: var(--rule); }
+  .card-stack:hover [data-place="1"] { --rest: translate(-17%, 6%) rotate(-13deg); }
+  .card-stack:hover [data-place="2"] { --rest: translate(-33%, 16%) rotate(-26deg); }
+  .stack-card:not([data-place="0"]):hover { opacity: .85; border-color: var(--rule); }
 }
 @keyframes raise { from { opacity: 0; transform: translateY(10px); } }
 [data-motion="on"] :is(.hero-copy, .deck, .metrics, #pillar, dialog[open]) { animation: raise .52s var(--ease) backwards; }
@@ -486,6 +496,7 @@ body:has(.document:not([hidden])) .site-header:not(.compact, .expanded) .advisor
   background: var(--paper);
 }
 #services {
+  padding-top: clamp(38px, 3.4vw, 60px);
   background: radial-gradient(ellipse 63% 62% at 98% 0%, var(--sheet), transparent), var(--surface);
 }
 #testimonials, #time-estimator, #authority-model, #explore { background: var(--opening); }
@@ -901,7 +912,7 @@ input[type="range"] { width: 100%; margin: 14px 0 0; display: block; height: 24p
 .service-links a:hover { color: var(--accent); }
 /* The first section of a page that opens on a dark surface. */
 .page-chapter { padding-top: calc(var(--head) + 28px); border-top: 0; min-height: min(100svh, 980px); }
-.page-chapter .page-bar { margin-bottom: clamp(36px, 4.6vw, 74px); }
+.page-chapter .page-bar { margin-bottom: clamp(24px, 2.2vw, 36px); }
 .page-chapter .section-heading h1 { font-size: clamp(38px, 4.95vw, 78px); margin-block: 18px 22px; }
 .page-chapter .wrap > .actions { margin-top: 36px; }
 #contact .page-bar + .columns .section-heading { margin-bottom: 0; }
@@ -983,13 +994,13 @@ input[type="range"] { width: 100%; margin: 14px 0 0; display: block; height: 24p
 /* Reading pages */
 .document { padding-block: calc(var(--head) + 28px) var(--pad); }
 .page-bar { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-.page-lead { padding-block: clamp(46px, 6vw, 96px); }
+.page-lead { padding-block: clamp(26px, 2.2vw, 36px) clamp(46px, 6vw, 96px); }
 .page-lead h1 { font-size: clamp(38px, 4.95vw, 78px); max-width: 1090px; margin: 22px 0 28px; }
 .page-lead p { max-width: 845px; }
 .highlights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; padding-bottom: 64px; }
 .highlights dt { font-size: clamp(32px, 3.1vw, 56px); letter-spacing: -.065em; font-weight: 550; color: var(--accent); }
 .highlights dd { color: var(--body); font-size: 14px; }
-.document section { padding-block: clamp(44px, 5.2vw, 90px); border-top: 1px solid var(--line); }
+.document section { padding-block: clamp(26px, 2.2vw, 36px) clamp(44px, 5.2vw, 90px); border-top: 1px solid var(--line); }
 .profiles { gap: 24px; }
 .avatar {
   float: right;
@@ -1095,9 +1106,10 @@ dialog h3 { margin-block: 12px; }
   .hero-copy .actions { margin-top: 24px; }
   .deck { margin-top: 32px; }
   .card-stack { margin-top: 10px; }
-  .core-card { width: clamp(320px, 26vw, 398px); padding-block: 15px; }
-  .core-card p { margin-block: 11px; }
-  .ghost-card:first-child { transform: translate(-24%, 5%) rotate(-15deg); }
+  .card-stack { width: clamp(320px, 26vw, 398px); }
+  .stack-face { padding-block: 15px; }
+  .stack-face p:not(.stack-title) { margin-block: 11px; }
+  .stack-card[data-place="2"] { --rest: translate(-24%, 5%) rotate(-15deg); }
   #hero-description { max-width: min(42vw, 640px); font-size: clamp(16px, 1.28vw, 19px); }
 }
 @media (max-width: 1590px) {
@@ -1134,15 +1146,24 @@ dialog h3 { margin-block: 12px; }
     display: none;
     position: absolute;
     top: 100%;
-    width: 100%;
-    left: 0;
-    padding: 12px 5vw 24px;
+    /* From edge to edge of the window, with the links in line with the logo. */
+    left: calc(50% - 50vw);
+    width: 100vw;
+    padding: 10px calc(50vw - 50%) 26px;
     border-bottom: 1px solid var(--line);
     background: var(--surface);
     box-shadow: 0 15px 25px #0004;
     font-size: 14px;
   }
-  .expanded nav { display: grid; gap: 5px; }
+  .site-header.expanded { background: var(--surface); backdrop-filter: none; }
+  .expanded nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 32px;
+    max-height: calc(100svh - var(--head));
+    overflow-y: auto;
+  }
+  .bar nav > :is(a, #mobile-aira) { padding: 17px 0; border-bottom: 1px solid var(--line); }
   .menu-only { display: block; }
 }
 @media (max-width: 1170px) {
@@ -1193,7 +1214,6 @@ dialog h3 { margin-block: 12px; }
   .tab-line, .compact .tab-line { top: 97px; }
   .choose-track a { display: inline-flex; align-items: center; min-height: 44px; white-space: pre; }
   .choose-track a span { display: inline; }
-  .bar nav { padding-inline: 6vw; }
   .site-header { background: var(--surface); }
   #hero {
     display: grid;
@@ -1214,7 +1234,7 @@ dialog h3 { margin-block: 12px; }
   .metric strong { font-size: clamp(22px, 6.5vw, 32px); margin-bottom: 2px; }
   .deck { margin: 12px auto 0; grid-area: deck; width: var(--page); }
   .deck .eyebrow { max-width: 90%; }
-  .core-card, .ghost-card { width: min(100%, 368px); }
+  .card-stack { --aside: 12%; width: min(100%, 368px); }
   .thirds { grid-template-columns: minmax(0,1fr); }
   .thirds article { gap: 10px; }
   .switcher { gap: 12px 22px; }
@@ -1231,7 +1251,7 @@ dialog h3 { margin-block: 12px; }
   .site-footer { overflow-wrap: anywhere; }
   .copyright { padding-right: 28px; }
   #concierge { display: none; }
-  #mobile-aira { display: block; color: var(--accent); font: inherit; text-align: left; padding: 12px 0; text-transform: uppercase; }
+  #mobile-aira { display: block; color: var(--accent); font: inherit; text-align: left; text-transform: uppercase; }
 }
 @media (min-width: 570px) and (max-width: 780px) {
   #hero { grid-template-areas: 'copy' 'visual'; }
@@ -1239,11 +1259,12 @@ dialog h3 { margin-block: 12px; }
   .metrics { width: 19vw; margin: 0 2vw 6vw 0; }
   .deck { grid-area: visual; align-self: end; position: relative; bottom: 15px; pointer-events: none; }
   .card-stack { width: 31vw; pointer-events: auto; }
-  .card-stack > * { width: 100%; padding: 14px; }
+  .stack-face { padding: 14px; }
   .deck .eyebrow { max-width: 24vw; }
-  .core-card p, #open-core { font-size: 12px; }
+  .stack-face p:not(.stack-title), .stack-title { font-size: 12px; }
 }
 @media (max-width: 569px) {
+  .expanded nav { grid-template-columns: minmax(0, 1fr); }
   .bar .utilities { gap: 2px; }
   .advisory { font-size: 10px; padding: 11px 13px; min-height: 34px; }
   .tag { font-size: 10px; }
@@ -1265,7 +1286,7 @@ dialog h3 { margin-block: 12px; }
   .footer-grid p { max-width: unset; }
   .page-bar .eyebrow { display: none; }
   .page-lead h1 { font-size: 34px; }
-  .page-lead { padding-block: 36px; }
+  .page-lead { padding-block: 24px 36px; }
   .total, #intake { padding: 18px; }
   .targets small { font-size: 11px; }
   .aside-row { padding: 16px; }

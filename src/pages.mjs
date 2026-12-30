@@ -19,6 +19,17 @@ const backHome = { href: '/', text: 'Back to home', home: true };
 export const shortcuts = items => items.map(([label, href]) =>
   `<a href="${href}">${esc(label)} <svg class="icon" aria-hidden="true"><use href="#diagonal"/></svg></a>`).join('');
 
+// Two more cards wait behind the opening one. setupStack in studio.js brings them forward.
+export const stackCards = cards => cards.map((card, index) => `
+              <article class="stack-card" data-place="${cards.length - index}">
+                <div class="stack-face" inert>
+                  <p class="stack-title">${esc(card.title)}</p>
+                  <p>${esc(card.text)}</p>
+                  <div class="actions stack-links">${shortcuts(card.links)}</div>
+                </div>
+                <button type="button" class="stack-lift" aria-label="Show card: ${esc(card.title)}" hidden></button>
+              </article>`).join('').trim();
+
 export const metrics = items => items.map((item, index) => `
           <button type="button" class="metric" data-metric="${index}" aria-label="${esc(item.value)} ${esc(item.label)}" aria-haspopup="dialog"><strong>${esc(item.value)}</strong>${esc(item.label)}</button>`).join('');
 

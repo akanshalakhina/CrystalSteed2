@@ -7,9 +7,6 @@ same name to swap it everywhere, and update its `alt` text in `src/studio.json`.
 
 | File | Photographer | Source |
 | --- | --- | --- |
-| `workflow-automation.webp` | Helloquence | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brainstorming_over_paper_(Unsplash).jpg) |
-| `crm-marketing-automation.webp` | Alejandro Escamilla | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Man_with_smartphone_and_laptop_(Unsplash).jpg) |
-| `robotic-process-automation.webp` | Simon Hattinga Verschure | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Typing_on_a_laptop_(Unsplash).jpg) |
 | `microscripts.webp` | Ilya Pavlov | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Colorful_lines_of_code_(Unsplash).jpg) |
 | `custom-software-development.webp` | Lee Campbell | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Developer_working_on_an_iMac_(Unsplash).jpg) |
 | `linkedin-personal-branding.webp` | Heng Films | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Business_Professional_(Unsplash).jpg) |
@@ -23,3 +20,7 @@ same name to swap it everywhere, and update its `alt` text in `src/studio.json`.
 | `studio-screens.webp` | Farzad Nazifi | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Coding_workstation_(Unsplash).jpg) |
 | `studio-lounge.webp` | Dan Gold | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Communal_Coworking_interior_(Unsplash).jpg) |
 | `studio-desk.webp` | Crew | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Desks_in_an_open_office_space_(Unsplash).jpg) |
+
+`workflow-automation.webp`, `crm-marketing-automation.webp` and `robotic-process-automation.webp`
+(1440 x 960) are not photographs. The scenes were generated with Z-Image-Turbo (Apache 2.0), and
+what the screens show was drawn for this site. The names on them are made up.

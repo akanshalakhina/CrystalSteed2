@@ -2653,7 +2653,7 @@ body:has(.welcome-stage:hover) .guide-lens { visibility:hidden; }
             <span>We reply within 24 hours.</span>
           </div>
           <div class="contact-links">
-            <a href="mailto:anshrudra@crystalsteed.in"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>anshrudra@crystalsteed.in</a>
+            <a href="mailto:contact@crystalsteed.in"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>contact@crystalsteed.in</a>
             <a href="https://www.linkedin.com/company/crystalsteed/" target="_blank" rel="noreferrer noopener"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>CrystalSteed on LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-north-east"/></svg></a>
           </div>
         </div>
@@ -2677,7 +2677,7 @@ body:has(.welcome-stage:hover) .guide-lens { visibility:hidden; }
           <p class="form-help" id="form-help" role="status">Opens your email app. You choose when to send.</p>
           <div class="draft-options" hidden>
             <button type="button" id="copy-draft"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Copy draft</button>
-            <a href="mailto:anshrudra@crystalsteed.in" id="open-draft">Open email app <svg class="icon" aria-hidden="true"><use href="#i-north-east"/></svg></a>
+            <a href="mailto:contact@crystalsteed.in" id="open-draft">Open email app <svg class="icon" aria-hidden="true"><use href="#i-north-east"/></svg></a>
             <textarea aria-label="Your prepared message" id="draft-text" rows="4" hidden readonly></textarea>
           </div>
         </form>
@@ -7706,7 +7706,7 @@ const mailApp = find('#open-draft');
 const copyDraft = find('#copy-draft');
 const draft = find('#draft-text');
 const note = find('#form-help');
-const contact = 'anshrudra@crystalsteed.in';
+const contact = 'contact@crystalsteed.in';
 function resetDraft() {
   draft.hidden = true;
   options.hidden = true;
