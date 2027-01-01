@@ -1,4 +1,4 @@
-// Regenerate the website and the archived mascot demo from source, without package installs.
+// Regenerate the website from source, without package installs.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -194,32 +194,3 @@ for (const [file, value] of [['sitemap.xml', site.sitemap], ['robots.txt', site.
 }
 console.log('Public pages:', site.pages.filter(page => !page.hidden).map(page => page.path).join(', '));
 console.log('Hidden pages:', site.pages.filter(page => page.hidden).map(page => page.path).join(', ') || 'none');
-
-// The alternate mascot demo retains the original rendering and animation stack.
-const playback = load('src/playback.js').trim();
-const styles = [load('src/director.css'),load('src/duet.css')].join('\n').trim();
-const runtime = [load('src/director.js'),load('src/duet.js')].join('\n').trim();
-const layer = name => readFileSync(join(root, 'art', name+'.webp')).toString('base64');
-const duo = load('src/duet.html.in')
-  .replace('{{CRYSTAL}}', () => layer('crystal'))
-  .replace('{{STEED}}', () => layer('steed'));
-const engines = load('vendor/engines.js').trim();
-if (/<\/script/i.test(playback + runtime + engines) || /<\/style/i.test(styles)) {
-  throw new Error('Inline closing tag in script or stylesheet. Escape it first.');
-}
-const variants = [
-  ['blue', 'bright.html']
-];
-for (const [mode, filename] of variants) {
-  const template = load(`src/${mode}.html.in`);
-  if (!template.includes('<!--CS_PLAYBACK-->') || !template.includes('<!--CS_STYLES-->') || !template.includes('<!--CS_SCRIPTS-->')) {
-    throw new Error(`Missing injection point in ${mode}.`);
-  }
-  const html = template.replace('<!--DUET-->', () => duo)
-    .replace('<!--CS_PLAYBACK-->', () => `<script id="cs-playback">\n${playback}\n</script>`)
-    .replace('<!--CS_STYLES-->', () => `<style id="cs-motion-css">\n${styles}\n</style>`)
-    .replace('<!--CS_SCRIPTS-->', () => `<script id="cs-engines">\n${engines}\n</script>\n<script id="cs-director">\n${runtime}\n</script>`);
-  const output = join(root, filename);
-  writeFileSync(output, html.replace(/\n/g, '\r\n'));
-  console.log(output);
-}
